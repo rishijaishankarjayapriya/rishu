@@ -15,11 +15,11 @@ from .models import (AgentResponse, ApprovalRequest, ApprovalStatus,
                      Schedule, Task, TaskStatus, ToolCall, ToolResult,
                      UserProfile)
 from .orchestrator import AgentOrchestrator
-from .parity import (ApprovalCard, BackgroundTask, Connector, ConnectorHub,
+from .parity import (WORKFLOWS, ApprovalCard, BackgroundTask, Connector, ConnectorHub,
                      ConnectorStatus, Feed, FeedUnit, Ideas, Library,
                      OptionsWidget, ParityHub, PeopleGraph, Personality,
                      Reaction, SecureVault, Spaces, TaskBoard, TaskPhase,
-                     VoiceNote)
+                     VoiceNote, WorkflowEngine, WorkflowRun, WorkflowSpec)
 from .planner import Planner, classify_risk
 from .providers import (LLMProvider, MockLLMProvider,
                         OpenAICompatibleProvider, ProviderConfig)
@@ -39,7 +39,8 @@ __all__ = [
     "AgentOrchestrator", "ApprovalCard", "BackgroundTask", "Connector",
     "ConnectorHub", "ConnectorStatus", "Feed", "FeedUnit", "Ideas", "Library",
     "OptionsWidget", "ParityHub", "PeopleGraph", "Personality", "Reaction",
-    "SecureVault", "Spaces", "TaskBoard", "TaskPhase", "VoiceNote", "AgentResponse", "ApprovalRequest", "ApprovalStatus",
+    "SecureVault", "Spaces", "WORKFLOWS", "WorkflowEngine", "WorkflowRun",
+    "WorkflowSpec", "TaskBoard", "TaskPhase", "VoiceNote", "AgentResponse", "ApprovalRequest", "ApprovalStatus",
     "AuditEntry", "Briefing", "BriefingGenerator", "ConversationManager",
     "Goal", "GoalStatus", "JSONStateStore", "LLMProvider", "MemoryItem",
     "MemoryScope", "MemoryStore", "Message", "MockLLMProvider",
