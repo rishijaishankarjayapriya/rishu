@@ -41,6 +41,14 @@
   ].map(([kind, name, icon, cat, desc, external, payment, example]) =>
     ({ kind, name, icon, cat, desc, external: !!external, payment: !!payment, example }));
 
+  window.RishuWorkflows = W;
+  const CAT_COLOR = { commerce:"#e4572e", travel:"#2f7fd0", food:"#d99a2b", create:"#7c5cd6",
+    knowledge:"#159a7c", comms:"#e0526e", media:"#c44fd6", life:"#1faa59", agent:"#b07d3c" };
+  const quick = $("#quickGrid");
+  if (quick) quick.innerHTML = W.map((w, i) =>
+    `<button type="button" class="tile" data-workflow="${w.kind}" style="--tile-c:${CAT_COLOR[w.cat] || "#e4572e"};animation-delay:${i * 30}ms">
+     <span class="tile-ico" aria-hidden="true">${w.icon}</span><strong>${esc(w.name)}</strong>
+     <small>${esc(w.desc)}</small></button>`).join("");
   const grid = $("#workflowGrid"), panel = $("#workflowPanel");
   function render(filter = "") {
     if (!grid) return;
@@ -123,7 +131,10 @@
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-workflow]");
-    if (b) { const w = W.find((x) => x.kind === b.dataset.workflow); if (w) openPanel(w); }
+    if (b) { const w = W.find((x) => x.kind === b.dataset.workflow);
+      if (w) { if (!$("#view-do")?.classList.contains("active"))
+          document.querySelector('#nav [data-view="do"]')?.click();
+        openPanel(w); } }
   });
 
   /* Wallet + notifications (demo states) */
