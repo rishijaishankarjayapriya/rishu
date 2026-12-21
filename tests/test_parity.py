@@ -75,3 +75,33 @@ class TestParity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestWorkflows(unittest.TestCase):
+    def test_catalog_covers_a_to_z(self):
+        from rishu.parity import WorkflowEngine
+        kinds = {w.kind for w in WorkflowEngine().catalog()}
+        for expected in ("shopping", "flights", "hotels", "restaurants", "food",
+                         "groceries", "travel", "documents", "research", "image",
+                         "video", "audio", "messaging", "calls", "notifications",
+                         "wallet", "browser", "email", "calendar", "music",
+                         "social", "files", "health", "finance", "learning", "home"):
+            self.assertIn(expected, kinds)
+
+    def test_payment_workflow_pauses_for_approval_never_fakes(self):
+        from rishu.parity import TaskPhase, WorkflowEngine
+        run = WorkflowEngine().start("flights", "Chennai to Dubai next Friday")
+        for _ in range(10):
+            run.advance()
+        self.assertIs(run.phase, TaskPhase.WAITING_APPROVAL)
+        run.approve()
+        run.advance()
+        self.assertIs(run.phase, TaskPhase.DONE)
+        self.assertIn("No real order/booking/message/charge", run.result)
+
+    def test_local_workflow_completes_without_approval(self):
+        from rishu.parity import TaskPhase, WorkflowEngine
+        run = WorkflowEngine().start("documents", "Pitch deck for Rishu")
+        for _ in range(10):
+            run.advance()
+        self.assertIs(run.phase, TaskPhase.DONE)
