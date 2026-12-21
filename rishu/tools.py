@@ -166,13 +166,16 @@ def safe_calculate(expression: str) -> float:
     def evaluate(node: ast.AST) -> float:
         if isinstance(node, ast.Expression):
             return evaluate(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
             return float(node.value)
         if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
             left, right = evaluate(node.left), evaluate(node.right)
             if isinstance(node.op, ast.Pow) and abs(right) > 12:
                 raise ValueError("exponent too large")
-            return _BIN_OPS[type(node.op)](left, right)
+            result = _BIN_OPS[type(node.op)](left, right)
+            if result != result or result in (float("inf"), float("-inf")) or abs(result) > 1e308:
+                raise ValueError("result too large")
+            return result
         if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
             return _UNARY_OPS[type(node.op)](evaluate(node.operand))
         raise ValueError(f"unsupported expression element: {type(node).__name__}")
@@ -189,7 +192,7 @@ def _note_create(args: dict, ctx: ToolContext) -> dict:
     title = str(args.get("title", "")).strip()
     if not title:
         raise ValueError("note title is required")
-    note = {"id": f"note_{len(ctx.notes) + 1}", "title": title,
+    note = {"id": f"note_{max([int(str(n.get('id','')).split('_')[-1]) for n in ctx.notes if str(n.get('id','')).split('_')[-1].isdigit()] or [0]) + 1}", "title": title,
             "body": str(args.get("body", "")),
             "created_at": datetime.now(timezone.utc).isoformat()}
     ctx.notes.append(note)

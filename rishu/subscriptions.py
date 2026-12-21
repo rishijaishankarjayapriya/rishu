@@ -145,6 +145,10 @@ class Subscription:
         if self.status in (SubscriptionStatus.HOLD,
                            SubscriptionStatus.EXPIRED):
             return Plan.FREE
+        if (self.current_period_end is not None
+                and self.status is not SubscriptionStatus.GRACE
+                and datetime.now(timezone.utc) > self.current_period_end):
+            return Plan.FREE
         return self.plan
 
     def is_paid(self) -> bool:
@@ -185,6 +189,8 @@ class SubscriptionManager:
     # -- entitlement enforcement ----------------------------------------
     def check(self, feature: str, current: int, amount: int = 1) -> None:
         """Raise QuotaExceeded if using `amount` more would pass the limit."""
+        if amount < 0 or current < 0:
+            raise ValueError("usage amounts must be non-negative")
         limit = self.spec.limit(feature)
         if limit != UNLIMITED and current + amount > limit:
             raise QuotaExceeded(feature, limit, self.spec.plan)

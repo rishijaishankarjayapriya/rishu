@@ -121,7 +121,19 @@ class OpenAICompatibleProvider(LLMProvider):
     def build_payload(self, messages: list[Message],
                       context: dict[str, Any] | None = None) -> dict[str, Any]:
         payload_messages = []
-        system = (context or {}).get("system_prompt")
+        ctx = context or {}
+        system = ctx.get("system_prompt")
+        extra = []
+        if ctx.get("user_name"):
+            extra.append(f"User name: {ctx['user_name']}")
+        if ctx.get("memories"):
+            extra.append("Relevant memories: " + "; ".join(map(str, ctx["memories"])))
+        if ctx.get("open_tasks"):
+            extra.append("Open tasks: " + "; ".join(map(str, ctx["open_tasks"])))
+        if ctx.get("reminders_due"):
+            extra.append("Reminders due: " + "; ".join(map(str, ctx["reminders_due"])))
+        if extra:
+            system = ((str(system) + "\n") if system else "") + "\n".join(extra)
         if system and not any(m.role is Role.SYSTEM for m in messages):
             payload_messages.append({"role": "system", "content": str(system)})
         payload_messages += [

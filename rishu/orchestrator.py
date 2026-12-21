@@ -139,6 +139,9 @@ class AgentOrchestrator:
         content = match.group(1).strip().rstrip(".")
         tags = [w for w in re.findall(r"#(\w+)", content)]
         content = re.sub(r"#\w+", "", content).strip()
+        if not content:
+            return AgentResponse(text="Enna remember pannanum? Tell me the fact after 'remember'.",
+                                 session_id=session_id)
         item = self.memory.add(content, tags=tags, importance=0.7)
         return AgentResponse(
             text=f"Saved to memory: \"{item.content}\". I'll bring it up when "
@@ -156,8 +159,11 @@ class AgentOrchestrator:
         expression = match.group(1).strip()
         try:
             value = safe_calculate(expression)
-        except (ValueError, ZeroDivisionError, SyntaxError) as exc:
+        except (ValueError, ZeroDivisionError, SyntaxError, OverflowError) as exc:
             return AgentResponse(text=f"I couldn't calculate that: {exc}",
+                                 session_id=session_id)
+        if value != value or value in (float("inf"), float("-inf")):
+            return AgentResponse(text="That number is too big to calculate safely.",
                                  session_id=session_id)
         pretty = int(value) if value == int(value) else round(value, 6)
         return AgentResponse(text=f"{expression} = {pretty}",
@@ -170,9 +176,15 @@ class AgentOrchestrator:
         if not match:
             return None
         title = match.group(1).strip().rstrip(".")
+        if not title:
+            return AgentResponse(text="Task title sollunga — 'add task: <title>' maari.",
+                                 session_id=session_id)
         result = self.execute_tool(
             "task_create", {"title": title},
             approval_callback=self._approval_callback(True))
+        if not result.success and result.status != "pending_approval":
+            return AgentResponse(text=f"I couldn't add that task: {result.error or 'unknown error'}",
+                                 session_id=session_id)
         if result.status == "pending_approval":
             return AgentResponse(
                 text=f"Ready to add task \"{title}\" — approve it and it's done.",
@@ -197,9 +209,15 @@ class AgentOrchestrator:
             minutes = amount * (1440 if unit.startswith("day") else
                                 60 if unit.startswith(("hour", "hr")) else 1)
             body = (body[:time_match.start()] + body[time_match.end():]).strip()
+        if not body:
+            return AgentResponse(text="Enna remind pannanum? 'remind me to <thing> in 30 minutes' maari sollunga.",
+                                 session_id=session_id)
         result = self.execute_tool(
             "reminder_create", {"title": body, "in_minutes": minutes},
             approval_callback=self._approval_callback(True))
+        if not result.success and result.status != "pending_approval":
+            return AgentResponse(text=f"I couldn't set that reminder: {result.error or 'unknown error'}",
+                                 session_id=session_id)
         if result.status == "pending_approval":
             return AgentResponse(
                 text=f"Ready to set a reminder for \"{body}\" — approve it "
@@ -243,8 +261,12 @@ class AgentOrchestrator:
             "open_tasks": [t.title for t in self.tasks if t.is_open],
             "reminders_due": [r.title for r in self.scheduler.due()],
         }
-        reply = self.provider.generate(
-            self.conversation.context_messages(session_id), context)
+        try:
+            reply = self.provider.generate(
+                self.conversation.context_messages(session_id), context)
+        except Exception:
+            reply = ("I couldn't reach my brain just now — try again in a "
+                     "moment, or ask me to plan, remember, or remind.")
         return AgentResponse(text=reply, session_id=session_id,
                              memories_used=[m.id for m in relevant])
 

@@ -174,3 +174,12 @@ class TestSafety(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQaRegressions(unittest.TestCase):
+    def test_calculator_rejects_bool_and_overflow(self):
+        from rishu.tools import safe_calculate
+        with self.assertRaises(ValueError):
+            safe_calculate("True+1")
+        with self.assertRaises((ValueError, OverflowError)):
+            safe_calculate("*".join(["99**12"] * 20))
