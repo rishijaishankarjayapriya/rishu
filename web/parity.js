@@ -26,11 +26,13 @@
       ["Content Studio", "🎬", "Ideas, scripts and posting calendar"]]
       .map(([name, icon, desc]) => ({ id: uid(), name, icon, desc, count: 0, sample: true })),
     ideas: [
-      ["Morning voice briefing", "Rishu reads your day in 60 seconds"],
-      ["Interview mock with Rishu", "Voice practice with instant feedback"],
-      ["Auto follow-up drafts", "Approval-first drafts for pending threads"],
-      ["Weekly money review", "Spending, savings and one small win"]]
-      .map(([title, detail]) => ({ id: uid(), title, detail, acted: false, sample: true })),
+      ["Morning voice briefing", "Rishu reads your day in 60 seconds", "Productivity"],
+      ["Interview mock with Rishu", "Voice practice with instant feedback", "Career"],
+      ["Auto follow-up drafts", "Approval-first drafts for pending threads", "Career"],
+      ["Weekly money review", "Spending, savings and one small win", "Finance"],
+      ["Sleep wind-down routine", "Gentle reminders Rishu adapts nightly", "Health"],
+      ["Call Amma Sundays", "A nudge plus talking points", "Relationships"]]
+      .map(([title, detail, cat]) => ({ id: uid(), title, detail, cat, acted: false, sample: true })),
     people: [{ id: uid(), name: "Amma", relation: "family", note: "Sample: call on Sundays", sample: true }],
     bgTasks: [], personality: { emoji: 2, pro: 2, speed: 1, checkin: true },
     accessories: {}, reactions: {}, mood: null
@@ -69,8 +71,10 @@
     if (!P.feed.length) genFeed();
     g.innerHTML = P.feed.map((u) => `<article class="card glass feed-card">
       <p class="eyebrow">${esc(u.kind)}</p><h3>${esc(u.title)}</h3><p class="muted">${esc(u.body)}</p>
-      <div class="row"><button class="btn ghost small" data-feed-save="${u.id}">${u.saved ? "Saved ✓" : "Save"}</button>
-      <button class="btn ghost small" data-feed-ask="${esc(u.title)}">Ask Rishu</button>
+      <div class="row feed-actions"><button class="btn ghost small" data-feed-like="${u.id}" aria-pressed="${!!u.liked}">${u.liked ? "♥ Liked" : "♡ Like"}</button>
+      <button class="btn ghost small" data-feed-ask="${esc(u.title)}">Discuss</button>
+      <button class="btn primary small" data-feed-do="${esc(u.title)}">Let's do it</button>
+      <span class="muted small feed-time">${esc(u.time || "Today")}</span>
       <button class="icon-btn" data-feed-dismiss="${u.id}" aria-label="Dismiss">✕</button></div></article>`).join("");
     const fp = $("#feedPrompt"); if (fp && !fp.value) fp.value = P.feedPrompt;
   }
@@ -82,54 +86,66 @@
 
   /* ---------------- Connectors + vault + approvals ---------------- */
   const CONNECTORS = [
-    ["gmail","Gmail","✉️","#d64541","Mail & productivity","Read mail · draft · send with approval"],
-    ["calendar","Google Calendar","📅","#2f7fd0","Mail & productivity","Read events · create with approval"],
-    ["drive","Google Drive","📁","#d99a2b","Mail & productivity","Search files · share with approval"],
-    ["docs","Google Docs","📝","#2f7fd0","Mail & productivity","Read & draft documents"],
-    ["rishu-mail","Rishu Mail","💌","#e4572e","Mail & productivity","Rishu's own mailbox · forward & send"],
-    ["instagram","Instagram","📸","#e0526e","Social & messaging","Read profile · post with approval"],
-    ["instagram-messages","Instagram Messages","💬","#c44fd6","Social & messaging","Read DMs · reply with approval"],
-    ["facebook","Facebook","👍","#2f6fd0","Social & messaging","Posts, groups, Pages & Marketplace"],
-    ["messenger","Messenger","🫧","#7c5cd6","Social & messaging","Read chats · send with approval"],
-    ["threads","Threads","🧵","#555555","Social & messaging","Read feed · post with approval"],
-    ["whatsapp","WhatsApp","🟢","#1faa59","Social & messaging","Read chats · send with approval"],
-    ["youtube","YouTube","▶️","#d63a2e","Media & dev","Read channel · upload with approval"],
-    ["spotify","Spotify","🎵","#1db954","Media & dev","Library · playlists · playback"],
-    ["github","GitHub","🐙","#6e5494","Media & dev","Read repos · write with approval"],
-    ["places","Places / Maps","📍","#159a7c","Life & travel","Places, hours, directions, traffic"],
-    ["flights","Flights","✈️","#2f7fd0","Life & travel","Search & compare · book with approval"],
-    ["hotels","Hotels","🏨","#b07d3c","Life & travel","Compare stays · book with approval"],
-    ["opentable","OpenTable","🍽️","#d63a52","Life & travel","Find tables · reserve with approval"],
-    ["ticketmaster","Ticketmaster","🎟️","#2f6fd0","Life & travel","Events & tickets · buy with approval"],
-    ["uber","Uber","🚗","#333333","Life & travel","Rides & courier · book with approval"],
-    ["wallet","Wallet / Payments","👛","#d99a2b","Money & commerce","Methods & limits · approve every payment"],
-    ["shopify","Shopify","🛍️","#5a9e3d","Money & commerce","Store, products & orders"],
-    ["stripe","Stripe","💳","#635bff","Money & commerce","Payments, invoices & payouts"],
-    ["apple-health","Apple Health","❤️","#e0526e","Health","Activity, sleep & workouts (iPhone)"],
-    ["health-connect","Health Connect","💚","#159a7c","Health","Activity, sleep & workouts (Android)"],
-    ["onepassword","1Password","🔐","#2f6fd0","Security & network","Saved logins for approved sign-ins"],
-    ["tailscale","Tailscale","🌐","#555555","Security & network","Reach your private devices securely"]]
+    ["zomato","Zomato","utensils","#e23744","Featured","Order food · approve before paying"],
+    ["swiggy","Swiggy","basket","#fc8019","Featured","Food & groceries · approve before paying"],
+    ["calendar","Calendar","calendar","#2f7fd0","Featured","Read events · create with approval"],
+    ["gmail","Gmail","mail","#d64541","Featured","Read mail · draft · send with approval"],
+    ["spotify","Spotify","music","#1db954","Featured","Library · playlists · playback"],
+    ["drive","Drive","folder","#d99a2b","Productivity","Search files · share with approval"],
+    ["sheets","Sheets","grid","#1faa59","Productivity","Read & update spreadsheets"],
+    ["docs","Docs","doc","#2f7fd0","Productivity","Read & draft documents"],
+    ["outlook","Outlook","mail","#2564cf","Productivity","Mail & calendar · send with approval"],
+    ["canva","Canva","image","#7c5cd6","Productivity","Designs & exports"],
+    ["dropbox","Dropbox","cloud","#2564cf","Productivity","Files & sharing with approval"],
+    ["zoom","Zoom","video","#2d8cff","Productivity","Meetings · join with approval"],
+    ["github","GitHub","gear","#8b7bb8","Productivity","Read repos · write with approval"],
+    ["instagram","Instagram","camera","#e0526e","Social","Read profile · post with approval"],
+    ["facebook","Facebook","chat","#2f6fd0","Social","Posts, groups, Pages & Marketplace"],
+    ["messenger","Messenger","chat","#7c5cd6","Social","Read chats · send with approval"],
+    ["threads","Threads","chat","#9a9aa5","Social","Read feed · post with approval"],
+    ["instagram-messages","Instagram Messages","chat","#c44fd6","Social","Read DMs · reply with approval"],
+    ["meta-business","Meta Business","bag","#2f6fd0","Business","Pages, ads & insights"],
+    ["eight-sleep","Eight Sleep","moon","#5b7fd6","Health","Sleep score & temperature"],
+    ["withings","Withings","heart","#159a7c","Health","Weight, sleep & activity"],
+    ["health-connect","Health Connect","heart","#159a7c","Health","Activity, sleep & workouts (Android)"],
+    ["radisson","Radisson","bed","#b07d3c","Travel","Hotels · book with approval"],
+    ["turkish","Turkish Airlines","plane","#d63a2e","Travel","Flights · book with approval"],
+    ["car-rental","Car Rental","car","#2f7fd0","Travel","Cars · book with approval"],
+    ["travelclub","TravelClub","map","#159a7c","Travel","Trips & stays"],
+    ["staythere","StayThere","bed","#e0526e","Travel","Stays · book with approval"],
+    ["opentable","OpenTable","utensils","#d63a52","Food","Find tables · reserve with approval"],
+    ["deglaze","Deglaze","utensils","#d99a2b","Food","Recipes & cooking"],
+    ["uber-parcel","Uber Parcel","pin","#9a9aa5","Errands","Courier · book with approval"],
+    ["contacts","Contacts","phone","#2f7fd0","From this device","Find people you know"],
+    ["messages","Messages","chat","#1faa59","From this device","Read & draft texts"],
+    ["dialer","Phone dialer","phone","#159a7c","From this device","Call with approval"],
+    ["notifications","Notifications","bell","#d99a2b","From this device","Alerts that matter"],
+    ["call-log","Call Log","phone","#7c5cd6","From this device","Recent calls & follow-ups"],
+    ["muse-mail","Muse Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
     .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
   window.RishuConnectors = CONNECTORS;
-  let connectorQuery = "", pendingConnector = null;
+  let connectorQuery = "", pendingConnector = null, connectorTab = "available";
   function renderConnectors() {
     const g = $("#connectorGrid"); if (!g) return;
     const q = connectorQuery.toLowerCase();
-    const shown = CONNECTORS.filter((c) => !q ||
-      (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q));
+    const shown = CONNECTORS.filter((c) =>
+      (connectorTab === "available" || P.connectors[c.id]) &&
+      (!q || (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q)));
     const onCount = CONNECTORS.filter((c) => P.connectors[c.id]).length;
     const count = $("#connectorCount");
     if (count) count.textContent = `${onCount} connected · ${CONNECTORS.length} available`;
-    g.innerHTML = shown.length ? shown.map((c) => {
+    let lastCat = ""; g.innerHTML = shown.length ? shown.map((c) => {
+      const head = c.cat !== lastCat ? `<h4 class="conn-cat-head">${esc(lastCat = c.cat)}</h4>` : "";
       const on = !!P.connectors[c.id];
-      return `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
+      return head + `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
         <div class="connector-head">
           <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
           <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Connected (demo)' : "Not connected"}</span>
         </div>
         <p class="muted">${esc(c.scopes)}</p>
-        <div class="row"><button class="btn ${on ? "ghost" : "primary"} small" data-connector="${c.id}">${on ? "Disconnect" : "Connect"}</button>
+        <div class="row"><button class="btn ghost small" data-connector-view="${c.id}">View</button>
+        <button class="btn ${on ? "ghost" : "primary"} small" data-connector="${c.id}">${on ? "Disconnect" : "Connect"}</button>
         ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu to use it</button>` : ""}</div></article>`;
     }).join("")
     : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
@@ -147,6 +163,16 @@
   }
   $("#connectorSearch")?.addEventListener("input", (e) => {
     connectorQuery = e.target.value; renderConnectors(); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-conn-tab]");
+    if (t) { connectorTab = t.dataset.connTab;
+      document.querySelectorAll("[data-conn-tab]").forEach((b) =>
+        b.setAttribute("aria-selected", String(b === t)));
+      renderConnectors(); }
+    const v = e.target.closest("[data-connector-view]");
+    if (v) { const c = CONNECTORS.find((x) => x.id === v.dataset.connectorView);
+      if (c) openConnectorModal(c); }
+  });
   /* Connect demo flow: permission sheet -> confirm -> connected state */
   function openConnectorModal(c) {
     pendingConnector = c;
@@ -184,6 +210,11 @@
       <span>${KIND_ICON[i.kind] || "📁"} ${esc(i.name)}</span>${i.sample ? '<span class="tag">Sample</span>' : ""}
       <button class="icon-btn" data-lib-del="${i.id}" aria-label="Remove">✕</button></li>`).join("")
       : `<li><span class="muted">Nothing here yet — attach a file in chat.</span></li>`;
+    const mg = $("#mediaGrid");
+    if (mg) mg.innerHTML = P.library.filter((i) => ["image", "audio", "video"].includes(i.kind))
+      .concat([{ name: "Rishu character", kind: "image" }, { name: "Morning briefing", kind: "audio" }])
+      .map((i) => `<figure class="media-tile"><img src="${window.RISHU_IMG||"character.svg"}" alt="">
+        <figcaption>${esc(i.name)}<small>${esc(i.kind)}</small></figcaption></figure>`).join("");
   }
   $("#libraryForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#libraryInput").value.trim(); if (!v) return;
@@ -205,11 +236,15 @@
 
   function renderIdeas() {
     const g = $("#ideasGrid"); if (!g) return;
-    g.innerHTML = P.ideas.map((i) => `<article class="card glass">
-      <p class="eyebrow">💡 Idea${i.acted ? " · tried ✓" : ""}</p><h3>${esc(i.title)}</h3>
+    let lastIdeaCat = "";
+    g.innerHTML = [...P.ideas].sort((a, b) => (a.cat || "Yours").localeCompare(b.cat || "Yours")).map((i) => {
+      const cat = i.cat || "Yours";
+      const head = cat !== lastIdeaCat ? `<h4 class="conn-cat-head">${esc(lastIdeaCat = cat)}</h4>` : "";
+      return head + `<article class="card glass">
+      <p class="eyebrow">${esc(cat)}${i.acted ? " · tried ✓" : ""}</p><h3>${esc(i.title)}</h3>
       <p class="muted">${esc(i.detail)}</p>
       <div class="row"><button class="btn primary small" data-idea-try="${i.id}">Try it</button>
-      <button class="icon-btn" data-idea-del="${i.id}" aria-label="Dismiss idea">✕</button></div></article>`).join("");
+      <button class="icon-btn" data-idea-del="${i.id}" aria-label="Dismiss idea">✕</button></div></article>`; }).join("");
   }
   $("#ideaForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#ideaInput").value.trim(); if (!v) return;
