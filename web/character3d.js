@@ -1,19 +1,25 @@
 "use strict";
-/* Rishu 3D character — original stylized companion built from Three.js geometry.
-   No external model/assets. Graceful SVG fallback when WebGL/CDN unavailable. */
+/* Rishu 3D character — original ultra-cute cream-mint plush alien (single gold
+   star antenna, pastel lavender-pink hoodie, big purple-brown eyes, pink blush)
+   built from Three.js geometry. No external model/assets. Graceful SVG fallback
+   when WebGL/CDN unavailable. Outfit keys keep their original names for API
+   compatibility; each is now a pastel hoodie colourway. */
 (function () {
   const stage = document.getElementById("stage3d");
   if (!stage) return;
   const fallback = stage.querySelector(".stage-fallback");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Pastel hoodie colourways (blazer=hoodie, lapel=hood/pocket, shirt=pink trim) */
   const OUTFITS = {
-    navy:     { blazer: 0x16294d, lapel: 0x0e1c38, shirt: 0xf7f3e8, trim: 0xe8c987, glow: 0x2dd4bf },
-    teal:     { blazer: 0x0b4f4a, lapel: 0x07332f, shirt: 0xf7f3e8, trim: 0xe8c987, glow: 0x2dd4bf },
-    maroon:   { blazer: 0x5b1f2e, lapel: 0x3d1220, shirt: 0xfbf4e6, trim: 0xf0d49a, glow: 0xfb7185 },
-    charcoal: { blazer: 0x23262e, lapel: 0x14161c, shirt: 0xffffff, trim: 0xe8c987, glow: 0xe8c987 },
-    royal:    { blazer: 0x2a1a5e, lapel: 0x1a0f42, shirt: 0xf7f3e8, trim: 0xffd97a, glow: 0xa78bfa } /* Pro */
+    navy:     { blazer: 0xdcd2f5, lapel: 0xc9b8f2, shirt: 0xf7b8cc, trim: 0xeeb84e, glow: 0xf7a8bc }, /* signature lavender-pink */
+    teal:     { blazer: 0xcdeedd, lapel: 0xa9dcc3, shirt: 0xf7c9da, trim: 0xeeb84e, glow: 0x8fd8b8 }, /* mint, Plus */
+    maroon:   { blazer: 0xf6c9da, lapel: 0xefa8c2, shirt: 0xfff1e6, trim: 0xeeb84e, glow: 0xfb9db8 }, /* rose */
+    charcoal: { blazer: 0xd8d3e6, lapel: 0xbdb4d4, shirt: 0xf3d9e2, trim: 0xeeb84e, glow: 0xc9b8f2 }, /* soft lilac-grey */
+    royal:    { blazer: 0xc9b8f2, lapel: 0xa98fe0, shirt: 0xf7b8cc, trim: 0xf2c94c, glow: 0xb79ced }  /* royal lavender, Pro */
   };
+  OUTFITS.pastel = OUTFITS.navy; OUTFITS.lavender = OUTFITS.navy;
+  OUTFITS.mint = OUTFITS.teal; OUTFITS.rose = OUTFITS.maroon;
   const PLAN_OUTFIT = { free: "navy", plus: "teal", pro: "royal" };
 
   let state = "idle", stateUntil = 0, outfit = "navy";
@@ -67,30 +73,30 @@
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
   camera.position.set(0, 1.35, 7.6);
 
-  /* Lights — warm key, teal rim, gold fill, soft ambient */
-  scene.add(new THREE.AmbientLight(0xbfd4ff, 0.55));
+  /* Lights — warm key, pink rim, gold fill, soft warm ambient */
+  scene.add(new THREE.AmbientLight(0xffe9dc, 0.65));
   const key = new THREE.DirectionalLight(0xfff1d6, 2.4);
   key.position.set(3.2, 5, 4); key.castShadow = quality > 0;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
   scene.add(key);
-  const rim = new THREE.PointLight(0x2dd4bf, 14, 18); rim.position.set(-3.4, 2.6, -2.4); scene.add(rim);
-  const fill = new THREE.PointLight(0xe8c987, 7, 16); fill.position.set(3, 0.6, 3); scene.add(fill);
-  const orbLight = new THREE.PointLight(0x2dd4bf, 6, 7); scene.add(orbLight);
+  const rim = new THREE.PointLight(0xf7a8bc, 14, 18); rim.position.set(-3.4, 2.6, -2.4); scene.add(rim);
+  const fill = new THREE.PointLight(0xf2c94c, 7, 16); fill.position.set(3, 0.6, 3); scene.add(fill);
+  const orbLight = new THREE.PointLight(0xf7a8bc, 6, 7); scene.add(orbLight);
 
   const mat = (color, opts) => new THREE.MeshStandardMaterial(Object.assign(
     { color, roughness: 0.55, metalness: 0.05 }, opts || {}));
-  const skin = mat(0x7fe3c0, { roughness: 0.95 });            /* mint plush */
-  const skinDark = mat(0x3cb894, { roughness: 0.95 });
-  const creamMat = mat(0xfff6e6, { roughness: 0.9 });          /* face plate */
-  const hairMat = mat(0x2a9d7c, { roughness: 0.9 });
+  const skin = mat(0xe9f4cf, { roughness: 0.98 });            /* cream-mint plush */
+  const skinDark = mat(0xc4e3a6, { roughness: 0.98 });
+  const creamMat = mat(0xfff6e0, { roughness: 0.9 });          /* cream star / details */
+  const hairMat = mat(0x6b4a5e, { roughness: 0.9 });           /* soft purple-brown brows/lashes */
   const blazerMat = mat(OUTFITS.navy.blazer, { roughness: 0.48, metalness: 0.08 });
   const lapelMat = mat(OUTFITS.navy.lapel, { roughness: 0.42 });
   const shirtMat = mat(OUTFITS.navy.shirt, { roughness: 0.7 });
   const trimMat = mat(OUTFITS.navy.trim, { roughness: 0.25, metalness: 0.85, emissive: 0x332200, emissiveIntensity: 0.35 });
   const whiteMat = mat(0xffffff, { roughness: 0.25 });
   const darkMat = mat(0x120d0a, { roughness: 0.3 });
-  const lipMat = mat(0x8a4636, { roughness: 0.5 });
-  const mouthMat = mat(0x4a1f1a, { roughness: 0.6 });
+  const lipMat = mat(0xb96a7a, { roughness: 0.5 });
+  const mouthMat = mat(0x8a4a52, { roughness: 0.6 });
 
   function mesh(geo, material, x, y, z, parent) {
     const m = new THREE.Mesh(geo, material);
@@ -104,29 +110,29 @@
   const root = new THREE.Group(); scene.add(root);       /* whole character (jump/bob) */
   const body = new THREE.Group(); root.add(body);          /* breathing/lean */
 
-  /* ---- Torso: tapered blazer, shirt V, lapels, pocket square, buttons ---- */
-  const torso = mesh(new THREE.CylinderGeometry(0.55, 0.78, 1.35, 40), blazerMat, 0, -0.95, 0, body);
-  torso.scale.set(1.18, 1, 0.78);
-  const chest = mesh(sphere(0.62), blazerMat, 0, -0.35, 0, body);
-  chest.scale.set(1.22, 0.72, 0.8);
-  const shirt = mesh(new THREE.CylinderGeometry(0.26, 0.46, 1.05, 24), shirtMat, 0, -0.78, 0.34, body);
-  shirt.scale.set(1, 1, 0.55);
+  /* ---- Torso: pastel hoodie — hood collar, drawstrings, kangaroo pocket,
+     cream star, pink hem (blazer/lapel/shirt mats = hoodie/hood/trim) ---- */
+  const torso = mesh(new THREE.CylinderGeometry(0.58, 0.82, 1.3, 40), blazerMat, 0, -0.98, 0, body);
+  torso.scale.set(1.2, 1, 0.8);
+  const chest = mesh(sphere(0.64), blazerMat, 0, -0.38, 0, body);
+  chest.scale.set(1.24, 0.74, 0.82);
+  const hem = mesh(new THREE.CylinderGeometry(0.8, 0.84, 0.2, 40), shirtMat, 0, -1.56, 0, body);
+  hem.scale.set(1.2, 1, 0.8);
   [-1, 1].forEach((s) => {
-    const lapel = mesh(new THREE.BoxGeometry(0.26, 0.9, 0.09), lapelMat, s * 0.32, -0.68, 0.5, body);
-    lapel.rotation.set(-0.1, s * 0.38, s * 0.34);
-    const shoulder = mesh(sphere(0.27), blazerMat, s * 0.68, -0.28, 0, body);
-    shoulder.scale.set(1, 0.85, 0.9);
+    const shoulder = mesh(sphere(0.29), blazerMat, s * 0.7, -0.3, 0, body);
+    shoulder.scale.set(1, 0.88, 0.92);
+    const string = mesh(new THREE.CapsuleGeometry(0.035, 0.3, 6, 12), creamMat, s * 0.17, -0.62, 0.58, body);
+    string.rotation.z = s * 0.1;
+    mesh(sphere(0.055, 14, 10), trimMat, s * 0.19, -0.82, 0.58, body); /* gold drawstring tip */
   });
-  const pocket = mesh(new THREE.BoxGeometry(0.17, 0.13, 0.04), trimMat, -0.45, -0.82, 0.52, body);
-  pocket.rotation.z = 0.18;
-  [-0.75, -1.12].forEach((y) => mesh(sphere(0.05, 16, 12), trimMat, 0.22, y, 0.58, body));
-  const zipper = mesh(new THREE.BoxGeometry(0.045, 1.0, 0.03), trimMat, 0, -0.85, 0.62, body);
-  const star = mesh(new THREE.OctahedronGeometry(0.11), trimMat, -0.3, -0.62, 0.6, body);
-  star.scale.set(1, 1.35, 0.35);
-  const belly = mesh(sphere(0.55), skin, 0, -1.62, 0.08, body);
-  belly.scale.set(1.05, 0.75, 0.8);
-  const collar = mesh(new THREE.TorusGeometry(0.3, 0.08, 14, 32), shirtMat, 0, -0.12, 0.06, body);
-  collar.rotation.x = Math.PI / 2.25;
+  const pocket = mesh(new THREE.BoxGeometry(0.62, 0.34, 0.1), lapelMat, 0, -1.18, 0.56, body);
+  pocket.rotation.x = -0.08;
+  const star = mesh(new THREE.OctahedronGeometry(0.15), creamMat, 0, -1.16, 0.64, body);
+  star.scale.set(1, 1.3, 0.35);
+  const belly = mesh(sphere(0.55), skin, 0, -1.68, 0.08, body);
+  belly.scale.set(1.05, 0.72, 0.8);
+  const collar = mesh(new THREE.TorusGeometry(0.42, 0.16, 16, 36), lapelMat, 0, -0.14, 0.04, body);
+  collar.rotation.x = Math.PI / 2.25; collar.scale.set(1.15, 1, 1);
 
   /* ---- Arms: shoulder pivots -> upper arm, elbow -> forearm + hand ---- */
   function buildArm(side) {
@@ -146,89 +152,95 @@
   const armL = buildArm(-1), armR = buildArm(1);
 
   [-1, 1].forEach((sd) => {
-    const foot = mesh(sphere(0.24), skinDark, sd * 0.38, -1.78, 0.28, body);
+    const foot = mesh(sphere(0.26), skin, sd * 0.38, -1.8, 0.3, body);
     foot.scale.set(1, 0.55, 1.35);
   });
 
   /* ---- Neck + head ---- */
-  mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.4, 24), skinDark, 0, 0.05, 0.02, body);
+  mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.4, 24), skin, 0, 0.05, 0.02, body);
   const headPivot = new THREE.Group(); headPivot.position.set(0, 0.18, 0); body.add(headPivot);
   const head = new THREE.Group(); head.position.y = 0.85; headPivot.add(head);
-  const skull = mesh(sphere(0.95, 48, 40), skin, 0, 0, 0, head);
-  skull.scale.set(1.02, 0.94, 0.92);
-  const crescent = mesh(new THREE.TorusGeometry(0.13, 0.045, 10, 32, Math.PI * 1.45), trimMat, 0.12, 0.62, 0.72, head);
-  crescent.rotation.z = 2.2;
+  const skull = mesh(sphere(0.98, 48, 40), skin, 0, 0, 0, head);
+  skull.scale.set(1.06, 0.98, 0.94);
+  const tuft = mesh(sphere(0.3), skinDark, -0.1, 0.9, 0.05, head);
+  tuft.scale.set(1.2, 0.45, 0.9);
   [-1, 1].forEach((s) => {
-    const ear = mesh(sphere(0.3), skinDark, s * 0.98, -0.05, -0.05, head);
-    ear.scale.set(0.35, 0.75, 0.65); ear.rotation.z = s * 0.5;
-    const cheek = mesh(sphere(0.2), mat(0xf49bb4, { roughness: 0.95 }), s * 0.55, -0.32, 0.62, head);
-    cheek.scale.set(1.15, 0.8, 0.45);
+    const cheek = mesh(sphere(0.27), mat(0xf9a8bc, { roughness: 0.98 }), s * 0.62, -0.34, 0.66, head);
+    cheek.scale.set(1.1, 0.95, 0.45); /* big round pink blush */
   });
-  const nose = mesh(sphere(0.07), skinDark, 0, -0.22, 0.82, head);
-  nose.scale.set(1.1, 0.75, 0.7);
 
   /* Eyes with pupils + eyelids (blink), brows (expression) */
   const eyes = [];
   [-1, 1].forEach((s) => {
-    const g = new THREE.Group(); g.position.set(s * 0.34, 0.05, 0.72); head.add(g);
-    const white = mesh(sphere(0.21, 28, 22), mat(0x12211c, { roughness: 0.15, metalness: 0.2 }), 0, 0, 0, g); white.scale.set(0.85, 1.2, 0.5);
-    const iris = mesh(sphere(0.1, 20, 14), mat(0x0d5c46, { roughness: 0.15, emissive: 0x0d5c46, emissiveIntensity: 0.35 }), 0, -0.04, 0.07, g);
+    const g = new THREE.Group(); g.position.set(s * 0.37, 0.02, 0.74); head.add(g);
+    const white = mesh(sphere(0.27, 32, 24), mat(0x3a2233, { roughness: 0.12, metalness: 0.15 }), 0, 0, 0, g); white.scale.set(0.88, 1.18, 0.5);
+    const iris = mesh(sphere(0.15, 24, 18), mat(0x7b4a7a, { roughness: 0.15, emissive: 0x5c3555, emissiveIntensity: 0.45 }), 0, -0.07, 0.08, g);
     iris.scale.z = 0.5;
-    mesh(sphere(0.055, 12, 10), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1 }), -0.06, 0.1, 0.1, g);
-    mesh(sphere(0.028, 10, 8), mat(0xbff3dd, { emissive: 0xbff3dd, emissiveIntensity: 0.9 }), 0.07, -0.12, 0.1, g);
-    const lid = mesh(sphere(0.22, 24, 18), skin, 0, 0.26, 0.01, g);
+    mesh(sphere(0.075, 14, 10), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1 }), -0.08, 0.13, 0.12, g);
+    mesh(sphere(0.04, 10, 8), mat(0xf3c6e8, { emissive: 0xf3c6e8, emissiveIntensity: 0.9 }), 0.09, -0.16, 0.12, g);
+    const lash = mesh(new THREE.BoxGeometry(0.16, 0.035, 0.04), hairMat, s * 0.22, 0.3, 0.08, g);
+    lash.rotation.z = s * 0.55;
+    const lid = mesh(sphere(0.28, 28, 20), skin, 0, 0.32, 0.01, g);
     lid.scale.set(0.95, 0.25, 0.55);
-    const brow = mesh(new THREE.BoxGeometry(0.26, 0.04, 0.05), hairMat, s * 0.34, 0.42, 0.78, head);
-    brow.rotation.z = -s * 0.1;
+    const brow = mesh(new THREE.BoxGeometry(0.24, 0.035, 0.05), hairMat, s * 0.37, 0.48, 0.8, head);
+    brow.rotation.z = -s * 0.08;
     eyes.push({ g, lid, brow, side: s });
   });
 
   /* Mouth: lips + open cavity scaled for talking; smile arc via rotation/scale */
-  const mouth = new THREE.Group(); mouth.position.set(0, -0.42, 0.8); head.add(mouth);
+  const mouth = new THREE.Group(); mouth.position.set(0, -0.4, 0.86); head.add(mouth);
   const cavity = mesh(sphere(0.13, 24, 18), mouthMat, 0, 0, -0.02, mouth);
   cavity.scale.set(1.25, 0.12, 0.5);
   const lipTop = mesh(new THREE.TorusGeometry(0.14, 0.035, 10, 24, Math.PI), lipMat, 0, 0.015, 0.03, mouth);
   lipTop.rotation.z = 0; lipTop.scale.set(1.2, 0.55, 1);
   const lipBottom = mesh(new THREE.TorusGeometry(0.13, 0.04, 10, 24, Math.PI), lipMat, 0, -0.02, 0.03, mouth);
   lipBottom.rotation.z = Math.PI; lipBottom.scale.set(1.2, 0.6, 1);
-  const teeth = mesh(new THREE.BoxGeometry(0.2, 0.05, 0.03), whiteMat, 0, 0.035, 0.045, mouth);
+  const teeth = mesh(sphere(0.07, 16, 12), mat(0xf28ba0, { roughness: 0.55 }), 0, -0.045, 0.045, mouth); teeth.scale.set(1.3, 0.55, 0.5); /* tongue */
   teeth.visible = false;
 
-  /* Antennae with glowing gold orbs — Rishu's signature */
+  /* Single gold star antenna — Rishu's signature */
   const antennae = [];
-  [-1, 1].forEach((sd) => {
-    const pivot = new THREE.Group(); pivot.position.set(sd * 0.42, 0.78, 0); head.add(pivot);
-    const stem = mesh(new THREE.CapsuleGeometry(0.055, 0.55, 8, 16), skinDark, sd * 0.16, 0.32, 0, pivot);
-    stem.rotation.z = -sd * 0.42;
-    const orbA = mesh(sphere(0.17, 28, 22),
-      mat(0xe8c987, { emissive: 0xe8c987, emissiveIntensity: 1.1, roughness: 0.25, metalness: 0.5 }),
-      sd * 0.34, 0.66, 0, pivot);
-    mesh(sphere(0.05, 12, 10), mat(0xfff3d6, { emissive: 0xffffff, emissiveIntensity: 0.9 }),
-      sd * 0.34 - 0.05, 0.74, 0.13, pivot);
-    pivot.rotation.z = sd * 0.1;
-    antennae.push({ pivot, orb: orbA, side: sd });
-  });
+  (function buildStarAntenna() {
+    const pivot = new THREE.Group(); pivot.position.set(-0.1, 0.92, 0.02); head.add(pivot);
+    const stem = mesh(new THREE.CapsuleGeometry(0.03, 0.34, 6, 12), trimMat, 0, 0.2, 0, pivot);
+    stem.rotation.z = 0.06;
+    const shape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 0.34 : 0.16, a = Math.PI / 2 + i * Math.PI / 5;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.04, bevelSegments: 3 });
+    geo.translate(0, 0, -0.05);
+    const starOrb = mesh(geo,
+      mat(0xf2c94c, { emissive: 0xeeb84e, emissiveIntensity: 0.85, roughness: 0.28, metalness: 0.55 }),
+      -0.02, 0.62, 0, pivot);
+    mesh(sphere(0.05, 12, 10), mat(0xfff6da, { emissive: 0xffffff, emissiveIntensity: 0.9 }),
+      -0.1, 0.1, 0.1, starOrb);
+    antennae.push({ pivot, orb: starOrb, side: 0 });
+  })();
 
   /* Accessories: glasses / sunglasses / cap / headphones (toggleable) */
   const accessories = {};
   (function buildAccessories() {
     const glasses = new THREE.Group();
     [-1, 1].forEach((sd) => {
-      const rimG = mesh(new THREE.TorusGeometry(0.26, 0.028, 10, 40), trimMat, sd * 0.34, 0.05, 0.86, glasses);
-      const lens = mesh(new THREE.CircleGeometry(0.24, 36),
-        mat(0x9fd8ff, { transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.4 }), sd * 0.34, 0.05, 0.85, glasses);
-      const temple = mesh(new THREE.BoxGeometry(0.04, 0.04, 0.62), trimMat, sd * 0.62, 0.12, 0.5, glasses);
+      const rimG = mesh(new THREE.TorusGeometry(0.31, 0.028, 10, 40), trimMat, sd * 0.37, 0.02, 0.9, glasses);
+      const lens = mesh(new THREE.CircleGeometry(0.29, 36),
+        mat(0xd9c8ff, { transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.4 }), sd * 0.37, 0.02, 0.89, glasses);
+      const temple = mesh(new THREE.BoxGeometry(0.04, 0.04, 0.62), trimMat, sd * 0.7, 0.1, 0.52, glasses);
     });
-    mesh(new THREE.BoxGeometry(0.24, 0.04, 0.04), trimMat, 0, 0.1, 0.86, glasses);
+    mesh(new THREE.BoxGeometry(0.24, 0.04, 0.04), trimMat, 0, 0.08, 0.9, glasses);
     head.add(glasses); accessories.glasses = glasses;
 
     const shades = new THREE.Group();
     [-1, 1].forEach((sd) => {
-      const lens = mesh(sphere(0.27, 28, 20), mat(0x0a0d14, { roughness: 0.12, metalness: 0.65 }), sd * 0.34, 0.05, 0.82, shades);
+      const lens = mesh(sphere(0.32, 28, 20), mat(0x2a1a2e, { roughness: 0.12, metalness: 0.65 }), sd * 0.37, 0.02, 0.86, shades);
       lens.scale.set(1.15, 0.95, 0.42);
-      mesh(new THREE.BoxGeometry(0.04, 0.05, 0.62), darkMat, sd * 0.66, 0.14, 0.48, shades);
+      mesh(new THREE.BoxGeometry(0.04, 0.05, 0.62), darkMat, sd * 0.72, 0.12, 0.5, shades);
     });
-    mesh(new THREE.BoxGeometry(0.26, 0.05, 0.05), darkMat, 0, 0.12, 0.84, shades);
+    mesh(new THREE.BoxGeometry(0.26, 0.05, 0.05), darkMat, 0, 0.1, 0.88, shades);
     head.add(shades); accessories.sunglasses = shades;
 
     const cap = new THREE.Group();
@@ -245,7 +257,7 @@
       const cup = mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 28), blazerMat, sd * 0.98, 0.0, 0, phones);
       cup.rotation.z = Math.PI / 2;
       const ring = mesh(new THREE.TorusGeometry(0.17, 0.025, 10, 36),
-        mat(0x2dd4bf, { emissive: 0x2dd4bf, emissiveIntensity: 1.2 }), sd * 1.07, 0.0, 0, phones);
+        mat(0xf7a8bc, { emissive: 0xf7a8bc, emissiveIntensity: 1.2 }), sd * 1.07, 0.0, 0, phones);
       ring.rotation.y = Math.PI / 2;
     });
     head.add(phones); accessories.headphones = phones;
@@ -262,19 +274,19 @@
   /* ---- Floating orb companion + ring + pedestal shadow ---- */
   const orb = new THREE.Group(); scene.add(orb);
   const orbCore = mesh(sphere(0.17, 28, 22),
-    mat(0x2dd4bf, { emissive: 0x2dd4bf, emissiveIntensity: 1.6, roughness: 0.2 }), 0, 0, 0, orb);
+    mat(0xf7a8bc, { emissive: 0xf7a8bc, emissiveIntensity: 1.4, roughness: 0.25 }), 0, 0, 0, orb);
   const orbRing = mesh(new THREE.TorusGeometry(0.3, 0.022, 10, 48), trimMat, 0, 0, 0, orb);
   const orbRing2 = mesh(new THREE.TorusGeometry(0.38, 0.014, 10, 48),
-    mat(0x2dd4bf, { emissive: 0x2dd4bf, emissiveIntensity: 0.8 }), 0, 0, 0, orb);
+    mat(0xc9b8f2, { emissive: 0xc9b8f2, emissiveIntensity: 0.8 }), 0, 0, 0, orb);
   const halo = mesh(new THREE.TorusGeometry(1.55, 0.02, 10, 90),
-    mat(0xe8c987, { emissive: 0xe8c987, emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.3 }), 0, 0.4, -0.7, scene);
+    mat(0xf2c94c, { emissive: 0xf2c94c, emissiveIntensity: 0.5, metalness: 0.6, roughness: 0.3 }), 0, 0.4, -0.7, scene);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48),
-    new THREE.ShadowMaterial({ opacity: 0.32 }));
+    new THREE.ShadowMaterial({ opacity: 0.18 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -1.95; ground.receiveShadow = true; scene.add(ground);
   const disc = mesh(new THREE.CylinderGeometry(1.35, 1.5, 0.09, 48),
-    mat(0x10233f, { roughness: 0.3, metalness: 0.55, emissive: 0x0b2b33, emissiveIntensity: 0.5 }), 0, -2.0, 0, scene);
+    mat(0xfff1e2, { roughness: 0.45, metalness: 0.1, emissive: 0xf7c9da, emissiveIntensity: 0.35 }), 0, -2.0, 0, scene);
   const discRing = mesh(new THREE.TorusGeometry(1.42, 0.025, 10, 72),
-    mat(0x2dd4bf, { emissive: 0x2dd4bf, emissiveIntensity: 1.1 }), 0, -1.95, 0, scene);
+    mat(0xf7a8bc, { emissive: 0xf7a8bc, emissiveIntensity: 1.0 }), 0, -1.95, 0, scene);
   discRing.rotation.x = Math.PI / 2;
 
   /* Particles */
@@ -288,7 +300,7 @@
   }
   pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
-    color: 0xe8c987, size: 0.045, transparent: true, opacity: 0.75,
+    color: 0xf2c94c, size: 0.045, transparent: true, opacity: 0.75,
     blending: THREE.AdditiveBlending, depthWrite: false }));
   scene.add(particles);
 
@@ -329,7 +341,7 @@
     } else if (state === "thinking") {
       headTilt = 0.16; lean = 0.05; browLift = 0.03;
       armR.shoulder.rotation.x = 0; armRZ = -0.9; elbR = -2.15; /* hand to chin */
-      eyes.forEach((e) => { e.g.position.x = e.side * 0.34 + 0.04; });
+      eyes.forEach((e) => { e.g.position.x = e.side * 0.37 + 0.04; });
     } else if (state === "talking") {
       mouthOpen = 0.35 + Math.abs(Math.sin(t * 11) * Math.sin(t * 5.3)) * 0.85;
       headTilt = Math.sin(t * 2.4) * 0.05;
@@ -353,7 +365,7 @@
       headTilt = 0.1; lean = 0.07; mouthOpen = 0.05; browAngle = -0.38; browLift = 0.05; eyeScaleY = 0.8;
       armLZ = 0.05; armRZ = -0.05;
     }
-    if (state !== "thinking") eyes.forEach((e) => { e.g.position.x = e.side * 0.34 + pointerX * 0.045; });
+    if (state !== "thinking") eyes.forEach((e) => { e.g.position.x = e.side * 0.37 + pointerX * 0.045; });
 
     root.position.y = jump + Math.sin(t * 1.7) * 0.035;
     root.rotation.y = lerp(root.rotation.y, pointerX * 0.22, 0.05);
@@ -376,10 +388,10 @@
     if (blinkPhase > 0) blinkPhase = Math.max(0, blinkPhase - dt * 7);
     const blink = Math.sin(clamp01(blinkPhase) * Math.PI);
     eyes.forEach((e) => {
-      e.lid.position.y = 0.26 - blink * 0.28;
+      e.lid.position.y = 0.32 - blink * 0.34;
       e.lid.scale.y = 0.25 + blink * 0.95;
       e.g.scale.y = eyeScaleY;
-      e.brow.position.y = 0.42 + browLift;
+      e.brow.position.y = 0.48 + browLift;
       e.brow.rotation.z = -e.side * browAngle;
     });
 
@@ -400,10 +412,10 @@
     orbCore.scale.setScalar(pulse);
     orbLight.position.copy(orb.position);
     antennae.forEach((a, i) => {
-      a.pivot.rotation.z = a.side * 0.1 + Math.sin(t * 2.2 + i * 1.7) * 0.09
-        + (state === "celebrate" ? Math.sin(t * 14 + i) * 0.16 : 0)
-        + (state === "thinking" ? -a.side * 0.12 : 0);
-      const glow = state === "listening" ? 1.9 : state === "thinking" ? 1.5 + Math.sin(t * 6) * 0.5 : 1.1;
+      a.pivot.rotation.z = Math.sin(t * 2.2) * 0.09
+        + (state === "celebrate" ? Math.sin(t * 14) * 0.16 : 0)
+        + (state === "thinking" ? 0.14 : 0);
+      const glow = state === "listening" ? 1.7 : state === "thinking" ? 1.3 + Math.sin(t * 6) * 0.45 : 0.85;
       a.orb.material.emissiveIntensity = glow;
       a.orb.scale.setScalar(1 + Math.sin(t * 3 + i * 2) * 0.07);
     });
