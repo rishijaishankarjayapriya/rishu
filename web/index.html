@@ -312,8 +312,9 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       </article>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Persona</p><h3>How Rishu talks</h3>
-          <label class="field">Language style
-            <select id="languageSelect"><option value="tanglish">Tanglish + English</option><option value="english">English</option></select></label>
+          <label class="field">Language — Rishu replies in your language
+            <select id="languageSelect"><option value="auto">🌐 Auto — detect my language</option><option value="tanglish">Tanglish (Roman Tamil)</option><option value="en">English</option></select></label>
+          <p class="muted small" id="detectedLanguageNote" aria-live="polite"></p>
           <label class="field">Tone
             <select id="toneSelect"><option>Friendly &amp; focused</option><option>Calm &amp; concise</option><option>Energetic coach</option></select></label>
           <label class="field">Emoji level <span id="emojiVal"></span>
@@ -393,6 +394,9 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <p class="eyebrow" id="obStep">Step 1 of 3</p>
     <h3 id="obTitle">Vanakkam, naan Rishu 👋</h3>
     <p class="muted" id="obText">Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device.</p>
+    <label class="field" style="text-align:left">🌐 Unga language / Your language
+      <select id="obLanguageSelect"><option value="tanglish">Tanglish (Roman Tamil)</option><option value="en">English</option></select></label>
+    <p class="muted small">Auto-detect stays on — pesura language-laye Rishu reply pannum.</p>
     <div class="dots" id="obDots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
     <div class="row center-row"><button class="btn ghost" id="obSkip">Skip</button><button class="btn primary" id="obNext">Next</button></div>
   </div>
@@ -443,6 +447,8 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="character3d.js" defer></script>
 <script src="character-img.js" defer></script>
 <script src="icons.js" defer></script>
+<script src="language.js" defer></script>
+<script src="presence.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
