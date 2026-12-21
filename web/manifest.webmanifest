@@ -1,1 +1,31 @@
-{"background_color":"#07111f","categories":["productivity","utilities"],"description":"Rishu, an original mint plush alien AI companion: chat, 3D character, feed, memory, goals, reminders, connectors, spaces and voice — running locally in your browser.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icons/icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"icons/icon-maskable.svg","type":"image/svg+xml"}],"id":"./","lang":"en","name":"Rishu — Your Personal AI Companion","orientation":"portrait-primary","scope":"./","short_name":"Rishu","start_url":"./","theme_color":"#07111f"}
+{
+  "background_color": "#fff7ec",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "description": "Rishu, an original ultra-cute cream-mint plush alien AI companion (gold star antenna, pastel lavender-pink hoodie): chat, 3D character, feed, memory, goals, reminders, connectors, spaces and voice — running locally in your browser.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icons/icon-maskable.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./",
+  "lang": "en",
+  "name": "Rishu — Your Personal AI Companion",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "short_name": "Rishu",
+  "start_url": "./",
+  "theme_color": "#f6cdd8"
+}
