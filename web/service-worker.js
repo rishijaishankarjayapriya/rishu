@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "rishu-shell-v1";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "character.svg", "icons/icon.svg", "icons/icon-maskable.svg"];
+const CACHE = "rishu-shell-v3";
+const SHELL = ["./", "index.html", "styles.css", "app.js", "parity.js", "character3d.js", "character-img.js", "manifest.webmanifest", "character.svg", "icons/icon.svg", "icons/icon-maskable.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
