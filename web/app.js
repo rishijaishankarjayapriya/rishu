@@ -10,15 +10,28 @@ const seed=()=>({
   reminders:[{id:uid(),text:"Sample: Plan tomorrow",time:"21:30",sample:true}],
   messages:[{from:"rishu",sample:true,text:"Vanakkam! Naan Rishu. Indha demo full-aa unga browser-laye run aagum. Try a quick prompt, or ask me to plan, remember, or remind."}]
 });
-let state;
-try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch{state=seed()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+/* Crash-safe state load: corrupt/partial/legacy storage can never blank
+   the app — missing pieces fall back to seed defaults, wrong types reset. */
+const R=window.RishuResilience;
+function normalizeState(raw){
+  const base=seed(),st=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+  const out={...base,...st};
+  out.settings={...base.settings,...(st.settings&&typeof st.settings==="object"?st.settings:{})};
+  for(const k of["tasks","memories","goals","reminders","messages"])
+    if(!Array.isArray(out[k]))out[k]=base[k];
+  out.messages=out.messages.filter(m=>m&&typeof m==="object"&&typeof m.text==="string");
+  if(!out.messages.length)out.messages=base.messages;
+  return out}
+let state=normalizeState(R?R.readJSON(KEY,null)
+  :(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}})());
+const save=()=>{if(R)R.writeJSON(KEY,state);
+  else try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 if(state.settings.language==="english")state.settings.language="en";
 if(!state.settings.languageMode)state.settings.languageMode="auto";
 if(!state.settings.detectedLanguage)state.settings.detectedLanguage=state.settings.language||"tanglish";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer;
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+function toast(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
 let liveTask=null;
 function setPresence(mode,label){
   if(window.RishuPresence){RishuPresence.set(mode,label);return}
@@ -92,7 +105,7 @@ moreSheet.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest
 function applyTheme(theme,persist=true){
   if(theme==="dark")document.documentElement.dataset.theme="dark";
   else delete document.documentElement.dataset.theme;
-  if(persist)try{localStorage.setItem("rishu-theme",theme)}catch{}
+  if(persist){if(R)R.storageSet("rishu-theme",theme);else try{localStorage.setItem("rishu-theme",theme)}catch{}}
   $$("[data-theme-toggle]").forEach(b=>{const dark=theme==="dark";
     if(b.classList.contains("theme-toggle"))b.innerHTML=RishuIcon(dark?"sun":"moon");
     b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")});
@@ -423,6 +436,8 @@ document.addEventListener("click",e=>{
   if(e.target.id==="waveBtn"&&window.Rishu3D)Rishu3D.wave()});
 if(window.Rishu3D)Rishu3D.setOutfit(state.outfit||"navy");
 syncOutfitButtons();
+document.addEventListener("rishu:3d-ready",()=>{
+  if(window.Rishu3D){Rishu3D.setOutfit(state.outfit||"navy");syncOutfitButtons()}});
 
 applySettings();renderAll();save();
 
@@ -443,7 +458,7 @@ applySettings();renderAll();save();
   `<button type="button" class="settings-row danger-row" id="logoutBtn">
    <span class="nav-ico" aria-hidden="true">${RishuIcon("close")}</span><span>Log out</span></button>`;
  $("#logoutBtn")?.addEventListener("click",()=>toast("Demo mode — no account to log out of"));
- const plan=localStorage.getItem("rishu-plan")||"Free";
+ const plan=(window.RishuResilience?RishuResilience.storageGet("rishu-plan"):null)||"Free";
  const sp=$("#settingsPlan");if(sp)sp.textContent=plan;
  const ut=$("#usageText");if(ut)ut.textContent=plan==="Free"?"18 of 100 messages used this month":"Plenty of room left this month";
 })();
