@@ -5,8 +5,9 @@
 Rishu is an original premium personal AI agent platform by
 Rishi Jaishankar Jayapriya. It combines long-term memory, multi-step planning,
 permission-gated tools, proactive scheduled tasks and briefings, voice, and a
-consistent original character — Rishu, a mint plush alien companion
-(gold antenna orbs, huge glossy eyes, pink blush, navy zip jacket)
+consistent original character — Rishu, an ultra-cute cream-mint plush alien companion
+(single gold star antenna, huge purple-brown eyes, pink blush, pastel
+lavender-pink hoodie)
 designed from scratch for this project.
 
 Rishu is inspired by the personal-agent category. Its name, character,
