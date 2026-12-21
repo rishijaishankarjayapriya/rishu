@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta name="theme-color" content="#fbf5ec">
+<meta name="theme-color" content="#0b0b0f">
 <script>/* Theme before first paint: warm light default, persisted choice wins */
-try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -43,12 +43,15 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
-      <div class="mobile-brand"><img data-rishu-img src="character.svg" alt="" width="44" height="44"><div><strong>Rishu</strong><small id="mobilePresence">Here with you</small></div></div>
+      <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
+      <div class="mobile-brand"><img data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
         <span class="pill"><span class="pulse"></span> On-device demo</span>
+        <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
+        <button type="button" class="icon-circle" id="giftBtn" aria-label="Rishu plans and gifts"><span data-icon="gift"></span></button>
       </div>
     </header>
 
@@ -85,9 +88,9 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
           <label class="sr" for="chatInput">Message Rishu</label>
           <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
           <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
-          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="clip"></span></button>
+          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
           <input type="file" id="attachInput" hidden>
-          <button class="btn primary" type="submit">Send</button>
+          <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
       </div>
 
@@ -144,6 +147,18 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 
     <!-- GOALS -->
     <section class="view" id="view-goals" aria-labelledby="tab-goals">
+      <article class="card glass"><p class="eyebrow">Tracking</p><h3>Goals Rishu is tracking</h3>
+        <ul class="list" id="trackingList"></ul></article>
+      <article class="card glass"><p class="eyebrow">Create a goal</p><h3>Pick a category</h3>
+        <div class="cat-chips" id="goalCats">
+          <button type="button" data-goal-cat="Health">Health</button>
+          <button type="button" data-goal-cat="Relationships">Relationships</button>
+          <button type="button" data-goal-cat="Finance">Finance</button>
+          <button type="button" data-goal-cat="Career">Career</button>
+          <button type="button" data-goal-cat="Interests">Interests</button>
+          <button type="button" data-goal-cat="Productivity">Productivity</button>
+          <button type="button" data-goal-cat="Something else">Something else</button>
+        </div></article>
       <div class="grid two" id="goalGrid"></div>
       <form class="card glass inline-form" data-add="goals"><label class="sr" for="goalInput">New goal</label><input id="goalInput" placeholder="Add a goal…"><button class="btn primary">Add goal</button></form>
     </section>
@@ -171,6 +186,13 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 
     <!-- FEED / PROACTIVE BRIEFINGS -->
     <section class="view" id="view-feed" aria-labelledby="tab-feed">
+      <article class="card glass feed-instructions" id="feedInstructions">
+        <p class="eyebrow">Feed instructions</p>
+        <h3>What Rishu writes for you</h3>
+        <p class="muted" id="feedInstructionText">AI jobs, money skills, health, one useful idea a day — short, honest, no noise.</p>
+        <div class="row"><button type="button" class="btn ghost small" id="feedEditBtn">Edit</button>
+        <button type="button" class="btn primary small" id="feedGotItBtn">Got it</button></div>
+      </article>
       <article class="card glass"><img data-rishu-img src="character.svg" alt="" width="72" height="90" class="feed-img">
         <p class="eyebrow">Your Feed</p><h3>Proactive briefings, made for you</h3>
         <p class="muted">Rishu prepares a personal feed from your goals, tasks and interests. Demo units are generated locally.</p>
@@ -212,7 +234,11 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
         <p class="muted">Connect accounts so Rishu can help across mail, calendar, social, music, travel, health and payments. Demo flow only — no real account is contacted, and external actions always need your approval.</p>
         <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
           <input id="connectorSearch" placeholder="Search connectors — Gmail, Spotify, flights, health…">
-          <span class="pill" id="connectorCount" role="status"></span></div></article>
+          <span class="pill" id="connectorCount" role="status"></span></div>
+        <div class="seg-tabs" role="tablist" aria-label="Connectors">
+          <button type="button" role="tab" data-conn-tab="available" aria-selected="true">Available</button>
+          <button type="button" role="tab" data-conn-tab="connected" aria-selected="false">Connected</button>
+        </div></article>
       <div class="grid two" id="connectorGrid"></div>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Secure Vault</p><h3>Logins stay protected</h3>
@@ -230,6 +256,11 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
     <section class="view" id="view-library" aria-labelledby="tab-library">
       <article class="card glass"><p class="eyebrow">Library</p><h3>Files &amp; creations</h3>
         <p class="muted">Documents, voice notes, images and spaces Rishu made with you — stored on this device in the demo.</p>
+        <div class="seg-tabs" role="tablist" aria-label="Library">
+          <button type="button" role="tab" data-lib-tab="files" aria-selected="true">Files</button>
+          <button type="button" role="tab" data-lib-tab="media" aria-selected="false">Media</button>
+        </div>
+        <div class="media-grid" id="mediaGrid" hidden></div>
         <form class="inline-form" id="libraryForm"><label class="sr" for="libraryInput">New item</label>
           <input id="libraryInput" placeholder="Add a note or file name…"><button class="btn primary">Add</button></form>
         <ul class="list" id="libraryList"></ul></article>
@@ -272,6 +303,13 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 
     <!-- SETTINGS -->
     <section class="view" id="view-settings" aria-labelledby="tab-settings">
+      <article class="card glass settings-hub">
+        <div class="plan-usage"><div><p class="eyebrow">Your plan</p><h3 id="settingsPlan">Free</h3>
+          <p class="muted small" id="usageText">Usage this month</p></div>
+          <button type="button" class="btn primary small" data-view="plans">Upgrade</button></div>
+        <div class="progress" aria-label="Plan usage"><span id="usageBar" style="width:18%"></span></div>
+        <nav class="settings-list" id="settingsList" aria-label="Settings"></nav>
+      </article>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Persona</p><h3>How Rishu talks</h3>
           <label class="field">Language style
@@ -318,6 +356,34 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
   </main>
 </div>
 
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="drawer-head"><img data-rishu-img src="character.svg" alt="" width="44" height="44">
+    <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
+    <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
+  <p class="drawer-group">Tabs</p>
+  <nav class="drawer-nav" id="drawerTabs" aria-label="Tabs"></nav>
+  <p class="drawer-note">Long-press a tab in the app to reorder. Your order is remembered here.</p>
+  <p class="drawer-group">More</p>
+  <nav class="drawer-nav">
+    <button type="button" data-view="connect"><span class="nav-ico" data-icon="plug"></span>Connectors</button>
+    <button type="button" data-view="spaces"><span class="nav-ico" data-icon="grid"></span>Create a space</button>
+    <button type="button" data-view="do"><span class="nav-ico" data-icon="wand"></span>Do anything</button>
+    <button type="button" data-view="memory"><span class="nav-ico" data-icon="brain"></span>Memory</button>
+    <button type="button" data-view="plans"><span class="nav-ico" data-icon="crown"></span>Plans</button>
+  </nav>
+  <p class="drawer-group">Side chats</p>
+  <nav class="drawer-nav" id="sideChats">
+    <button type="button" data-side-chat="Interview prep"><span class="nav-ico" data-icon="chat"></span>Interview prep</button>
+    <button type="button" data-side-chat="Channel ideas"><span class="nav-ico" data-icon="bulb"></span>Channel ideas</button>
+    <button type="button" data-side-chat="Money plan"><span class="nav-ico" data-icon="coin"></span>Money plan</button>
+  </nav>
+  <div class="drawer-foot">
+    <button type="button" data-view="settings" aria-label="Settings"><span data-icon="gear"></span><small>Settings</small></button>
+    <button type="button" data-open-palette aria-label="Search"><span data-icon="search"></span><small>Search</small></button>
+    <button type="button" id="newChatBtn" aria-label="New chat"><span data-icon="plus"></span><small>New chat</small></button>
+  </div>
+</aside>
 <nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="skeleton" id="skeleton" aria-hidden="true"><img data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
