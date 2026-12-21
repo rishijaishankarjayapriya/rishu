@@ -424,3 +424,150 @@ class ParityHub:
             "active_tasks": len(self.tasks.active()),
             "pending_approvals": len(self.vault.pending()),
         }
+
+
+# ------------------------------------------------------------ A-Z workflows
+@dataclass(frozen=True)
+class WorkflowSpec:
+    kind: str
+    name: str
+    icon: str
+    category: str
+    steps: tuple[str, ...]
+    external: bool = False       # touches the outside world -> approval gate
+    payment: bool = False        # spends money -> approval + wallet gate
+    integration: str = ""        # real API needed for production
+
+
+WORKFLOWS: tuple[WorkflowSpec, ...] = (
+    WorkflowSpec("shopping", "Shopping", "🛍️", "commerce",
+                 ("Understand need & budget", "Compare options", "Show best picks", "Checkout after approval"),
+                 external=True, payment=True, integration="Merchant/catalog APIs + wallet"),
+    WorkflowSpec("flights", "Flights", "✈️", "travel",
+                 ("Route & dates", "Search flights", "Compare times/prices", "Book after approval"),
+                 external=True, payment=True, integration="Flight inventory API"),
+    WorkflowSpec("hotels", "Hotels & stays", "🏨", "travel",
+                 ("Place & dates", "Search stays", "Compare total price", "Book after approval"),
+                 external=True, payment=True, integration="Lodging APIs"),
+    WorkflowSpec("restaurants", "Restaurant booking", "🍽️", "food",
+                 ("Cuisine & party size", "Find tables", "Pick time", "Reserve after approval"),
+                 external=True, integration="Reservation platforms"),
+    WorkflowSpec("food", "Food delivery", "🍔", "food",
+                 ("Craving & budget", "Build cart", "Review total", "Order after approval"),
+                 external=True, payment=True, integration="Delivery platforms"),
+    WorkflowSpec("groceries", "Groceries", "🧺", "food",
+                 ("Build list from memory", "Pick store & slot", "Review cart", "Order after approval"),
+                 external=True, payment=True, integration="Grocery platforms"),
+    WorkflowSpec("travel", "Trip planning", "🗺️", "travel",
+                 ("Dates & budget", "Flights + stays", "Day-by-day itinerary", "Bookings after approval"),
+                 external=True, payment=True, integration="Travel APIs"),
+    WorkflowSpec("documents", "Documents & decks", "📄", "create",
+                 ("Outline", "Draft content", "Design & format", "Save to Library"),
+                 integration="Document rendering"),
+    WorkflowSpec("research", "Research & search", "🔎", "knowledge",
+                 ("Frame question", "Search sources", "Cross-check claims", "Cited summary"),
+                 external=True, integration="Web search API"),
+    WorkflowSpec("image", "Image generation", "🎨", "create",
+                 ("Prompt & style", "Generate", "Refine", "Save to Library"),
+                 integration="Image model API"),
+    WorkflowSpec("video", "Video generation", "🎬", "create",
+                 ("Script & scenes", "Generate clips", "Voice + subtitles", "Save to Library"),
+                 integration="Video model API"),
+    WorkflowSpec("audio", "Voice & audio", "🎙️", "create",
+                 ("Script", "Synthesize voice", "Mix & master", "Save to Library"),
+                 integration="TTS/audio APIs"),
+    WorkflowSpec("messaging", "Messaging", "💬", "comms",
+                 ("Pick person & tone", "Draft message", "Your approval", "Send"),
+                 external=True, integration="Messaging connectors"),
+    WorkflowSpec("calls", "Calls", "📞", "comms",
+                 ("Who & why", "Prepare talking points", "Your approval", "Place call"),
+                 external=True, integration="Telephony provider"),
+    WorkflowSpec("notifications", "Notifications", "🔔", "comms",
+                 ("Choose triggers", "Set quiet hours", "Preview", "Activate"),
+                 integration="Push (FCM) on Android"),
+    WorkflowSpec("wallet", "Wallet & payments", "👛", "commerce",
+                 ("Review methods", "Spending limits", "Approve each payment", "Receipts to Library"),
+                 external=True, payment=True, integration="Play Billing / payment wallet"),
+    WorkflowSpec("browser", "Browser tasks", "🌐", "agent",
+                 ("Understand goal", "Browse & act", "Pause at logins/payments", "Report with proof"),
+                 external=True, integration="Browser automation"),
+    WorkflowSpec("email", "Email", "✉️", "comms",
+                 ("Search inbox", "Summarize", "Draft replies", "Send after approval"),
+                 external=True, integration="Gmail connector"),
+    WorkflowSpec("calendar", "Calendar", "📅", "agent",
+                 ("Check availability", "Find slot", "Draft invite", "Create after approval"),
+                 external=True, integration="Calendar connector"),
+    WorkflowSpec("music", "Music", "🎵", "media",
+                 ("Mood & taste", "Build playlist", "Play", "Save to library"),
+                 external=True, integration="Music connector"),
+    WorkflowSpec("social", "Social posting", "📸", "media",
+                 ("Draft post", "Design media", "Your approval", "Publish"),
+                 external=True, integration="Social connectors"),
+    WorkflowSpec("files", "Files & drive", "📁", "knowledge",
+                 ("Search files", "Summarize", "Organize", "Share after approval"),
+                 external=True, integration="Drive connector"),
+    WorkflowSpec("health", "Health & fitness", "💚", "life",
+                 ("Review activity/sleep", "Spot patterns", "Plan next step", "Daily check-in"),
+                 integration="Health Connect / HealthKit"),
+    WorkflowSpec("finance", "Money & budget", "💰", "life",
+                 ("Review spending", "Budget check", "Savings plan", "Weekly report"),
+                 integration="Banking/finance APIs"),
+    WorkflowSpec("learning", "Learning & study", "📚", "life",
+                 ("Goal & level", "Study plan", "Practice & quiz", "Track progress"),
+                 integration="Content providers"),
+    WorkflowSpec("home", "Smart home", "🏠", "life",
+                 ("Pick device/routine", "Check state", "Your approval", "Confirm change"),
+                 external=True, integration="Home platform APIs"),
+)
+
+
+@dataclass
+class WorkflowRun:
+    id: str
+    spec: WorkflowSpec
+    request: str
+    phase: TaskPhase = TaskPhase.QUEUED
+    step_index: int = 0
+    approved: bool = False
+    result: str = ""
+
+    @property
+    def needs_approval(self) -> bool:
+        return (self.spec.external or self.spec.payment) and not self.approved
+
+    def approve(self) -> None:
+        self.approved = True
+        if self.phase is TaskPhase.WAITING_APPROVAL:
+            self.phase = TaskPhase.RUNNING
+
+    def advance(self) -> TaskPhase:
+        """Offline simulation. External/payment steps pause for approval and
+        never fake a real booking, order, send, or charge."""
+        if self.phase in (TaskPhase.DONE, TaskPhase.FAILED):
+            return self.phase
+        if self.needs_approval and self.step_index >= len(self.spec.steps) - 1:
+            self.phase = TaskPhase.WAITING_APPROVAL
+            return self.phase
+        self.phase = TaskPhase.RUNNING
+        self.step_index += 1
+        if self.step_index >= len(self.spec.steps):
+            self.phase = TaskPhase.DONE
+            self.result = (f"Demo complete for “{self.request}”. "
+                           f"Production needs: {self.spec.integration or 'no external API'}. "
+                           "No real order/booking/message/charge was made.")
+        return self.phase
+
+
+class WorkflowEngine:
+    def __init__(self) -> None:
+        self.specs = {w.kind: w for w in WORKFLOWS}
+        self.runs: list[WorkflowRun] = []
+
+    def catalog(self, category: str | None = None) -> list[WorkflowSpec]:
+        items = list(self.specs.values())
+        return [w for w in items if category is None or w.category == category]
+
+    def start(self, kind: str, request: str) -> WorkflowRun:
+        run = WorkflowRun(_id(), self.specs[kind], request.strip() or self.specs[kind].name)
+        self.runs.insert(0, run)
+        return run
