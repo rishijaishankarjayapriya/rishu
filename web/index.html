@@ -24,7 +24,7 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img data-rishu-img src="character.svg" alt="Rishu, original mint plush alien AI companion with antennae" width="84" height="84">
+        <img data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -56,23 +56,24 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
     <section class="view active" id="view-chat" aria-labelledby="tab-chat">
       <div class="hero glass">
         <div class="stage-wrap">
-          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D mint plush alien companion with glowing antennae. Tap Rishu and it waves.">
+          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D ultra-cute plush alien with a glowing gold star antenna. Tap Rishu and it waves.">
             <img class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
             <span class="stage-badge">3D · LIVE</span>
           </div>
           <div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
-            <button type="button" data-outfit="navy" aria-pressed="true" title="Navy outfit (Free)"><span class="sw" style="--c:#16294d"></span>Navy</button>
-            <button type="button" data-outfit="teal" aria-pressed="false" title="Teal outfit (Plus)"><span class="sw" style="--c:#0b4f4a"></span>Teal</button>
-            <button type="button" data-outfit="maroon" aria-pressed="false" title="Maroon outfit"><span class="sw" style="--c:#5b1f2e"></span>Maroon</button>
-            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Charcoal outfit"><span class="sw" style="--c:#23262e"></span>Charcoal</button>
-            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal violet (Pro)"><span class="sw" style="--c:#2a1a5e"></span>Royal 👑</button>
+            <button type="button" data-outfit="navy" aria-pressed="true" title="Lavender hoodie (Free)"><span class="sw" style="--c:#dcd2f5"></span>Lavender</button>
+            <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
+            <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
+            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Lilac hoodie"><span class="sw" style="--c:#d8d3e6"></span>Lilac</button>
+            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal 👑</button>
             <button type="button" id="waveBtn">👋 Wave</button>
           </div>
         </div>
         <div>
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
-          <p id="heroText">Ask Rishu to plan your day, remember something, set a reminder, or prepare an action — external actions always wait for your approval.</p>
+          <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
+          <div class="hero-chips" aria-label="Rishu highlights"><span>🧠 Memory</span><span>🎙️ Voice</span><span>✅ Approval-first</span><span>🔌 27 connectors</span></div>
           <div class="quick" id="quickPrompts"></div>
         </div>
       </div>
@@ -90,12 +91,13 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
       </div>
 
       <div class="section-head"><div><p class="eyebrow">Do anything</p><h3>Quick actions</h3>
-        <p>Every workflow, one tap away — Rishu prepares it and asks before anything external or paid.</p></div>
+        <p>Start with the essentials. Expand for all 26 workflows.</p></div>
         <button type="button" class="btn ghost small" data-view="do">All workflows →</button></div>
-      <div class="tile-grid" id="quickGrid" aria-label="All workflows"></div>
+      <div class="tile-grid" id="quickGrid" aria-label="Featured workflows"></div>
+      <div class="row center-row"><button type="button" class="btn ghost small" id="quickToggle" aria-expanded="false">Show all 26 workflows</button></div>
 
       <div class="section-head"><div><p class="eyebrow">Explore Rishu</p><h3>Everything, visible</h3>
-        <p>Feed, goals, library, connectors, plans — nothing is buried.</p></div></div>
+        <p>Feed, goals, library, connectors and plans.</p></div></div>
       <div class="tile-grid" id="exploreGrid" aria-label="All sections"></div>
     </section>
 
@@ -254,7 +256,7 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
     <!-- PLANS / PAYWALL -->
     <section class="view" id="view-plans" aria-labelledby="tab-plans">
       <article class="card glass paywall-head">
-        <img data-rishu-img src="character.svg" alt="Rishu mint alien" width="120" height="150" class="paywall-img">
+        <img data-rishu-img src="character.svg" alt="Rishu, ultra-cute plush alien" width="120" height="150" class="paywall-img">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
         <p class="muted">Demo pricing in INR. No real payment happens in this demo — upgrade simulates the flow. On Android, billing runs through Google Play.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
