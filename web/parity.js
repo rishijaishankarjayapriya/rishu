@@ -82,24 +82,57 @@
 
   /* ---------------- Connectors + vault + approvals ---------------- */
   const CONNECTORS = [
-    ["gmail", "Gmail", "✉️", "Read mail · draft · send with approval"],
-    ["calendar", "Google Calendar", "📅", "Read events · create with approval"],
-    ["drive", "Google Drive", "📁", "Search files · share with approval"],
-    ["instagram", "Instagram", "📸", "Read profile · post with approval"],
-    ["youtube", "YouTube", "▶️", "Read channel · upload with approval"],
-    ["spotify", "Spotify", "🎵", "Library · playlists · playback"],
-    ["github", "GitHub", "🐙", "Read repos · write with approval"],
-    ["whatsapp", "WhatsApp", "💬", "Read chats · send with approval"]];
+    ["gmail","Gmail","✉️","#d64541","Mail & productivity","Read mail · draft · send with approval"],
+    ["calendar","Google Calendar","📅","#2f7fd0","Mail & productivity","Read events · create with approval"],
+    ["drive","Google Drive","📁","#d99a2b","Mail & productivity","Search files · share with approval"],
+    ["docs","Google Docs","📝","#2f7fd0","Mail & productivity","Read & draft documents"],
+    ["rishu-mail","Rishu Mail","💌","#e4572e","Mail & productivity","Rishu's own mailbox · forward & send"],
+    ["instagram","Instagram","📸","#e0526e","Social & messaging","Read profile · post with approval"],
+    ["instagram-messages","Instagram Messages","💬","#c44fd6","Social & messaging","Read DMs · reply with approval"],
+    ["facebook","Facebook","👍","#2f6fd0","Social & messaging","Posts, groups, Pages & Marketplace"],
+    ["messenger","Messenger","🫧","#7c5cd6","Social & messaging","Read chats · send with approval"],
+    ["threads","Threads","🧵","#555555","Social & messaging","Read feed · post with approval"],
+    ["whatsapp","WhatsApp","🟢","#1faa59","Social & messaging","Read chats · send with approval"],
+    ["youtube","YouTube","▶️","#d63a2e","Media & dev","Read channel · upload with approval"],
+    ["spotify","Spotify","🎵","#1db954","Media & dev","Library · playlists · playback"],
+    ["github","GitHub","🐙","#6e5494","Media & dev","Read repos · write with approval"],
+    ["places","Places / Maps","📍","#159a7c","Life & travel","Places, hours, directions, traffic"],
+    ["flights","Flights","✈️","#2f7fd0","Life & travel","Search & compare · book with approval"],
+    ["hotels","Hotels","🏨","#b07d3c","Life & travel","Compare stays · book with approval"],
+    ["opentable","OpenTable","🍽️","#d63a52","Life & travel","Find tables · reserve with approval"],
+    ["ticketmaster","Ticketmaster","🎟️","#2f6fd0","Life & travel","Events & tickets · buy with approval"],
+    ["uber","Uber","🚗","#333333","Life & travel","Rides & courier · book with approval"],
+    ["wallet","Wallet / Payments","👛","#d99a2b","Money & commerce","Methods & limits · approve every payment"],
+    ["shopify","Shopify","🛍️","#5a9e3d","Money & commerce","Store, products & orders"],
+    ["stripe","Stripe","💳","#635bff","Money & commerce","Payments, invoices & payouts"],
+    ["apple-health","Apple Health","❤️","#e0526e","Health","Activity, sleep & workouts (iPhone)"],
+    ["health-connect","Health Connect","💚","#159a7c","Health","Activity, sleep & workouts (Android)"],
+    ["onepassword","1Password","🔐","#2f6fd0","Security & network","Saved logins for approved sign-ins"],
+    ["tailscale","Tailscale","🌐","#555555","Security & network","Reach your private devices securely"]]
+    .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
+  window.RishuConnectors = CONNECTORS;
+  let connectorQuery = "", pendingConnector = null;
   function renderConnectors() {
     const g = $("#connectorGrid"); if (!g) return;
-    g.innerHTML = CONNECTORS.map(([id, name, icon, scopes]) => {
-      const on = !!P.connectors[id];
-      return `<article class="card glass connector-card">
-        <div class="card-head"><h3>${icon} ${name}</h3><span class="pill">${on ? "● Connected (demo)" : "Not connected"}</span></div>
-        <p class="muted">${scopes}</p>
-        <div class="row"><button class="btn ${on ? "ghost" : "primary"} small" data-connector="${id}">${on ? "Disconnect" : "Connect"}</button>
-        ${on ? `<button class="btn ghost small" data-connector-use="${name}">Ask Rishu to use it</button>` : ""}</div></article>`;
-    }).join("");
+    const q = connectorQuery.toLowerCase();
+    const shown = CONNECTORS.filter((c) => !q ||
+      (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q));
+    const onCount = CONNECTORS.filter((c) => P.connectors[c.id]).length;
+    const count = $("#connectorCount");
+    if (count) count.textContent = `${onCount} connected · ${CONNECTORS.length} available`;
+    g.innerHTML = shown.length ? shown.map((c) => {
+      const on = !!P.connectors[c.id];
+      return `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
+        <div class="connector-head">
+          <span class="connector-ico" aria-hidden="true">${c.icon}</span>
+          <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
+          <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Connected (demo)' : "Not connected"}</span>
+        </div>
+        <p class="muted">${esc(c.scopes)}</p>
+        <div class="row"><button class="btn ${on ? "ghost" : "primary"} small" data-connector="${c.id}">${on ? "Disconnect" : "Connect"}</button>
+        ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu to use it</button>` : ""}</div></article>`;
+    }).join("")
+    : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
     const v = $("#vaultList");
     if (v) v.innerHTML = P.vault.length ? P.vault.map((e) =>
       `<li><span>🔐 <strong>${esc(e.service)}</strong> · ${esc(e.label)}</span><span class="tag">•••• protected</span></li>`).join("")
@@ -112,6 +145,31 @@
         <button class="btn ghost small" data-decline-card="${x.id}">Decline</button></li>`).join("")
         : `<li><span class="muted">Nothing waiting. Rishu asks before every external action.</span></li>`; }
   }
+  $("#connectorSearch")?.addEventListener("input", (e) => {
+    connectorQuery = e.target.value; renderConnectors(); });
+  /* Connect demo flow: permission sheet -> confirm -> connected state */
+  function openConnectorModal(c) {
+    pendingConnector = c;
+    const m = $("#connectorModal"); if (!m) return;
+    $("#connectorModalIcon").textContent = c.icon;
+    $("#connectorModalIcon").style.setProperty("--c", c.color);
+    $("#connectorModalTitle").textContent = `Connect ${c.name}`;
+    $("#connectorModalText").textContent =
+      `Rishu will be able to help with ${c.name} — always with your permission, and external actions still wait for your approval.`;
+    $("#connectorModalScopes").innerHTML = c.scopes.split("·").map((sc) =>
+      `<li>${esc(sc.trim())}</li>`).join("") +
+      `<li>Disconnect anytime — access stops immediately</li>`;
+    m.hidden = false; $("#connectorModalConfirm").focus();
+  }
+  function closeConnectorModal() { const m = $("#connectorModal"); if (m) m.hidden = true; pendingConnector = null; }
+  $("#connectorModalCancel")?.addEventListener("click", closeConnectorModal);
+  $("#connectorModal")?.addEventListener("click", (e) => { if (e.target.id === "connectorModal") closeConnectorModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeConnectorModal(); });
+  $("#connectorModalConfirm")?.addEventListener("click", () => {
+    if (!pendingConnector) return;
+    P.connectors[pendingConnector.id] = true; save(); renderConnectors();
+    celebrate(); toast(`${pendingConnector.name} connected (demo) 🔌 Real sign-in connects at launch`);
+    closeConnectorModal(); });
   $("#vaultForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#vaultService").value.trim(); if (!v) return;
     P.vault.push({ id: uid(), service: v, label: "Saved via secure page (demo)" });
@@ -240,9 +298,8 @@
     else if ((b = on("[data-feed-dismiss]"))) { P.feed = P.feed.filter((x) => x.id !== b.dataset.feedDismiss); save(); renderFeed(); }
     else if ((b = on("[data-feed-ask]"))) goChat("Tell me more: " + b.dataset.feedAsk);
     else if ((b = on("[data-connector]"))) { const id = b.dataset.connector;
-      P.connectors[id] = !P.connectors[id]; save(); renderConnectors();
-      if (P.connectors[id]) { celebrate(); toast("Connected (demo) 🔌 Real sign-in connects at launch"); }
-      else toast("Disconnected"); }
+      if (P.connectors[id]) { P.connectors[id] = false; save(); renderConnectors(); toast("Disconnected"); }
+      else { const c = CONNECTORS.find((x) => x.id === id); if (c) openConnectorModal(c); } }
     else if ((b = on("[data-connector-use]"))) goChat(`Use ${b.dataset.connectorUse} to help me today`);
     else if ((b = on("[data-approve-card]")) || (b = on("[data-decline-card]"))) {
       const id = b.dataset.approveCard || b.dataset.declineCard;
