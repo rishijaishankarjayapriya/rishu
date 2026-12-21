@@ -4,7 +4,15 @@
 
 # Rishu
 
-### Your personal AI agent — with memory, tools, and a character of its own.
+### 💻 Live-work presence
+
+Watch Rishu work: a small laptop character types while thinking, inspecting files or browsing; the status pill under the avatar updates live (Thinking → Inspecting files → Browsing → Needs approval → Waiting for you → Done), with background task cards, progress steps, approval cards and a work activity feed.
+
+## 🌐 Multilingual — Rishu speaks your language
+
+Auto-detects the language/script you type or speak — **Tanglish**, Tamil, English, Hindi, Hinglish, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French and Arabic — and replies in the same language and style. Voice recognition and speech follow the detected language, your preference is remembered, and Settings offers Auto mode or a fixed language. See [docs/LANGUAGES.md](docs/LANGUAGES.md).
+
+## Your personal AI agent — with memory, tools, and a character of its own.
 
 **Rishu** is an original, premium personal AI agent platform by
 [Rishi Jaishankar Jayapriya](https://github.com/rishijaishankarjayapriya).
