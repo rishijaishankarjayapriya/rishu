@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const KEY="rishu-demo-v1";
 const uid=()=>Math.random().toString(36).slice(2,9);
 const seed=()=>({
-  settings:{language:"tanglish",tone:"Friendly & focused",approval:true,memory:true,voice:true},
+  settings:{language:"tanglish",languageMode:"auto",detectedLanguage:"tanglish",tone:"Friendly & focused",approval:true,memory:true,voice:true},
   tasks:[{id:uid(),text:"Sample: Review today's top priority",done:false,sample:true},{id:uid(),text:"Sample: Take a 10-minute walk",done:true,sample:true}],
   memories:[{id:uid(),text:"Sample: Prefers short, clear plans in the morning.",sample:true},{id:uid(),text:"Sample: Likes Tanglish with English subtitles.",sample:true}],
   goals:[{id:uid(),title:"Sample: Build a consistent morning routine",progress:45,sample:true},{id:uid(),title:"Sample: Ship one small project this month",progress:70,sample:true}],
@@ -13,11 +13,18 @@ const seed=()=>({
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch{state=seed()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+if(state.settings.language==="english")state.settings.language="en";
+if(!state.settings.languageMode)state.settings.languageMode="auto";
+if(!state.settings.detectedLanguage)state.settings.detectedLanguage=state.settings.language||"tanglish";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
-function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresence").textContent=mode==="idle"?"Here with you":mode==="thinking"?"Thinking…":mode==="listening"?"Listening…":"Speaking…";
-  if(window.Rishu3D)Rishu3D.setState(mode);}
+let liveTask=null;
+function setPresence(mode,label){
+  if(window.RishuPresence){RishuPresence.set(mode,label);return}
+  $("#presenceState").textContent=label||mode;
+  $("#mobilePresence").textContent=label||mode;
+  if(window.Rishu3D)Rishu3D.setState(mode)}
 
 /* Tabs */
 const VIEWS=[
@@ -155,14 +162,41 @@ function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
   const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
 
-/* Header / language */
-function applyLanguage(){const tanglish=state.settings.language==="tanglish";
-  $("#greeting").textContent=tanglish?"Vanakkam. Innaiku enna pannalaam?":"Hello. What shall we do today?";
-  $("#heroTitle").textContent=tanglish?"Plan pannu. Nyabagam vai. Follow through pannu.":"Plan it. Remember it. Follow through.";
-  $("#languageSelect").value=state.settings.language;
-  const prompts=tanglish?["Plan my day","Remember: I like morning focus","Remind me at 7:30 pm","Send a message for me"]:["Plan my day","Remember: I like morning focus","Remind me at 7:30 pm","Prepare an external action"];
-  $("#quickPrompts").innerHTML=prompts.map(p=>`<button type="button" data-prompt="${esc(p)}">${esc(p)}</button>`).join("");}
-$("#dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+/* Header / language: auto-detect and reply in the user's language */
+function currentLang(){if(!window.RishuLang)return"en";
+  return state.settings.languageMode==="auto"
+    ?(state.settings.detectedLanguage||state.settings.language||"tanglish")
+    :(state.settings.language||"en")}
+function langStrings(){return window.RishuLang?RishuLang.strings(currentLang()):{}}
+function observeLanguage(text){if(!window.RishuLang)return currentLang();
+  if(state.settings.languageMode!=="auto")return currentLang();
+  const d=RishuLang.detect(text);
+  if(d.confidence>=0.45){state.settings.detectedLanguage=d.code;
+    state.settings.language=d.code;save();applyLanguage()}
+  return currentLang()}
+function fillLanguageSelect(sel,includeAuto){if(!sel||!window.RishuLang)return;
+  sel.innerHTML=(includeAuto?'<option value="auto">🌐 Auto — detect my language</option>':"")+
+    RishuLang.codes.map(c=>`<option value="${c}">${RishuLang.LANGUAGES[c].native} · ${RishuLang.LANGUAGES[c].name}</option>`).join("")}
+function applyLanguage(){const L=langStrings(),code=currentLang();
+  if(!L.greeting)return;
+  $("#greeting").textContent=L.greeting;
+  $("#heroTitle").textContent=L.hero;
+  const ci=$("#chatInput");if(ci)ci.placeholder=L.placeholder;
+  document.documentElement.lang=L.bcp47;document.documentElement.dir=L.dir||"ltr";
+  const sel=$("#languageSelect");
+  if(sel)sel.value=state.settings.languageMode==="auto"?"auto":state.settings.language;
+  const ob=$("#obLanguageSelect");if(ob)ob.value=code;
+  const note=$("#detectedLanguageNote");
+  if(note)note.textContent=state.settings.languageMode==="auto"
+    ?`Auto: replying in ${L.native} — speak or type in any language and Rishu follows.`
+    :`Fixed: replying in ${L.native}. Switch to Auto to follow your language.`;
+  $("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
+  $$("[data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
+    const nodes=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
+    if(nodes.length)nodes[nodes.length-1].textContent=label});
+  const dl=$("#dateLine");if(dl)dl.textContent=new Date().toLocaleDateString(L.bcp47,{weekday:"long",day:"numeric",month:"long"});
+  setPresence("idle")}
+
 
 /* Chat */
 function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
@@ -170,32 +204,45 @@ function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
   return `<div class="msg ${m.from}${m.sample?" sample":""}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
   const box=$("#messages");box.scrollTop=box.scrollHeight}
 function addMessage(from,text,extra={}){state.messages.push({id:uid(),from,text,...extra});state.messages=state.messages.slice(-60);save();renderMessages()}
-function replyFor(text){
-  const t=text.toLowerCase(), tanglish=state.settings.language==="tanglish";
-  if(/remember|nyabagam/.test(t)){const fact=text.replace(/.*remember[:\s]*/i,"").trim()||text;
-    if(state.settings.memory){state.memories.unshift({id:uid(),text:fact});save();renderMemories();return (tanglish?"Seri, remember panniten: ":"Got it, I'll remember: ")+fact}
-    return "Memory saving is off in Settings, so I didn't store that."}
-  if(/remind|reminder/.test(t)){const m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);let time="19:30";
+function replyFor(text,lang){
+  const t=text.toLowerCase(),L=window.RishuLang?RishuLang.strings(lang||currentLang()):langStrings();
+  if(/remember|nyabagam|நினைவ|याद रख|yaad rakho|గుర్తు|ഓർക്ക|ನೆನಪ|মনে রাখ|लक्षात|યાદ રાખ|ਯਾਦ ਰੱਖ|یاد رکھ|recuerda|recuerda|souviens/.test(t)){
+    const fact=text.replace(/.*(remember|nyabagam|yaad rakho|recuerda|souviens)[:\s]*/i,"").trim()||text;
+    if(state.settings.memory){state.memories.unshift({id:uid(),text:fact});save();renderMemories();return L.remember+fact}
+    return L.memoryOff}
+  if(/remind|reminder|நினைவூட்ட|याद दिला|yaad dila|గుర్తుచే|ഓർമ്മിപ്പ|ನೆನಪಿಸ|মনে করিয়ে|आठवण|યાદ અપાવ|ਯਾਦ ਦਿਵਾ|یاد دلاؤ|recuérdame|recuerdame|rappelle|ذكّرني/.test(t)){
+    const m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);let time="19:30";
     if(m){let h=+m[1];if(m[3]==="pm"&&h<12)h+=12;if(m[3]==="am"&&h===12)h=0;time=String(h).padStart(2,"0")+":"+(m[2]||"00")}
     state.reminders.unshift({id:uid(),text:"Follow up: "+text,time});save();renderReminders();
-    return (tanglish?"Done daa — reminder set panniten for ":"Done — reminder set for ")+time+". You can edit it in Schedule."}
-  if(/plan|day|today|innaiku/.test(t)){const open=state.tasks.filter(x=>!x.done).map(x=>x.text.replace(/^Sample:\s*/,""));
-    return (tanglish?"Simple plan:\n1. ":"Here's a simple plan:\n1. ")+(open[0]||"Pick one top priority")+"\n2. One focused 25-minute block, phone away.\n3. Close the day by noting tomorrow's first step."}
-  if(/goal/.test(t))return "Your goals are in the Goals tab — tap +10% as you make progress. Small steps, daily. Naan follow-up panna ready.";
-  if(/send|message|email|book|buy|external|action/.test(t))return "__APPROVAL__";
-  if(/hello|hi|vanakkam|hey/.test(t))return tanglish?"Vanakkam! Sollu, innaiku enna help venum — plan, memory, reminder, illa goal?":"Hello! What would help today — a plan, a memory, a reminder, or a goal check-in?";
-  if(/thank|nandri/.test(t))return tanglish?"Eppo venumnaalum. Namma rendu perum serndhu mudikkalaam.":"Anytime. We'll get it done together.";
-  return tanglish?"Puriyudhu. Adha oru clear next step-aa maathalaam — venumna naan task add panna, reminder set panna, illa remember panna mudiyum. Edhu venum?":"Understood. I can turn that into a task, a reminder, or a memory — which would help most?";}
-function sendMessage(text){text=String(text||"").trim();if(!text)return;addMessage("user",text);
+    return L.remind+time+L.remindTail}
+  if(/plan|day|today|innaiku|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
+    const open=state.tasks.filter(x=>!x.done).map(x=>x.text.replace(/^Sample:\s*/,""));
+    return L.plan+"\n1. "+(open[0]||L.quick[0])+"\n2. "+L.planSteps[0]+"\n3. "+L.planSteps[1]}
+  if(/goal|இலக்க|लक्ष्य|lakshya|లక్ష్య|ലക്ഷ്യ|ಗುರಿ|লক্ষ্য|ध्येय|લક્ષ્ય|ਟੀਚਾ|ہدف|meta|objectif|هدف/.test(t))return L.goal;
+  if(/send|message|email|book|buy|external|action|அனுப்ப|भेज|bhejo|పంప|അയക്ക|ಕಳುಹಿಸ|পাঠাও|पाठवा|મોકલ|ਭੇਜ|بھیجو|envía|envia|envoie|أرسل/.test(t))return "__APPROVAL__";
+  if(/hello|hi|hey|vanakkam|வணக்கம்|नमस्ते|namaste|నమస్కారం|നമസ്കാരം|ನಮಸ್ಕಾರ|নমস্কার|नमस्कार|નમસ્તે|ਸਤਿ|السلام|hola|bonjour|مرحبا/.test(t))return L.hello;
+  if(/thank|nandri|நன்றி|धन्यवाद|dhanyavaad|ధన్యవాద|നന്ദി|ಧನ್ಯವಾದ|ধন্যবাদ|धन्यवाद|આભાર|ਧੰਨਵਾਦ|شکریہ|gracias|merci|شكرا/.test(t))return L.thanks;
+  return L.fallback}
+let lastInputVoice=false;
+function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return;lastInputVoice=!!viaVoice;const lang=observeLanguage(text);addMessage("user",text);
+  const browse=/search|find|browse|news|price|flight|hotel|shop|buy|book|தேட|खोज|buscar|chercher/i.test(text);
+  const inspect=/file|document|resume|email|inbox|calendar|கோப்பு|फ़ाइल|archivo|fichier/i.test(text);
+  if(window.RishuPresence)liveTask=RishuPresence.task(
+    browse?"Browsing for you":inspect?"Inspecting your files":"Working on your request",
+    ["Understanding your request",browse?"Browsing sources":inspect?"Inspecting files":"Preparing the answer","Finishing up"]);
   setPresence("thinking");$("#typing").hidden=false;
-  setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text);setPresence("speaking");
-    if(reply==="__APPROVAL__"){addMessage("rishu",state.settings.approval
-      ?"I can prepare that external action, but I won't do anything outside this demo without you. This approval card is a simulation — approving sends nothing."
-      :"Approval prompts are off in Settings, but this demo still never performs external actions. Here's the simulated card:",
-      {approval:true})}
-    else addMessage("rishu",reply);
+  if(liveTask)liveTask.step("thinking","Thinking…");
+  setTimeout(()=>{if(liveTask)liveTask.step(browse?"browsing":inspect?"inspecting":"working",
+    browse?"Browsing…":inspect?"Inspecting files…":"Working on it…")},380);
+  setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text,lang);setPresence("speaking");
+    const L=langStrings();
+    if(reply==="__APPROVAL__"){addMessage("rishu",L.approval,{approval:true});
+      if(liveTask)liveTask.approval("Needs approval")}
+    else{addMessage("rishu",reply);if(lastInputVoice)speakReply(reply,lang);
+      if(liveTask)liveTask.done("Done ✓")}
     const talkMs=Math.min(4200,900+String(reply).length*14);
-    setTimeout(()=>{const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
+    setTimeout(()=>{if(reply==="__APPROVAL__")return;
+      const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
       if(mood&&window.Rishu3D){Rishu3D.setState(mood,2200);setTimeout(()=>setPresence("idle"),2200)}
       else setPresence("idle")},talkMs)},750)}
 $("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");sendMessage(i.value);i.value=""});
@@ -203,7 +250,10 @@ $("#messages").addEventListener("click",e=>{
   const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
   const id=(a||d).dataset.approve||(a||d).dataset.decline;
   state.messages=state.messages.filter(m=>m.id!==id);save();renderMessages();
-  addMessage("rishu",a?"Approved in the demo. Nothing was sent anywhere — in a connected version, this is where the real action would run.":"Seri, cancelled. Nothing happened, and I won't ask again unless you do.");toast(a?"Demo action approved — nothing sent":"Demo action cancelled")});
+  addMessage("rishu",a?langStrings().approved:langStrings().cancelled);
+  if(a){setPresence("working","Working on it…");
+    setTimeout(()=>{if(liveTask)liveTask.done("Done ✓");else setPresence("done")},900)}
+  else if(liveTask)liveTask.waiting("Waiting for you");toast(a?"Demo action approved — nothing sent":"Demo action cancelled")});
 
 /* Lists */
 function empty(text){return `<li><span class="muted">${text}</span></li>`}
@@ -240,25 +290,43 @@ document.addEventListener("click",e=>{
   if(del("[data-del-task]","tasks")||del("[data-forget]","memories")||del("[data-del-goal]","goals")||del("[data-del-reminder]","reminders"))return;
   const g=e.target.closest("[data-goal]");if(g){const goal=state.goals.find(x=>x.id===g.dataset.goal);if(goal)goal.progress=Math.min(100,Math.max(0,goal.progress+ +g.dataset.delta));save();renderGoals()}});
 
+/* Voice synthesis follows the detected language */
+function speakReply(text,lang){try{
+  if(!state.settings.voice||!("speechSynthesis" in window))return;
+  const L=window.RishuLang?RishuLang.strings(lang||currentLang()):langStrings();
+  const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g," "));
+  u.lang=L.bcp47||"en-IN";
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+  if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 /* Voice */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
 function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
 $("#micBtn").addEventListener("click",()=>{
-  if(!state.settings.voice){$("#voiceStatus").textContent="Voice input is off in Settings. You can type below instead.";return}
-  if(!SR){$("#voiceStatus").textContent="Speech recognition isn't available in this browser — no problem, type below and Rishu will take it from there.";$("#voiceInput").focus();return}
+  if(!state.settings.voice){$("#voiceStatus").textContent=langStrings().voiceOff;return}
+  if(!SR){$("#voiceStatus").textContent=langStrings().voiceNA;$("#voiceInput").focus();return}
   if(listening){recognition&&recognition.stop();return}
-  recognition=new SR();recognition.lang=state.settings.language==="tanglish"?"ta-IN":"en-IN";recognition.interimResults=true;
+  recognition=new SR();recognition.lang=langStrings().bcp47||"en-IN";recognition.interimResults=true;
   recognition.onresult=ev=>{const text=[...ev.results].map(r=>r[0].transcript).join(" ");$("#transcript").textContent="“"+text+"”";
-    if(ev.results[ev.results.length-1].isFinal){setListening(false);showView("chat");sendMessage(text)}};
+    observeLanguage(text);if(ev.results[ev.results.length-1].isFinal){setListening(false);showView("chat");sendMessage(text,true)}};
   recognition.onerror=()=>{setListening(false);$("#voiceStatus").textContent="I couldn't hear that clearly. Try again, or type below."};
   recognition.onend=()=>setListening(false);
-  try{recognition.start();setListening(true);$("#voiceStatus").textContent="Listening… pesunga, naan kekuren."}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
-$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;$("#voiceInput").value="";showView("chat");sendMessage(v)});
+  try{recognition.start();setListening(true);$("#voiceStatus").textContent=langStrings().listening}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
+$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;$("#voiceInput").value="";showView("chat");sendMessage(v,true)});
 
 /* Settings */
 function applySettings(){$("#toneSelect").value=state.settings.tone;$("#approvalToggle").checked=state.settings.approval;
   $("#memoryToggle").checked=state.settings.memory;$("#voiceToggle").checked=state.settings.voice;applyLanguage()}
-$("#languageSelect").addEventListener("change",e=>{state.settings.language=e.target.value;save();applyLanguage();toast("Language style saved")});
+fillLanguageSelect($("#languageSelect"),true);
+fillLanguageSelect($("#obLanguageSelect"),false);
+$("#languageSelect").addEventListener("change",e=>{
+  if(e.target.value==="auto"){state.settings.languageMode="auto"}
+  else{state.settings.languageMode="fixed";state.settings.language=e.target.value;
+    state.settings.detectedLanguage=e.target.value}
+  save();applyLanguage();
+  toast(e.target.value==="auto"?"🌐 Auto language on — Rishu follows you":"Language: "+langStrings().native)});
+$("#obLanguageSelect")?.addEventListener("change",e=>{
+  state.settings.language=e.target.value;state.settings.detectedLanguage=e.target.value;
+  state.settings.languageMode="auto";save();applyLanguage()});
 $("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
   $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
