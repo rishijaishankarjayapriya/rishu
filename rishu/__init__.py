@@ -6,7 +6,8 @@ provider abstraction that runs with no keys and no network.
 """
 
 from .briefing import BriefingGenerator
-from .cost_guard import CostDecision, CostGuard
+from .cost_guard import (COST_CAP_RATIO, PLAN_COST_CEILING_INR,
+                         CostDecision, CostGuard)
 from .conversation import RISHU_PERSONA, ConversationManager, Persona, Session
 from .language import (LANGUAGES, DetectedLanguage, LanguagePreference,
                        detect_language, localized)
@@ -52,7 +53,7 @@ __all__ = [
     "PlanStep", "Planner", "Priority", "ProviderConfig", "RISHU_PERSONA",
     "Recurrence", "Reminder", "RiskLevel", "Role", "SQLiteStateStore",
     "SafetyDecision", "SafetyPolicy", "Schedule", "Scheduler", "Session",
-    "CostDecision", "CostGuard", "BillingPeriod", "FeatureNotAvailable", "PLANS", "PLAY_PRODUCT_IDS",
+    "COST_CAP_RATIO", "PLAN_COST_CEILING_INR", "CostDecision", "CostGuard", "BillingPeriod", "FeatureNotAvailable", "PLANS", "PLAY_PRODUCT_IDS",
     "Plan", "PlanSpec", "QuotaExceeded", "Subscription",
     "SubscriptionManager", "SubscriptionStatus", "Task", "TaskStatus", "Usage", "Tool", "ToolCall", "ToolContext", "ToolRegistry",
     "ToolResult", "UserProfile", "classify_risk", "next_occurrence",

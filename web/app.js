@@ -255,7 +255,9 @@ let lastInputVoice=false;
 /* Hard cap, no overage: at the plan limit chat stops (no API call, no
    charge to owner or user) and shows upgrade / wait-for-reset. Free also
    gets abuse limits: max 10 messages/day, short cooldown. Mirrors
-   rishu/cost_guard.py + subscriptions.py. */
+   rishu/cost_guard.py + subscriptions.py. Owner rule: API+hosting
+   spend <= 10% of trailing revenue (Rs100 revenue -> max Rs10 spend,
+   Rs0 before revenue); this web build makes no paid API calls. */
 const PLAN_CAPS={free:30,plus:2000,pro:null};
 function usageGate(){
   const now=new Date(),month=now.toISOString().slice(0,7),day=now.toISOString().slice(0,10);

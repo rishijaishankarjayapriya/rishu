@@ -37,10 +37,14 @@ payment is taken.
 
 **No-surprise-bill hard cap:** at 30 free messages/month chat stops
 with an upgrade / wait-for-reset message. No overage, no auto-charge
-to user or owner, ever. A global daily/monthly API budget kill-switch
-(default ₹0 = paid API off, local fallback) plus abuse rate limits
-and cheapest-model/cache routing are enforced in
-`rishu/cost_guard.py` — see [COST_GUARD.md](COST_GUARD.md).
+to user or owner, ever. **10% cost cap:** total API + hosting spend
+never exceeds 10% of trailing subscription revenue (revenue ₹100 →
+spend max ₹10; before any revenue the cap is ₹0 = paid API off, local
+fallback), with per-plan cost ceilings (Free ₹1, Plus ₹29.90, Pro
+₹69.90 per user/month), abuse rate limits and cheapest-model/cache
+routing enforced in `rishu/cost_guard.py` — see
+[COST_GUARD.md](COST_GUARD.md). At least 90% of revenue stays profit
+before tax/Google commission.
 
 **Downgrade promise:** cancelling or expiring never deletes memory or data —
 entitlements fall back to Free, everything stays readable/exportable.
