@@ -7,6 +7,8 @@ provider abstraction that runs with no keys and no network.
 
 from .briefing import BriefingGenerator
 from .conversation import RISHU_PERSONA, ConversationManager, Persona, Session
+from .language import (LANGUAGES, DetectedLanguage, LanguagePreference,
+                       detect_language, localized)
 from .memory import MemoryStore
 from .models import (AgentResponse, ApprovalRequest, ApprovalStatus,
                      AuditEntry, Briefing, Goal, GoalStatus, MemoryItem,
@@ -42,7 +44,8 @@ __all__ = [
     "SecureVault", "Spaces", "WORKFLOWS", "WorkflowEngine", "WorkflowRun",
     "WorkflowSpec", "TaskBoard", "TaskPhase", "VoiceNote", "AgentResponse", "ApprovalRequest", "ApprovalStatus",
     "AuditEntry", "Briefing", "BriefingGenerator", "ConversationManager",
-    "Goal", "GoalStatus", "JSONStateStore", "LLMProvider", "MemoryItem",
+    "LANGUAGES", "DetectedLanguage", "LanguagePreference",
+    "detect_language", "localized", "Goal", "GoalStatus", "JSONStateStore", "LLMProvider", "MemoryItem",
     "MemoryScope", "MemoryStore", "Message", "MockLLMProvider",
     "OpenAICompatibleProvider", "PermissionLevel", "Persona", "Plan",
     "PlanStep", "Planner", "Priority", "ProviderConfig", "RISHU_PERSONA",
