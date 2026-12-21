@@ -41,9 +41,35 @@ function buildNav(el){let group="";el.innerHTML=VIEWS.map(v=>{
   return head+viewBtn(v,"tab")}).join("")}
 buildNav($("#nav"));
 /* Mobile: five clear tabs; More opens every remaining section */
-const BOTTOM=["chat","feed","goals","library"];
-$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
-  `<button type="button" id="moreBtn" aria-haspopup="dialog" aria-selected="false"><span class="nav-ico" aria-hidden="true">${RishuIcon("compass")}</span>More</button>`;
+const BOTTOM=["chat","feed","ideas","goals","library"];
+$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("");
+$("#drawerTabs").innerHTML=[["chat","Main chat"],["feed","Feed"],["ideas","Ideas"],["goals","Goals"],["library","Library"]]
+  .map(([id,label])=>{const v=VIEWS.find(x=>x[0]===id);
+    return `<button type="button" data-view="${id}"><span class="nav-ico" aria-hidden="true">${RishuIcon(v[1])}</span>${label}</button>`}).join("");
+const drawer=$("#drawer"),drawerScrim=$("#drawerScrim");
+function setDrawer(open){drawer.hidden=!open;drawerScrim.hidden=!open;
+  document.body.classList.toggle("drawer-open",open);
+  if(open)$("#drawerClose").focus();else $("#drawerBtn")?.focus()}
+$("#drawerBtn")?.addEventListener("click",()=>setDrawer(true));
+$("#drawerClose")?.addEventListener("click",()=>setDrawer(false));
+drawerScrim?.addEventListener("click",()=>setDrawer(false));
+drawer.addEventListener("click",e=>{if(e.target.closest("[data-view],[data-open-palette]"))setDrawer(false);
+  const sc=e.target.closest("[data-side-chat]");
+  if(sc){setDrawer(false);showView("chat");sendMessage("Open side chat: "+sc.dataset.sideChat)}});
+$("#newChatBtn")?.addEventListener("click",()=>{setDrawer(false);showView("chat");
+  state.messages=[{id:uid(),from:"rishu",text:"New chat. Enna pannalaam da?"}];save();renderMessages()});
+$("#callBtn")?.addEventListener("click",()=>showView("voice"));
+$("#giftBtn")?.addEventListener("click",()=>showView("plans"));
+$("#feedGotItBtn")?.addEventListener("click",()=>{$("#feedInstructions").hidden=true;toast("Feed instructions saved")});
+$("#feedEditBtn")?.addEventListener("click",()=>{const i=$("#feedPrompt");i?.focus();i?.scrollIntoView({block:"center"})});
+document.addEventListener("click",e=>{
+  const cat=e.target.closest("[data-goal-cat]");
+  if(cat){const i=$("#goalInput");i.value=cat.dataset.goalCat+": ";i.focus();i.scrollIntoView({block:"center"})}
+  const lt=e.target.closest("[data-lib-tab]");
+  if(lt){$$("[data-lib-tab]").forEach(b=>b.setAttribute("aria-selected",String(b===lt)));
+    const media=lt.dataset.libTab==="media";
+    $("#mediaGrid").hidden=!media;$("#libraryList").hidden=media;$("#libraryForm").hidden=media}
+});
 $("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color};animation-delay:${i*35}ms">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
@@ -51,8 +77,8 @@ $("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color}">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 const moreSheet=$("#moreSheet");
-$("#moreBtn").addEventListener("click",()=>{moreSheet.hidden=false;$("#moreClose").focus()});
-$("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#moreBtn").focus()});
+$("#moreBtn")?.addEventListener("click",()=>{moreSheet.hidden=false;$("#moreClose").focus()});
+$("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#drawerBtn")?.focus()});
 moreSheet.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest("[data-view]"))moreSheet.hidden=true});
 
 /* Theme: warm light default, dark toggle, persisted */
@@ -64,8 +90,8 @@ function applyTheme(theme,persist=true){
     if(b.classList.contains("theme-toggle"))b.innerHTML=RishuIcon(dark?"sun":"moon");
     b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")});
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=theme==="dark"?"#171210":"#fbf5ec";}
-applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light",false);
+  if(meta)meta.content=theme==="dark"?"#0b0b0f":"#fbf5ec";}
+applyTheme(document.documentElement.dataset.theme==="light"?"light":"dark",false);
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-theme-toggle]")){
     const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
@@ -124,7 +150,7 @@ function moveStage(slot){const st=$("#stage3d");if(!st)return;
 function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
   moveStage(id==="voice"?$("#voiceStageSlot"):null);
   $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
-  const mb=$("#moreBtn");if(mb)mb.setAttribute("aria-selected",String(!BOTTOM.includes(id)));
+
   window.scrollTo({top:0,behavior:"auto"})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
   const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
@@ -191,7 +217,11 @@ function renderTasks(){const list=$("#taskList");
 function renderMemories(){const q=($("#memorySearch").value||"").toLowerCase();
   const items=state.memories.filter(m=>m.text.toLowerCase().includes(q));
   $("#memoryList").innerHTML=items.length?items.map(m=>`<li><span>${esc(m.text)}</span>${m.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-forget="${m.id}">Forget</button></li>`).join(""):empty(q?"No memories match that search.":"Nothing remembered yet.")}
-function renderGoals(){$("#goalGrid").innerHTML=state.goals.length?state.goals.map(g=>`<article class="card glass"><p class="eyebrow">Goal ${g.sample?"· sample":""}</p><h3>${esc(g.title.replace(/^Sample:\s*/,""))}</h3><div class="progress"><span style="width:${g.progress}%"></span></div><p class="muted">${g.progress}% there${g.progress>=100?" — mudinjiduchu, well done!":" — keep going, one step at a time."}</p><div class="goal-actions"><button class="btn ghost small" data-goal="${g.id}" data-delta="10">+10%</button><button class="btn ghost small" data-goal="${g.id}" data-delta="-10">−10%</button><button class="icon-btn" data-del-goal="${g.id}" aria-label="Delete goal">✕</button></div></article>`).join(""):`<article class="card glass"><h3>No goals yet</h3><p class="muted">Add one below.</p></article>`}
+function renderGoals(){const tl=$("#trackingList");
+  if(tl)tl.innerHTML=state.goals.length?state.goals.map(g=>`<li><span><strong>${esc(g.title.replace(/^Sample:\s*/,""))}</strong>
+    <span class="progress slim"><span style="width:${g.progress}%"></span></span></span>
+    <span class="tag">${g.progress}%</span></li>`).join("")
+    :`<li><span class="muted">No goals tracked yet — create one below.</span></li>`;$("#goalGrid").innerHTML=state.goals.length?state.goals.map(g=>`<article class="card glass"><p class="eyebrow">Goal ${g.sample?"· sample":""}</p><h3>${esc(g.title.replace(/^Sample:\s*/,""))}</h3><div class="progress"><span style="width:${g.progress}%"></span></div><p class="muted">${g.progress}% there${g.progress>=100?" — mudinjiduchu, well done!":" — keep going, one step at a time."}</p><div class="goal-actions"><button class="btn ghost small" data-goal="${g.id}" data-delta="10">+10%</button><button class="btn ghost small" data-goal="${g.id}" data-delta="-10">−10%</button><button class="icon-btn" data-del-goal="${g.id}" aria-label="Delete goal">✕</button></div></article>`).join(""):`<article class="card glass"><h3>No goals yet</h3><p class="muted">Add one below.</p></article>`}
 function renderReminders(){$("#reminderList").innerHTML=state.reminders.length?[...state.reminders].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`<li><span class="tag">${esc(r.time)}</span><span>${esc(r.text)}</span>${r.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-reminder="${r.id}" aria-label="Delete reminder">✕</button></li>`).join(""):empty("No reminders yet.")}
 const renderAll=()=>{renderMessages();renderTasks();renderMemories();renderGoals();renderReminders()};
 
@@ -327,3 +357,25 @@ if(window.Rishu3D)Rishu3D.setOutfit(state.outfit||"navy");
 syncOutfitButtons();
 
 applySettings();renderAll();save();
+
+/* Settings hub rows */
+(function(){const rows=[["Connectors","connect","plug"],["Wallet","do","wallet"],
+ ["Secure credentials","connect","lock"],["Permissions","settings","check"],
+ ["Messaging channels","connect","chat"],["Devices","settings","phone"],
+ ["Notifications","do","bell"],["Appearance","settings","moon"],["Browser","do","globe"],
+ ["Voice and avatar","voice","mic"],["App lock","settings","lock"],
+ ["Default assistant","settings","sparkles"],["Home screen","settings","home"],
+ ["Refer a friend","plans","gift"],["Data controls","settings","folder"],
+ ["Report a problem","settings","bell"],["Help","settings","bulb"],
+ ["Updates","settings","sparkles"],["Legal","settings","doc"],["Account","plans","crown"]];
+ const el=$("#settingsList");if(!el)return;
+ el.innerHTML=rows.map(([label,view,icon])=>`<button type="button" class="settings-row" data-view="${view}">
+   <span class="nav-ico" aria-hidden="true">${RishuIcon(icon)}</span><span>${label}</span>
+   <span class="chev" aria-hidden="true">›</span></button>`).join("")+
+  `<button type="button" class="settings-row danger-row" id="logoutBtn">
+   <span class="nav-ico" aria-hidden="true">${RishuIcon("close")}</span><span>Log out</span></button>`;
+ $("#logoutBtn")?.addEventListener("click",()=>toast("Demo mode — no account to log out of"));
+ const plan=localStorage.getItem("rishu-plan")||"Free";
+ const sp=$("#settingsPlan");if(sp)sp.textContent=plan;
+ const ut=$("#usageText");if(ut)ut.textContent=plan==="Free"?"18 of 100 messages used this month":"Plenty of room left this month";
+})();
