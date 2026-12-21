@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local data / runtime state (memory, tasks, logs) - never commit user data
+*.db
+*.sqlite
+*.sqlite3
+data/
+*.log
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Capacitor
+node_modules/
+dist/
+
+# Android / Gradle (generated project build output + signing material)
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+keystore.properties
+*.aab
+*.apk
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
