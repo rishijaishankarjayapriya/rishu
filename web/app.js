@@ -20,7 +20,7 @@ function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresen
   if(window.Rishu3D)Rishu3D.setState(mode);}
 
 /* Tabs */
-const VIEWS=[["chat","💬","Chat"],["feed","📰","Feed"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["connect","🔌","Connect"],["library","📚","Library"],["spaces","✨","Spaces"],["ideas","💡","Ideas"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
+const VIEWS=[["chat","💬","Chat"],["feed","📰","Feed"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["do","🛠️","Do anything"],["connect","🔌","Connect"],["library","📚","Library"],["spaces","✨","Spaces"],["ideas","💡","Ideas"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
 function buildNav(el){el.innerHTML=VIEWS.map(([id,icon,label])=>`<button role="tab" id="tab-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span aria-hidden="true">${icon}</span>${label}</button>`).join("")}
 buildNav($("#nav"));buildNav($("#bottomNav"));
 const stageHome=document.querySelector(".stage-wrap");
