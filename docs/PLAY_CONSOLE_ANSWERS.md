@@ -1,8 +1,7 @@
 # Rishu — Play Console Answers & Release Plan
 
 Fill-in answers for every Play Console form, written for the current build:
-**local-first / demo, no account, no ads, no analytics, opt-in mic &
-notifications, subscriptions via Google Play Billing.** If the submitted
+**local-first / demo, no account, no ads, no analytics, opt-in mic only, no notifications permission, Plus/Pro preview not purchasable in v1.** If the submitted
 build changes (live connectors, cloud AI provider, accounts, analytics),
 update this file, `web/privacy.html` and the Data safety form together
 *before* submitting that build. Listing copy: [PLAY_STORE_LISTING.md](PLAY_STORE_LISTING.md).
@@ -18,13 +17,13 @@ only on-device is not "collected".
 
 | Question | Answer |
 | --- | --- |
-| Does your app collect or share any of the required user data types? | **No** — memory, tasks, goals, settings and chat stay in on-device local storage; the bundled demo provider makes no network calls. No analytics, no ads SDK, no crash telemetry. |
+| Does your app collect or share any of the required user data types? | **No** — memory, tasks, goals, settings and chat stay in on-device local storage; the bundled demo provider runs on-device; only network use is an optional 3D-library CDN fetch carrying no user data (disclose in privacy policy; if the submitted Android build bundles it, no network data at all). No analytics, no ads SDK, no crash telemetry. |
 | Is all user data encrypted in transit? | Not applicable (no data transmitted). If Play forces a choice, the form's "no data collected/shared" path skips this. |
 | Do you provide a way for users to request data deletion? | **Yes** — in-app: delete any memory/task/goal; full deletion: clear app storage or uninstall (no account/server copy exists). State this in the form's deletion field and in `web/privacy.html`. |
 | Data types collected / shared (personal info, financial, location, messages, audio, files, app activity, device IDs…) | **None** for every category. |
-| Microphone / audio | Voice input is opt-in at the moment of use and transcribed on-device in this build; audio is not recorded in the background, stored, or transmitted. If a future build sends audio off-device for transcription, declare **Audio → Voice or sound recordings: collected, app functionality, optional, not shared** before shipping it. |
-| Notifications | Local reminders/briefings the user scheduled; no push token is sent to a developer server in this build. |
-| Purchases | Subscription purchases are processed by Google Play Billing; Rishu never receives card details. Play handles purchase data under its own policy — do not declare financial data as collected by Rishu unless the app itself receives/stores it. |
+| Microphone / audio | Voice notes are opt-in, recorded locally, never uploaded. Browser speech-recognition (web only) may use the browser vendor's speech service — disclose in privacy policy; verify behaviour in the submitted Android WebView build and declare Audio collected/shared if it transmits. If a future build sends audio off-device for transcription, declare **Audio → Voice or sound recordings: collected, app functionality, optional, not shared** before shipping it. |
+| Notifications | No POST_NOTIFICATIONS permission in v1; reminders are in-app only, no push. |
+| Purchases | None in v1 — Plus/Pro is a non-purchasable preview. When Play Billing ships, Google processes payment; declare per Play guidance then. |
 | Third-party sharing | **None.** No data is sold or shared. Future opt-in connectors / AI providers must be declared as sharing/collection before they ship. |
 
 Re-verify against the actual AAB before submitting: check merged manifest
@@ -48,7 +47,7 @@ equivalent — the console assigns the rating, not us.
 | User-generated content shared with others | No — chat/memory are private and on-device; nothing is published or shared between users |
 | Users can communicate / interact with each other | No |
 | Shares user location with others | No |
-| Digital purchases | **Yes** — optional Plus/Pro subscriptions via Google Play |
+| Digital purchases | **No in v1** (preview only, nothing purchasable); flip to Yes only in the Play Billing release |
 | Contains ads | No |
 | AI-generated content (if asked) | The app contains an AI companion that generates replies on-device (demo provider). Answer any AI questions truthfully for the shipped build; if a real LLM provider ships, add Play's then-required in-app reporting/flagging for AI-generated content before submitting. |
 | Unrestricted internet access / web browsing | No (no in-app browser in this build; re-check if links open externally) |
@@ -90,7 +89,7 @@ equivalent — the console assigns the rating, not us.
 | Government / news / COVID / financial features | None — answer No to each |
 | Health apps declaration | Not a health app |
 | Data deletion (account) | No accounts exist; deletion = in-app delete + clear storage/uninstall (Section 1) |
-| Permissions | Microphone (voice input, opt-in) and Notifications (scheduled reminders, opt-in) only. No location, contacts, SMS, call log, or broad storage. Justify each in the console if prompted; remove any permission the build doesn't use. |
+| Permissions | Microphone (voice input, opt-in) and Internet (optional 3D CDN) only. No location, contacts, SMS, call log, or broad storage. Justify each in the console if prompted; remove any permission the build doesn't use. |
 
 ---
 

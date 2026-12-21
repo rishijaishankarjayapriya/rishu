@@ -1,7 +1,7 @@
 # Rishu — Android release AAB (signed) guide
 
 Status: Android project committed (`android/`, Capacitor 6), compile/target
-SDK **35**, min SDK 22, `versionCode 1`, `versionName 1.0.0-rc.1`,
+SDK **36** (Capacitor 8), min SDK 24, `versionCode 1`, `versionName 1.0.0-rc.1`,
 appId `com.rishijaishankarjayapriya.rishu`. Permissions: INTERNET,
 POST_NOTIFICATIONS, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS only.
 Nothing has been paid or submitted to Google Play from this repo.
@@ -12,7 +12,7 @@ GitHub Actions workflow: `.github/workflows/android-release.yml`
 ("Android release AAB"). Run it manually (Actions → Android release AAB →
 Run workflow, optional versionCode override) or push a `v*` tag. It:
 
-1. Sets up JDK 17 (Temurin), Node 20, Android SDK platform 35 + build-tools 35.
+1. Sets up JDK 21 (Temurin), Node 22, Android SDK platform 36 + build-tools 36.
 2. `npm ci`, `npx cap sync android` (copies `web/` into the Android shell).
 3. Decodes the upload keystore from a secret into the runner temp dir.
 4. Runs `./gradlew bundleRelease` with signing env vars.
@@ -58,7 +58,7 @@ base64 -w0 rishu-upload.keystore   # macOS: base64 -i rishu-upload.keystore
 
 ## Local build (optional)
 
-Needs JDK 17 + Android SDK 35 (Android Studio provides both).
+Needs JDK 21 + Android SDK 36 (Android Studio provides both).
 
 ```bash
 npm install
@@ -81,7 +81,7 @@ Without signing config the release build is unsigned and Play will reject it.
 3. Upload to Play Console closed testing → fix feedback → production staged
    rollout (see `PLAY_CONSOLE_ANSWERS.md`).
 4. Verify current Play target-API requirement at release time; update
-   `android/variables.gradle` if Google raises it above 35.
+   `android/variables.gradle` if Google raises it above 36.
 
 ## Remaining blockers outside this repo
 

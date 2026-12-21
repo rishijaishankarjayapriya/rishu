@@ -11,7 +11,7 @@
   const KEY = "rishu-parity-v1";
   const seed = () => ({
     feedPrompt: "AI jobs, money skills, health, one useful idea a day",
-    feed: [], connectors: {}, vault: [{ id: uid(), service: "GitHub", label: "Personal login" }],
+    feed: [], connectors: {}, vault: [],
     approvals: [{ id: uid(), action: "Send follow-up email", detail: "Demo draft to a recruiter — nothing sends without your yes", risk: "medium", decided: null }],
     library: [
       { id: uid(), name: "Resume checklist.pdf", kind: "document", sample: true },
@@ -84,11 +84,11 @@
     if (!P.feed.length) { g.innerHTML = `<article class="card glass"><h3>Feed cleared</h3><p class="muted">Update your feed instructions above to generate a fresh feed.</p></article>`; const fp0=$("#feedPrompt"); if(fp0&&!fp0.value)fp0.value=P.feedPrompt; return; }
     g.innerHTML = P.feed.map((u) => `<article class="card glass feed-card">
       <p class="eyebrow">${esc(u.kind)}</p><h3>${esc(u.title)}</h3><p class="muted">${esc(u.body)}</p>
-      <div class="row feed-actions"><button class="btn ghost small" data-feed-like="${u.id}" aria-pressed="${!!u.liked}">${u.liked ? "♥ Liked" : "♡ Like"}</button>
+      <div class="row feed-actions"><button class="btn ghost small" data-feed-like="${esc(u.id)}" aria-pressed="${!!u.liked}">${u.liked ? "♥ Liked" : "♡ Like"}</button>
       <button class="btn ghost small" data-feed-ask="${esc(u.title)}">Discuss</button>
       <button class="btn primary small" data-feed-do="${esc(u.title)}">Let's do it</button>
       <span class="muted small feed-time">${esc(u.time || "Today")}</span>
-      <button class="icon-btn" data-feed-dismiss="${u.id}" aria-label="Dismiss">✕</button></div></article>`).join("");
+      <button class="icon-btn" data-feed-dismiss="${esc(u.id)}" aria-label="Dismiss">✕</button></div></article>`).join("");
     const fp = $("#feedPrompt"); if (fp && !fp.value) fp.value = P.feedPrompt;
   }
   $("#feedPromptForm")?.addEventListener("submit", (e) => { e.preventDefault();
@@ -136,7 +136,7 @@
     ["dialer","Phone dialer","phone","#159a7c","From this device","Call with approval"],
     ["notifications","Notifications","bell","#d99a2b","From this device","Alerts that matter"],
     ["call-log","Call Log","phone","#7c5cd6","From this device","Recent calls & follow-ups"],
-    ["muse-mail","Muse Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
+    ["rishu-mail","Rishu Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
     .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
   window.RishuConnectors = CONNECTORS;
   let connectorQuery = "", pendingConnector = null, connectorTab = "available";
@@ -148,7 +148,7 @@
       (!q || (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q)));
     const onCount = CONNECTORS.filter((c) => P.connectors[c.id]).length;
     const count = $("#connectorCount");
-    if (count) count.textContent = `${onCount} connected · ${CONNECTORS.length} available`;
+    if (count) count.textContent = `${onCount} previewed · ${CONNECTORS.length} previews (demo)`;
     let lastCat = ""; g.innerHTML = shown.length ? shown.map((c) => {
       const head = c.cat !== lastCat ? `<h4 class="conn-cat-head">${esc(lastCat = c.cat)}</h4>` : "";
       const on = !!P.connectors[c.id];
@@ -156,24 +156,24 @@
         <div class="connector-head">
           <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
-          <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Connected (demo)' : "Not connected"}</span>
+          <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Preview only' : "Preview"}</span>
         </div>
         <p class="muted">${esc(c.scopes)}</p>
-        <div class="row"><button class="btn ghost small" data-connector-view="${c.id}">View</button>
-        <button class="btn ${on ? "ghost" : "primary"} small" data-connector="${c.id}">${on ? "Disconnect" : "Connect"}</button>
-        ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu to use it</button>` : ""}</div></article>`;
+        <div class="row"><button class="btn ghost small" data-connector-view="${esc(c.id)}">View</button>
+        <button class="btn ${on ? "ghost" : "primary"} small" data-connector="${esc(c.id)}">${on ? "Hide preview" : "Preview"}</button>
+        ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu (demo)</button>` : ""}</div></article>`;
     }).join("")
     : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
     const v = $("#vaultList");
     if (v) v.innerHTML = P.vault.length ? P.vault.map((e) =>
-      `<li><span>🔐 <strong>${esc(e.service)}</strong> · ${esc(e.label)}</span><span class="tag">•••• protected</span></li>`).join("")
+      `<li><span>🔐 <strong>${esc(e.service)}</strong> · ${esc(e.label)}</span><span class="tag">preview label</span></li>`).join("")
       : `<li><span class="muted">No logins saved yet.</span></li>`;
     const a = $("#approvalList");
     if (a) { const pending = P.approvals.filter((x) => x.decided === null);
       a.innerHTML = pending.length ? pending.map((x) => `<li class="approval-item"><span>
         <strong>${esc(x.action)}</strong><br><small class="muted">${esc(x.detail)} · risk: ${esc(x.risk)}</small></span>
-        <button class="btn primary small" data-approve-card="${x.id}">Approve</button>
-        <button class="btn ghost small" data-decline-card="${x.id}">Decline</button></li>`).join("")
+        <button class="btn primary small" data-approve-card="${esc(x.id)}">Approve</button>
+        <button class="btn ghost small" data-decline-card="${esc(x.id)}">Decline</button></li>`).join("")
         : `<li><span class="muted">Nothing waiting. Rishu asks before every external action.</span></li>`; }
   }
   $("#connectorSearch")?.addEventListener("input", (e) => {
@@ -194,12 +194,12 @@
     const m = $("#connectorModal"); if (!m) return;
     $("#connectorModalIcon").innerHTML = RishuIcon(c.icon);
     $("#connectorModalIcon").style.setProperty("--c", c.color);
-    $("#connectorModalTitle").textContent = `Connect ${c.name}`;
+    $("#connectorModalTitle").textContent = `${c.name} preview (not connected)`;
     $("#connectorModalText").textContent =
-      `Rishu will be able to help with ${c.name} — always with your permission, and external actions still wait for your approval.`;
+      `Preview only: Rishu cannot access ${c.name} in this version and this does not sign you in. A future live connection would be opt-in and approval-gated.`;
     $("#connectorModalScopes").innerHTML = c.scopes.split("·").map((sc) =>
       `<li>${esc(sc.trim())}</li>`).join("") +
-      `<li>Disconnect anytime — access stops immediately</li>`;
+      `<li>No account is accessed in this version</li>`;
     m.hidden = false; $("#connectorModalConfirm").focus();
   }
   function closeConnectorModal() { const m = $("#connectorModal"); if (m) m.hidden = true; pendingConnector = null; }
@@ -209,13 +209,13 @@
   $("#connectorModalConfirm")?.addEventListener("click", () => {
     if (!pendingConnector) return;
     P.connectors[pendingConnector.id] = true; save(); renderConnectors();
-    celebrate(); toast(`${pendingConnector.name} connected (demo) 🔌 Real sign-in connects at launch`);
+    celebrate(); toast(`${pendingConnector.name} preview only — not connected, no sign-in happened`);
     closeConnectorModal(); });
   $("#vaultForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#vaultService").value.trim(); if (!v) return;
-    P.vault.push({ id: uid(), service: v, label: "Saved via secure page (demo)" });
+    P.vault.push({ id: uid(), service: v, label: "Preview label only — no password stored" });
     $("#vaultService").value = ""; save(); renderConnectors();
-    toast("Label saved — password only via secure page 🔐"); });
+    toast("Preview label saved — no password stored"); });
 
   /* ---------------- Library / spaces / ideas / people ---------------- */
   const KIND_ICON = { document: "📄", audio: "🎙️", image: "🖼️", file: "📁", note: "📝", space: "✨" };
@@ -223,7 +223,7 @@
     const l = $("#libraryList"); if (!l) return;
     l.innerHTML = P.library.length ? P.library.map((i) => `<li>
       <span>${KIND_ICON[i.kind] || "📁"} ${esc(i.name)}</span>${i.sample ? '<span class="tag">Sample</span>' : ""}
-      <button class="icon-btn" data-lib-del="${i.id}" aria-label="Remove">✕</button></li>`).join("")
+      <button class="icon-btn" data-lib-del="${esc(i.id)}" aria-label="Remove">✕</button></li>`).join("")
       : `<li><span class="muted">Nothing here yet — attach a file in chat.</span></li>`;
     const mg = $("#mediaGrid");
     if (mg) mg.innerHTML = P.library.filter((i) => ["image", "audio", "video"].includes(i.kind))
@@ -241,8 +241,8 @@
     g.innerHTML = P.spaces.map((s) => `<article class="card glass space-card">
       <h3>${esc(s.name)}</h3><p class="muted">${esc(s.desc)}</p>
       <p class="muted small">${s.count} entr${s.count === 1 ? "y" : "ies"}${s.sample ? " · sample space" : ""}</p>
-      <div class="row"><button class="btn primary small" data-space-open="${s.id}">Open</button>
-      <button class="btn ghost small" data-space-add="${s.id}">+ Log entry</button></div></article>`).join("");
+      <div class="row"><button class="btn primary small" data-space-open="${esc(s.id)}">Open</button>
+      <button class="btn ghost small" data-space-add="${esc(s.id)}">+ Log entry</button></div></article>`).join("");
   }
   $("#spaceForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#spaceInput").value.trim(); if (!v) return;
@@ -258,8 +258,8 @@
       return head + `<article class="card glass">
       <p class="eyebrow">${esc(cat)}${i.acted ? " · tried ✓" : ""}</p><h3>${esc(i.title)}</h3>
       <p class="muted">${esc(i.detail)}</p>
-      <div class="row"><button class="btn primary small" data-idea-try="${i.id}">Try it</button>
-      <button class="icon-btn" data-idea-del="${i.id}" aria-label="Dismiss idea">✕</button></div></article>`; }).join("");
+      <div class="row"><button class="btn primary small" data-idea-try="${esc(i.id)}">Try it</button>
+      <button class="icon-btn" data-idea-del="${esc(i.id)}" aria-label="Dismiss idea">✕</button></div></article>`; }).join("");
   }
   $("#ideaForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#ideaInput").value.trim(); if (!v) return;
@@ -272,7 +272,7 @@
       <span>👤 <strong>${esc(p.name)}</strong>${p.relation ? ` · ${esc(p.relation)}` : ""}
       ${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span>
       ${p.sample ? '<span class="tag">Sample</span>' : ""}
-      <button class="icon-btn" data-person-del="${p.id}" aria-label="Forget person">✕</button></li>`).join("")
+      <button class="icon-btn" data-person-del="${esc(p.id)}" aria-label="Forget person">✕</button></li>`).join("")
       : `<li><span class="muted">No people remembered yet.</span></li>`;
   }
   $("#personForm")?.addEventListener("submit", (e) => { e.preventDefault();
@@ -366,7 +366,7 @@
       if (s && d) { d.hidden = false;
         d.innerHTML = `<p class="eyebrow">Space</p><h3>${esc(s.name)}</h3>
           <p class="muted">${esc(s.desc)}. ${s.count} entries logged. Rishu keeps this updated and nudges you in chat.</p>
-          <div class="row"><button class="btn primary small" data-space-add="${s.id}">+ Log entry</button>
+          <div class="row"><button class="btn primary small" data-space-add="${esc(s.id)}">+ Log entry</button>
           <button class="btn ghost small" data-space-ask="${esc(s.name)}">Ask Rishu about it</button></div>`;
         d.scrollIntoView({ behavior: "smooth" }); alien("happy", 1600); } }
     else if ((b = on("[data-space-ask]"))) goChat("Help me with my " + b.dataset.spaceAsk);

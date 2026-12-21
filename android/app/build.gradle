@@ -18,7 +18,8 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
@@ -80,5 +81,12 @@ android {
         release {
             if (hasReleaseSigning) { signingConfig signingConfigs.release }
         }
+    }
+}
+
+// Fail fast: never silently produce an unsigned release bundle.
+gradle.taskGraph.whenReady { graph ->
+    if (!hasReleaseSigning && graph.allTasks.any { it.name in ['bundleRelease','assembleRelease'] }) {
+        throw new GradleException('Release signing not configured: set ANDROID_KEYSTORE_* env/secrets or android/keystore.properties')
     }
 }

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rishu — Your Personal AI Companion</title>
+<meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="version" content="1.0.0-rc.1">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script src="resilience.js"></script>
+<script>/* Theme before first paint: cozy dark default, persisted choice wins */
+try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <div class="avatar-wrap" id="avatarWrap">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="84" height="84">
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+      <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
+    </div>
+    <div class="side-tools">
+      <button type="button" class="search-btn" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span>Search Rishu</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="All sections"></nav>
+    <div class="side-card">
+      <p class="eyebrow">Local demo</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
+      <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <header class="topbar">
+      <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
+      <div class="mobile-brand"><img decoding="async" data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
+      <div class="top-actions">
+        <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
+        <span class="pill"><span class="pulse"></span> On-device demo</span>
+        <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
+        <button type="button" class="icon-circle" id="giftBtn" aria-label="Rishu plans and gifts"><span data-icon="gift"></span></button>
+      </div>
+    </header>
+
+    <!-- CHAT -->
+    <section class="view active" id="view-chat" aria-labelledby="tab-chat">
+      <div class="hero glass">
+        <div class="stage-wrap">
+          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D ultra-cute plush alien with a glowing gold star antenna. Tap Rishu and it waves.">
+            <img decoding="async" class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
+            <span class="stage-badge">3D · LIVE</span>
+          </div>
+          <div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
+            <button type="button" data-outfit="navy" aria-pressed="true" title="Lavender hoodie (Free)"><span class="sw" style="--c:#dcd2f5"></span>Lavender</button>
+            <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
+            <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
+            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Lilac hoodie"><span class="sw" style="--c:#d8d3e6"></span>Lilac</button>
+            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal</button>
+            <button type="button" id="waveBtn"><span data-icon="hand"></span> Wave</button>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="150" height="150">
+          <p class="eyebrow">Your companion, not just a chatbot</p>
+          <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
+          <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
+          <div class="hero-chips" aria-label="Rishu highlights"><span>Memory</span><span>Voice</span><span>Approval-first</span><span>Connector previews (demo)</span></div>
+          <div class="quick" id="quickPrompts"></div>
+        </div>
+      </div>
+      <div class="chat glass" aria-live="polite">
+        <div class="messages" id="messages"></div>
+        <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
+        <form class="composer" id="composer">
+          <label class="sr" for="chatInput">Message Rishu</label>
+          <input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
+          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
+          <input type="file" id="attachInput" hidden>
+          <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
+        </form>
+      </div>
+
+      <div class="section-head"><div><p class="eyebrow">Do anything</p><h3>Quick actions</h3>
+        <p>Start with the essentials. Expand for all 26 workflows.</p></div>
+        <button type="button" class="btn ghost small" data-view="do">All workflows →</button></div>
+      <div class="tile-grid" id="quickGrid" aria-label="Featured workflows"></div>
+      <div class="row center-row"><button type="button" class="btn ghost small" id="quickToggle" aria-expanded="false">Show all 26 workflows</button></div>
+
+      <div class="section-head"><div><p class="eyebrow">Explore Rishu</p><h3>Everything, visible</h3>
+        <p>Feed, goals, library, connectors and plans.</p></div></div>
+      <div class="tile-grid" id="exploreGrid" aria-label="All sections"></div>
+    </section>
+
+    <!-- TODAY -->
+    <section class="view" id="view-today" aria-labelledby="tab-today">
+      <div class="grid two">
+        <article class="card glass"><div class="card-head"><div><p class="eyebrow">Today</p><h3>Tasks</h3></div><span class="pill" id="taskCount"></span></div>
+          <form class="inline-form" data-add="tasks"><label class="sr" for="taskInput">New task</label><input id="taskInput" placeholder="Add a task…"><button class="btn primary">Add</button></form>
+          <ul class="list" id="taskList"></ul></article>
+        <article class="card glass"><p class="eyebrow">Focus</p><h3>One clear next step</h3><p id="focusText" class="muted"></p>
+          <div class="progress"><span id="dayProgress"></span></div><p class="muted small" id="dayProgressText"></p>
+          <button class="btn ghost" data-prompt="Plan my day in three simple steps">Ask Rishu to plan my day</button></article>
+      </div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Daily check-in</p><h3>Epdi irukkeenga?</h3>
+          <div class="row" id="moodRow">
+            <button class="btn ghost" data-mood="great">😄 Great</button>
+            <button class="btn ghost" data-mood="okay">🙂 Okay</button>
+            <button class="btn ghost" data-mood="tired">😮‍💨 Tired</button>
+            <button class="btn ghost" data-mood="stressed">😖 Stressed</button></div>
+          <p class="muted small" id="moodNote">Rishu checks in once a day — only if you want.</p></article>
+        <article class="card glass"><p class="eyebrow">Background tasks</p><h3>Working while you live</h3>
+          <ul class="list" id="bgTaskList"></ul>
+          <button class="btn ghost" id="delegateBtn">Delegate a task to Rishu</button></article>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section class="view" id="view-memory" aria-labelledby="tab-memory">
+      <article class="card glass"><div class="card-head"><div><p class="eyebrow">Memory</p><h3>What Rishu remembers</h3><p class="muted">Stored locally in this demo. Forget anything, anytime.</p></div></div>
+        <div class="inline-form"><label class="sr" for="memorySearch">Search memory</label><input id="memorySearch" placeholder="Search memories…"></div>
+        <form class="inline-form" data-add="memories"><label class="sr" for="memoryInput">New memory</label><input id="memoryInput" placeholder="Remember that…"><button class="btn primary">Remember</button></form>
+        <ul class="list" id="memoryList"></ul></article>
+      <article class="card glass"><p class="eyebrow">People</p><h3>Relationships Rishu remembers</h3>
+        <p class="muted">Family, friends, mentors — with the little details that matter.</p>
+        <form class="inline-form wrap" id="personForm">
+          <input id="personName" placeholder="Name" aria-label="Person name">
+          <input id="personRelation" placeholder="Relation — e.g. amma, mentor" aria-label="Relation">
+          <input id="personNote" placeholder="Note — e.g. call Sundays" aria-label="Note">
+          <button class="btn primary">Remember person</button></form>
+        <ul class="list" id="peopleList"></ul></article>
+    </section>
+
+    <!-- GOALS -->
+    <section class="view" id="view-goals" aria-labelledby="tab-goals">
+      <article class="card glass"><p class="eyebrow">Tracking</p><h3>Goals Rishu is tracking</h3>
+        <ul class="list" id="trackingList"></ul></article>
+      <article class="card glass"><p class="eyebrow">Create a goal</p><h3>Pick a category</h3>
+        <div class="cat-chips" id="goalCats">
+          <button type="button" data-goal-cat="Health">Health</button>
+          <button type="button" data-goal-cat="Relationships">Relationships</button>
+          <button type="button" data-goal-cat="Finance">Finance</button>
+          <button type="button" data-goal-cat="Career">Career</button>
+          <button type="button" data-goal-cat="Interests">Interests</button>
+          <button type="button" data-goal-cat="Productivity">Productivity</button>
+          <button type="button" data-goal-cat="Something else">Something else</button>
+        </div></article>
+      <div class="grid two" id="goalGrid"></div>
+      <form class="card glass inline-form" data-add="goals"><label class="sr" for="goalInput">New goal</label><input id="goalInput" placeholder="Add a goal…"><button class="btn primary">Add goal</button></form>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="view" id="view-schedule" aria-labelledby="tab-schedule">
+      <article class="card glass"><p class="eyebrow">Schedule</p><h3>Reminders</h3>
+        <form class="inline-form wrap" id="reminderForm"><label class="sr" for="reminderInput">Reminder</label><input id="reminderInput" placeholder="Remind me to…">
+        <label class="sr" for="reminderTime">Time</label><input id="reminderTime" type="time" value="19:30"><button class="btn primary">Add</button></form>
+        <ul class="list" id="reminderList"></ul></article>
+    </section>
+
+    <!-- VOICE -->
+    <section class="view" id="view-voice" aria-labelledby="tab-voice">
+      <article class="card glass voice-card">
+        <div class="stage-slot" id="voiceStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
+        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus" role="status" aria-live="polite">Tap the microphone and speak. If speech recognition is unavailable, type instead — voice may be processed by your browser's speech service; typing always stays on-device.</p>
+        <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input"><span data-icon="mic"></span></button>
+        <p class="transcript" id="transcript" aria-live="polite"></p>
+        <form class="inline-form" id="voiceForm"><label class="sr" for="voiceInput">Type instead</label><input id="voiceInput" placeholder="Or type here…"><button class="btn primary">Send to chat</button></form>
+      </article>
+    </section>
+
+
+    <!-- FEED / PROACTIVE BRIEFINGS -->
+    <section class="view" id="view-feed" aria-labelledby="tab-feed">
+      <article class="card glass feed-instructions" id="feedInstructions">
+        <p class="eyebrow">Feed instructions</p>
+        <h3>What Rishu writes for you</h3>
+        <p class="muted" id="feedInstructionText">AI jobs, money skills, health, one useful idea a day — short, honest, no noise.</p>
+        <div class="row"><button type="button" class="btn ghost small" id="feedEditBtn">Edit</button>
+        <button type="button" class="btn primary small" id="feedGotItBtn">Got it</button></div>
+      </article>
+      <article class="card glass"><img decoding="async" data-rishu-img src="character.svg" alt="" width="72" height="90" class="feed-img" loading="lazy">
+        <p class="eyebrow">Your Feed</p><h3>Proactive briefings, made for you</h3>
+        <p class="muted">Rishu prepares a personal feed from your goals, tasks and interests. Demo units are generated locally.</p>
+        <form class="inline-form" id="feedPromptForm"><label class="sr" for="feedPrompt">Feed focus</label>
+          <input id="feedPrompt" placeholder="Feed focus — e.g. AI jobs, health, one idea a day">
+          <button class="btn primary">Update feed</button></form>
+        <div class="row"><button class="btn ghost" id="briefingBtn">☀️ Morning briefing</button>
+        <button class="btn ghost" id="checkinBtn">💚 Daily check-in</button></div></article>
+      <div class="grid two" id="feedGrid"></div>
+    </section>
+
+    <!-- DO ANYTHING: A-Z WORKFLOWS -->
+    <section class="view" id="view-do" aria-labelledby="tab-do">
+      <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
+        <p class="muted">Workflow previews (demo). These local demos show the steps Rishu will take and where it will ask for approval. They do not book, order, send, call or charge anything in this version.</p>
+        <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
+          <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
+      <article class="card glass" id="workflowPanel" hidden></article>
+      <div class="grid two" id="workflowGrid"></div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Wallet</p><h3>Payments, approval-first</h3>
+          <p class="muted">Demo wallet. Rishu never charges without your explicit approval card.</p>
+          <ul class="list" id="walletList"></ul>
+          <div class="row"><button class="btn ghost small" id="walletAdd">Add payment method (demo)</button>
+          <button class="btn ghost small" id="walletLimit">Spending limit: ₹2,000/day</button></div></article>
+        <article class="card glass"><p class="eyebrow">Notifications</p><h3>Only what matters</h3>
+          <ul class="list" id="notifList"></ul>
+          <label class="switch-row"><span>Proactive notifications</span><input type="checkbox" id="notifToggle" checked></label>
+          <label class="switch-row"><span>Quiet hours 10pm–7am</span><input type="checkbox" id="quietToggle" checked></label></article>
+      </div>
+    </section>
+
+    <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
+    <section class="view" id="view-connect" aria-labelledby="tab-connect">
+      <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
+        <p class="muted">Connector previews — not connected in this version. These screens show how permission-gated connections will work. Rishu cannot access any external account in this version, and tapping Preview does not sign you in. Rishu is not affiliated with any third-party service named in these previews.</p>
+        <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
+          <input id="connectorSearch" placeholder="Search connector previews…">
+          <span class="pill" id="connectorCount" role="status"></span></div>
+        <div class="seg-tabs" role="tablist" aria-label="Connectors">
+          <button type="button" role="tab" data-conn-tab="available" aria-selected="true">Previews</button>
+          <button type="button" role="tab" data-conn-tab="connected" aria-selected="false">Previewed</button>
+        </div></article>
+      <div class="grid two" id="connectorGrid"></div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Secure Vault</p><h3>Logins stay protected</h3>
+          <p class="muted">Preview only — no passwords are stored in this version. Never type a password into Rishu chat.</p>
+          <ul class="list" id="vaultList"></ul>
+          <form class="inline-form" id="vaultForm"><label class="sr" for="vaultService">Service</label>
+            <input id="vaultService" placeholder="Add a login label — e.g. GitHub"><button class="btn ghost">Add label</button></form></article>
+        <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
+          <p class="muted">Sends, posts, purchases and other external actions pause here first.</p>
+          <ul class="list" id="approvalList"></ul></article>
+      </div>
+    </section>
+
+    <!-- LIBRARY / FILES -->
+    <section class="view" id="view-library" aria-labelledby="tab-library">
+      <article class="card glass"><p class="eyebrow">Library</p><h3>Files &amp; creations</h3>
+        <p class="muted">Documents, voice notes, images and spaces Rishu made with you — stored on this device in the demo.</p>
+        <div class="seg-tabs" role="tablist" aria-label="Library">
+          <button type="button" role="tab" data-lib-tab="files" aria-selected="true">Files</button>
+          <button type="button" role="tab" data-lib-tab="media" aria-selected="false">Media</button>
+        </div>
+        <div class="media-grid" id="mediaGrid" hidden></div>
+        <form class="inline-form" id="libraryForm"><label class="sr" for="libraryInput">New item</label>
+          <input id="libraryInput" placeholder="Add a note or file name…"><button class="btn primary">Add</button></form>
+        <ul class="list" id="libraryList"></ul></article>
+    </section>
+
+    <!-- SPACES / MINI-APPS -->
+    <section class="view" id="view-spaces" aria-labelledby="tab-spaces">
+      <article class="card glass"><p class="eyebrow">Spaces</p><h3>Mini-apps Rishu builds for you</h3>
+        <p class="muted">Trackers, planners and dashboards — describe one and Rishu drafts it.</p>
+        <form class="inline-form" id="spaceForm"><label class="sr" for="spaceInput">New space</label>
+          <input id="spaceInput" placeholder="e.g. Wedding budget tracker"><button class="btn primary">Create space</button></form></article>
+      <div class="grid two" id="spacesGrid"></div>
+      <article class="card glass" id="spaceDetail" hidden></article>
+    </section>
+
+    <!-- IDEAS -->
+    <section class="view" id="view-ideas" aria-labelledby="tab-ideas">
+      <article class="card glass"><p class="eyebrow">Ideas</p><h3>Things Rishu can do for you</h3>
+        <p class="muted">Tap “Try it” and Rishu starts in chat. Save your own ideas too.</p>
+        <form class="inline-form" id="ideaForm"><label class="sr" for="ideaInput">Your idea</label>
+          <input id="ideaInput" placeholder="Your idea for Rishu…"><button class="btn primary">Save idea</button></form></article>
+      <div class="grid two" id="ideasGrid"></div>
+    </section>
+
+    <!-- PLANS / PAYWALL -->
+    <section class="view" id="view-plans" aria-labelledby="tab-plans">
+      <article class="card glass paywall-head">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
+        <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
+        <p class="muted">Preview only — Plus and Pro cannot be purchased in this version and no payment is taken. Planned India pricing shown; Google Play will show your local price before any future purchase.</p>
+        <div class="billing-toggle" role="group" aria-label="Billing period">
+          <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
+        </div>
+        <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
+      </article>
+      <div class="plans-grid" id="plansGrid"></div>
+      <p class="muted small center">When subscriptions launch: auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" aria-labelledby="tab-settings">
+      <article class="card glass settings-hub">
+        <div class="plan-usage"><div><p class="eyebrow">Your plan</p><h3 id="settingsPlan">Free</h3>
+          <p class="muted small" id="usageText">Usage this month</p></div>
+          <button type="button" class="btn primary small" data-view="plans">Upgrade</button></div>
+        <div class="progress" aria-label="Plan usage"><span id="usageBar" style="width:18%"></span></div>
+        <nav class="settings-list" id="settingsList" aria-label="Settings"></nav>
+      </article>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Persona</p><h3>How Rishu talks</h3>
+          <label class="field">Language — Rishu replies in your language
+            <select id="languageSelect"><option value="auto">🌐 Auto — detect my language</option><option value="tanglish">Tanglish (Roman Tamil)</option><option value="en">English</option></select></label>
+          <p class="muted small" id="detectedLanguageNote" aria-live="polite"></p>
+          <label class="field">Tone
+            <select id="toneSelect"><option>Friendly &amp; focused</option><option>Calm &amp; concise</option><option>Energetic coach</option></select></label>
+          <label class="field">Emoji level <span id="emojiVal"></span>
+            <input type="range" id="emojiRange" min="0" max="3" step="1"></label>
+          <label class="field">Proactiveness <span id="proVal"></span>
+            <input type="range" id="proRange" min="0" max="3" step="1"></label>
+          <label class="field">Voice speed <span id="speedVal"></span>
+            <input type="range" id="speedRange" min="0.5" max="2" step="0.1"></label>
+          <label class="switch-row"><span>Daily check-in</span><input type="checkbox" id="checkinToggle" checked></label>
+          <p class="eyebrow" style="margin-top:18px">Rishu accessories</p>
+          <div class="row" id="accessoryRow">
+            <button class="btn ghost small" data-accessory="glasses" aria-pressed="false">👓 Glasses</button>
+            <button class="btn ghost small" data-accessory="sunglasses" aria-pressed="false">🕶️ Sunglasses</button>
+            <button class="btn ghost small" data-accessory="cap" aria-pressed="false">🧢 Cap</button>
+            <button class="btn ghost small" data-accessory="headphones" aria-pressed="false">🎧 Headphones</button></div>
+          <p class="muted small">Provider status: <strong>Local simulation</strong> — no model or account is connected in this standalone demo.</p></article>
+        <article class="card glass"><p class="eyebrow">Appearance</p><h3>Warm light or cozy dark</h3>
+          <p class="muted">Rishu starts in a cozy dark theme. Switch anytime — your choice is remembered on this device.</p>
+          <div class="row"><button type="button" class="btn ghost" data-theme-set="light">☀️ Light</button>
+          <button type="button" class="btn ghost" data-theme-set="dark">🌙 Dark</button>
+          <button type="button" class="btn ghost" data-open-palette>🔎 Search (Ctrl K)</button></div>
+          <p class="eyebrow" style="margin-top:20px">Jump anywhere</p>
+          <div class="row">
+            <button type="button" class="btn ghost small" data-view="feed">📰 Feed</button>
+            <button type="button" class="btn ghost small" data-view="goals">🎯 Goals</button>
+            <button type="button" class="btn ghost small" data-view="library">📚 Library</button>
+            <button type="button" class="btn ghost small" data-view="connect">🔌 Connectors</button>
+            <button type="button" class="btn ghost small" data-view="plans">👑 Plans</button>
+            <button type="button" class="btn ghost small" data-view="do">🛠️ Do anything</button>
+          </div></article>
+        <article class="card glass"><p class="eyebrow">Privacy</p><h3>Your controls</h3>
+          <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
+          <label class="switch-row"><span>Save memory on this device</span><input type="checkbox" id="memoryToggle" checked></label>
+          <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
+          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
+          <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.1</span> · <a href="privacy.html">Privacy</a></p></article>
+      </div>
+    </section>
+
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
+  </main>
+</div>
+
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="44" height="44">
+    <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
+    <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
+  <p class="drawer-group">Tabs</p>
+  <nav class="drawer-nav" id="drawerTabs" aria-label="Tabs"></nav>
+  <p class="drawer-note">Long-press a tab in the app to reorder. Your order is remembered here.</p>
+  <p class="drawer-group">More</p>
+  <nav class="drawer-nav">
+    <button type="button" data-view="connect"><span class="nav-ico" data-icon="plug"></span>Connectors</button>
+    <button type="button" data-view="spaces"><span class="nav-ico" data-icon="grid"></span>Create a space</button>
+    <button type="button" data-view="do"><span class="nav-ico" data-icon="wand"></span>Do anything</button>
+    <button type="button" data-view="memory"><span class="nav-ico" data-icon="brain"></span>Memory</button>
+    <button type="button" data-view="plans"><span class="nav-ico" data-icon="crown"></span>Plans</button>
+  </nav>
+  <p class="drawer-group">Side chats</p>
+  <nav class="drawer-nav" id="sideChats">
+    <button type="button" data-side-chat="Interview prep"><span class="nav-ico" data-icon="chat"></span>Interview prep</button>
+    <button type="button" data-side-chat="Channel ideas"><span class="nav-ico" data-icon="bulb"></span>Channel ideas</button>
+    <button type="button" data-side-chat="Money plan"><span class="nav-ico" data-icon="coin"></span>Money plan</button>
+  </nav>
+  <div class="drawer-foot">
+    <button type="button" data-view="settings" aria-label="Settings"><span data-icon="gear"></span><small>Settings</small></button>
+    <button type="button" data-open-palette aria-label="Search"><span data-icon="search"></span><small>Search</small></button>
+    <button type="button" id="newChatBtn" aria-label="New chat"><span data-icon="plus"></span><small>New chat</small></button>
+  </div>
+</aside>
+<nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="sheet glass">
+    <div class="stage-slot onboarding-slot" id="obStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>
+    <p class="eyebrow" id="obStep">Step 1 of 3</p>
+    <h3 id="obTitle">Vanakkam, naan Rishu 👋</h3>
+    <p class="muted" id="obText">Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device.</p>
+    <label class="field" style="text-align:left">🌐 Unga language / Your language
+      <select id="obLanguageSelect"><option value="tanglish">Tanglish (Roman Tamil)</option><option value="en">English</option></select></label>
+    <p class="muted small">Auto-detect stays on — pesura language-laye Rishu reply pannum.</p>
+    <div class="dots" id="obDots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    <div class="row center-row"><button class="btn ghost" id="obSkip">Skip</button><button class="btn primary" id="obNext">Next</button></div>
+  </div>
+</div>
+<div class="overlay" id="ratingPrompt" hidden role="dialog" aria-modal="true" aria-labelledby="rateTitle">
+  <div class="sheet glass">
+    <img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="84" height="84">
+    <h3 id="rateTitle">Rishu useful-ah irundhaana?</h3>
+    <p class="muted">If Rishu genuinely helped, a rating on Google Play helps others find us. Honest feedback only — no pressure, ever.</p>
+    <div class="row center-row"><button class="btn ghost" id="rateLater">Later</button><button class="btn primary" id="rateNow">Rate Rishu ★</button></div>
+  </div>
+</div>
+<div class="overlay palette-overlay" id="commandPalette" hidden role="dialog" aria-modal="true" aria-label="Search Rishu">
+  <div class="palette glass">
+    <div class="palette-input"><span data-icon="search" aria-hidden="true"></span>
+      <label class="sr" for="paletteInput">Search sections, workflows and connectors</label>
+      <input id="paletteInput" placeholder="Search sections, workflows, connectors…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletteList">
+      <kbd>Esc</kbd></div>
+    <div class="palette-list" id="paletteList" role="listbox" aria-label="Results"></div>
+    <div class="palette-foot"><span>↑↓ Navigate</span><span>↵ Open</span><span>Ctrl K anywhere</span></div>
+  </div>
+</div>
+<div class="overlay" id="moreSheet" hidden role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+  <div class="sheet glass more-sheet">
+    <img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="72" height="72">
+    <h3 id="moreTitle">Everything in Rishu</h3>
+    <p class="muted center">Every section, one tap away — including Connect, Plans and Settings.</p>
+    <div class="more-grid" id="moreGrid"></div>
+    <div class="row center-row">
+      <button type="button" class="btn ghost" data-open-palette>🔎 Search (Ctrl K)</button>
+      <button type="button" class="btn ghost" data-theme-toggle>🌙 Toggle theme</button>
+      <button type="button" class="btn primary" id="moreClose">Done</button></div>
+  </div>
+</div>
+<div class="overlay" id="connectorModal" hidden role="dialog" aria-modal="true" aria-labelledby="connectorModalTitle">
+  <div class="sheet glass">
+    <div class="connector-ico" id="connectorModalIcon" style="margin:0 auto" aria-hidden="true">🔌</div>
+    <h3 id="connectorModalTitle">Connect</h3>
+    <p class="muted" id="connectorModalText"></p>
+    <ul class="scope-list" id="connectorModalScopes"></ul>
+    <p class="muted small">Demo flow: no real account is contacted and no password is asked. In the connected app, sign-in happens on the provider's own secure page, and Rishu still asks before every external action.</p>
+    <div class="row center-row">
+      <button type="button" class="btn ghost" id="connectorModalCancel">Not now</button>
+      <button type="button" class="btn primary" id="connectorModalConfirm">Connect (demo)</button></div>
+  </div>
+</div>
+<!-- Three.js + character3d.js are idle lazy-loaded by resilience.js (SVG alien shows first) -->
+<script src="character-img.js" defer></script>
+<script src="icons.js" defer></script>
+<script src="language.js" defer></script>
+<script src="presence.js" defer></script>
+<script src="app.js" defer></script>
+<script src="parity.js" defer></script>
+<script src="workflows.js" defer></script>
+</body>
+</html>

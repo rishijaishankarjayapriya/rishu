@@ -1,7 +1,6 @@
 # Rishu Privacy Policy
 
-_Last updated: 2026-12-21 · Applies to: Rishu v0.1 (web PWA, CLI, local API)
-and, when released, the Rishu Android app._
+_Last updated: 2026-12-21 · Applies to: Rishu 1.0.0-rc.1 (web PWA, CLI, local API, Android app). Canonical policy: web/privacy.html — this file mirrors it._
 
 Rishu is a personal AI agent by Rishi Jaishankar Jayapriya. This policy
 explains what data Rishu handles, where it lives, and the control you have.
@@ -15,7 +14,7 @@ this policy changes first or in the same release.
   cloud service.
 - **No telemetry, no ads, no tracking.** Rishu does not collect analytics,
   does not show advertising, and does not sell or share personal data.
-- **Offline by default.** The bundled mock provider makes no network calls.
+- **Offline core.** The bundled provider runs on-device. The optional 3D library may load from cdnjs (standard web request only, no Rishu data); browser speech recognition may use the browser vendor's speech service. Plus/Pro plans are a preview — nothing is purchasable in this version. Intended for adults 18+.
 - **You control memory.** Everything Rishu remembers can be viewed and
   deleted by you, at any time.
 

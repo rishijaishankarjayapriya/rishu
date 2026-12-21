@@ -146,9 +146,7 @@
   /* Wallet + notifications (demo states) */
   const wallet = $("#walletList");
   if (wallet) wallet.innerHTML = [
-    ["💳", "Card •••• 4242", "demo method"],
-    ["📱", "UPI ••••@okbank", "demo method"],
-    ["👛", "Rishu balance", "₹0 · demo"]]
+    ["👛", "No payment method", "preview — nothing can be charged"]]
     .map(([i, n, t]) => `<li><span>${i} <strong>${n}</strong></span><span class="tag">${t}</span></li>`).join("");
   $("#walletAdd")?.addEventListener("click", () =>
     toast("Payment methods are added on a secure page — never in chat 👛"));

@@ -1,4 +1,5 @@
 "use strict";
+  const escP=(s)=>String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Rishu live-work presence: small laptop character, live status pill,
    background task cards with progress steps, and a work activity feed. */
 (function(){
@@ -44,7 +45,7 @@ function renderActivity(){
   const el=document.querySelector("#activityFeed");if(!el)return;
   el.innerHTML=activity.length?activity.slice(0,8).map(a=>
     `<li><span class="act-dot" style="background:${a.color}"></span>
-     <span>${a.text}</span><small>${a.time}</small></li>`).join("")
+     <span>${escP(a.text)}</span><small>${escP(a.time)}</small></li>`).join("")
     :`<li class="muted">Nothing running. Ask Rishu for something and watch here.</li>`}
 function log(text,state){
   activity.unshift({text,color:(STATES[state]||STATES.idle).color,
@@ -76,7 +77,7 @@ function task(title,steps){
   if(box){box.hidden=false;
     box.innerHTML=`<article class="task-card glass" id="${id}">
       <header><span class="presence-avatar mini"><img src="${window.RISHU_IMG||'character.svg'}" alt="" width="34" height="34">${laptopHTML()}</span>
-      <div><strong>${title}</strong><small class="task-status">Starting…</small></div>
+      <div><strong>${escP(title)}</strong><small class="task-status">Starting…</small></div>
       <span class="task-pct">0%</span></header>
       <div class="progress slim"><span style="width:0%"></span></div>
       <ol class="task-steps">${steps.map(s=>`<li><span class="step-dot"></span>${s}</li>`).join("")}</ol>

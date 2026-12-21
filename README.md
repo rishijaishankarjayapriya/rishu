@@ -85,7 +85,7 @@ without asking. Rishu is built around the opposite defaults:
 | Subscriptions | ✅ Free/Plus/Pro plans, INR pricing, paywall UI, quota enforcement | Play Billing + server verification |
 | 3D character | ✅ Animated alien (Three.js): moods, gestures, lip-sync, outfits, accessories | Native rigged model + AR |
 | A–Z workflows | ✅ “Do anything”: shopping, travel, food, documents, research, media, messaging, wallet + 26 flows with approval gates | Real provider integrations (see [docs/PARITY.md](docs/PARITY.md)) |
-| Companion parity | ✅ Feed, connectors hub, vault/approvals, library, spaces, ideas, people, background tasks, voice notes, reactions, options | Real account connections (see [docs/PARITY.md](docs/PARITY.md)) |
+| Companion surfaces (demo/preview) | 🧪 Feed, connectors hub, vault/approvals, library, spaces, ideas, people, background tasks, voice notes, reactions, options | Real account connections (see [docs/PARITY.md](docs/PARITY.md)) |
 
 Legend: ✅ included · 🧪 scaffolded / in progress · ❌ not yet.
 

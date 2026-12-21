@@ -753,3 +753,9 @@ img[data-rishu-img]{aspect-ratio:auto}
 .reactions button{min-width:40px;min-height:40px}
 .seg-tabs button{min-height:44px}
 @media(max-width:380px){#attachBtn{display:none}}
+
+/* contrast hardening (WCAG AA) */
+.btn.primary{background:linear-gradient(135deg,#0f766e,#115e59)!important;color:#fff!important}
+.save{color:#0f766e!important}
+html[data-theme="dark"] a{color:#8ab4ff}
+.icon-btn{min-width:44px;min-height:44px}

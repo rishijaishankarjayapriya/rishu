@@ -20,7 +20,14 @@ function normalizeState(raw){
   out.settings={...base.settings,...(st.settings&&typeof st.settings==="object"?st.settings:{})};
   for(const k of["tasks","memories","goals","reminders","messages"])
     if(!Array.isArray(out[k]))out[k]=base[k];
-  out.messages=out.messages.filter(m=>m&&typeof m==="object"&&typeof m.text==="string");
+  const sid=v=>/^[a-z0-9]+$/i.test(String(v||""))?String(v):uid();
+  const txt=(v,n=500)=>typeof v==="string"?v.slice(0,n):"";
+  out.tasks=out.tasks.filter(x=>x&&typeof x==="object").map(x=>({id:sid(x.id),text:txt(x.text,200),done:!!x.done,sample:!!x.sample})).filter(x=>x.text);
+  out.memories=out.memories.filter(x=>x&&typeof x==="object").map(x=>({id:sid(x.id),text:txt(x.text,300),sample:!!x.sample})).filter(x=>x.text);
+  out.goals=out.goals.filter(x=>x&&typeof x==="object").map(x=>({id:sid(x.id),title:txt(x.title,200),progress:Math.max(0,Math.min(100,Number(x.progress)||0)),sample:!!x.sample})).filter(x=>x.title);
+  out.reminders=out.reminders.filter(x=>x&&typeof x==="object").map(x=>({id:sid(x.id),text:txt(x.text,200),time:txt(x.time,20)||"09:00",sample:!!x.sample})).filter(x=>x.text);
+  out.messages=out.messages.filter(m=>m&&typeof m==="object"&&typeof m.text==="string")
+    .map(m=>({id:sid(m.id),from:m.from==="user"?"user":"rishu",text:txt(m.text,2000),sample:!!m.sample,approval:!!m.approval}));
   if(!out.messages.length)out.messages=base.messages;
   return out}
 let state=normalizeState(R?R.readJSON(KEY,null)
@@ -216,8 +223,8 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
 
 /* Chat */
 function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
-  if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${m.id}">Approve demo action</button><button class="btn ghost" data-decline="${m.id}">Not now</button></div></div>`;
-  return `<div class="msg ${m.from}${m.sample?" sample":""}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
+  if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${esc(m.id)}">Approve demo action</button><button class="btn ghost" data-decline="${esc(m.id)}">Not now</button></div></div>`;
+  return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
   const box=$("#messages");box.scrollTop=box.scrollHeight}
 function addMessage(from,text,extra={}){state.messages.push({id:uid(),from,text,...extra});state.messages=state.messages.slice(-60);save();renderMessages()}
 function replyFor(text,lang){
@@ -244,12 +251,12 @@ function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return
   const browse=/search|find|browse|news|price|flight|hotel|shop|buy|book|தேட|खोज|buscar|chercher/i.test(text);
   const inspect=/file|document|resume|email|inbox|calendar|கோப்பு|फ़ाइल|archivo|fichier/i.test(text);
   if(window.RishuPresence)liveTask=RishuPresence.task(
-    browse?"Browsing for you":inspect?"Inspecting your files":"Working on your request",
-    ["Understanding your request",browse?"Browsing sources":inspect?"Inspecting files":"Preparing the answer","Finishing up"]);
+    browse?"Preparing a search (demo)":inspect?"Preparing file help (demo)":"Working on your request",
+    ["Understanding your request","Preparing the answer","Finishing up"]);
   setPresence("thinking");$("#typing").hidden=false;
   if(liveTask)liveTask.step("thinking","Thinking…");
   setTimeout(()=>{if(liveTask)liveTask.step(browse?"browsing":inspect?"inspecting":"working",
-    browse?"Browsing…":inspect?"Inspecting files…":"Working on it…")},380);
+    "Working on it…")},380);
   setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text,lang);setPresence("speaking");
     const L=langStrings();
     if(reply==="__APPROVAL__"&&!state.settings.approval){addMessage("rishu",L.approved);if(liveTask)liveTask.done("Done ✓")}
@@ -275,7 +282,7 @@ $("#messages").addEventListener("click",e=>{
 /* Lists */
 function empty(text){return `<li><span class="muted">${text}</span></li>`}
 function renderTasks(){const list=$("#taskList");
-  list.innerHTML=state.tasks.length?state.tasks.map(t=>`<li class="${t.done?"done":""}"><input class="check" type="checkbox" data-task="${t.id}" ${t.done?"checked":""} aria-label="Complete ${esc(t.text)}"><span>${esc(t.text)}</span>${t.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-task="${t.id}" aria-label="Delete task">✕</button></li>`).join(""):empty("No tasks yet. Add your first one above.");
+  list.innerHTML=state.tasks.length?state.tasks.map(t=>`<li class="${t.done?"done":""}"><input class="check" type="checkbox" data-task="${esc(t.id)}" ${t.done?"checked":""} aria-label="Complete ${esc(t.text)}"><span>${esc(t.text)}</span>${t.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-task="${esc(t.id)}" aria-label="Delete task">✕</button></li>`).join(""):empty("No tasks yet. Add your first one above.");
   const done=state.tasks.filter(t=>t.done).length,total=state.tasks.length;
   $("#taskCount").textContent=total?`${done}/${total} done`:"No tasks";
   const pct=total?Math.round(done/total*100):0;$("#dayProgress").style.width=pct+"%";
@@ -283,13 +290,13 @@ function renderTasks(){const list=$("#taskList");
   const next=state.tasks.find(t=>!t.done);$("#focusText").textContent=next?"Next up: "+next.text.replace(/^Sample:\s*/,""):"All clear. Enjoy the calm, or add one meaningful next step."}
 function renderMemories(){const q=($("#memorySearch").value||"").toLowerCase();
   const items=state.memories.filter(m=>m.text.toLowerCase().includes(q));
-  $("#memoryList").innerHTML=items.length?items.map(m=>`<li><span>${esc(m.text)}</span>${m.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-forget="${m.id}">Forget</button></li>`).join(""):empty(q?"No memories match that search.":"Nothing remembered yet.")}
+  $("#memoryList").innerHTML=items.length?items.map(m=>`<li><span>${esc(m.text)}</span>${m.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-forget="${esc(m.id)}">Forget</button></li>`).join(""):empty(q?"No memories match that search.":"Nothing remembered yet.")}
 function renderGoals(){const tl=$("#trackingList");
   if(tl)tl.innerHTML=state.goals.length?state.goals.map(g=>`<li><span><strong>${esc(g.title.replace(/^Sample:\s*/,""))}</strong>
-    <span class="progress slim"><span style="width:${g.progress}%"></span></span></span>
+    <span class="progress slim"><span style="width:${Math.max(0,Math.min(100,Number(g.progress)||0))}%"></span></span></span>
     <span class="tag">${g.progress}%</span></li>`).join("")
-    :`<li><span class="muted">No goals tracked yet — create one below.</span></li>`;$("#goalGrid").innerHTML=state.goals.length?state.goals.map(g=>`<article class="card glass"><p class="eyebrow">Goal ${g.sample?"· sample":""}</p><h3>${esc(g.title.replace(/^Sample:\s*/,""))}</h3><div class="progress"><span style="width:${g.progress}%"></span></div><p class="muted">${g.progress}% there${g.progress>=100?" — mudinjiduchu, well done!":" — keep going, one step at a time."}</p><div class="goal-actions"><button class="btn ghost small" data-goal="${g.id}" data-delta="10">+10%</button><button class="btn ghost small" data-goal="${g.id}" data-delta="-10">−10%</button><button class="icon-btn" data-del-goal="${g.id}" aria-label="Delete goal">✕</button></div></article>`).join(""):`<article class="card glass"><h3>No goals yet</h3><p class="muted">Add one below.</p></article>`}
-function renderReminders(){$("#reminderList").innerHTML=state.reminders.length?[...state.reminders].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`<li><span class="tag">${esc(r.time)}</span><span>${esc(r.text)}</span>${r.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-reminder="${r.id}" aria-label="Delete reminder">✕</button></li>`).join(""):empty("No reminders yet.")}
+    :`<li><span class="muted">No goals tracked yet — create one below.</span></li>`;$("#goalGrid").innerHTML=state.goals.length?state.goals.map(g=>`<article class="card glass"><p class="eyebrow">Goal ${g.sample?"· sample":""}</p><h3>${esc(g.title.replace(/^Sample:\s*/,""))}</h3><div class="progress"><span style="width:${Math.max(0,Math.min(100,Number(g.progress)||0))}%"></span></div><p class="muted">${g.progress}% there${g.progress>=100?" — mudinjiduchu, well done!":" — keep going, one step at a time."}</p><div class="goal-actions"><button class="btn ghost small" data-goal="${esc(g.id)}" data-delta="10">+10%</button><button class="btn ghost small" data-goal="${esc(g.id)}" data-delta="-10">−10%</button><button class="icon-btn" data-del-goal="${esc(g.id)}" aria-label="Delete goal">✕</button></div></article>`).join(""):`<article class="card glass"><h3>No goals yet</h3><p class="muted">Add one below.</p></article>`}
+function renderReminders(){$("#reminderList").innerHTML=state.reminders.length?[...state.reminders].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`<li><span class="tag">${esc(r.time)}</span><span>${esc(r.text)}</span>${r.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-reminder="${esc(r.id)}" aria-label="Delete reminder">✕</button></li>`).join(""):empty("No reminders yet.")}
 const renderAll=()=>{renderMessages();renderTasks();renderMemories();renderGoals();renderReminders()};
 
 $$("[data-add]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();const input=form.querySelector("input"),value=input.value.trim();if(!value)return;
@@ -349,15 +356,17 @@ $("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.valu
   $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
 $("#exportBtn").addEventListener("click",()=>{let parity=null;try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
   const blob=new Blob([JSON.stringify({app:state,parity},null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-demo-data.json";a.click();URL.revokeObjectURL(a.href);toast("Your demo data was exported")});
-$("#resetBtn").addEventListener("click",()=>{if(!confirm("Reset all Rishu demo data on this device?"))return;
-  state=seed();state.plan="free";state.onboarded=true;try{localStorage.removeItem("rishu-parity-v1")}catch{}save();applySettings();renderAll();renderPlans();toast("Demo data reset to sample data")});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-data.json";a.click();URL.revokeObjectURL(a.href);toast("Exported — this file contains your memories and notes, keep it private")});
+$("#resetBtn").addEventListener("click",async()=>{if(!confirm("Delete ALL Rishu data on this device? This cannot be undone."))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith("rishu-")).forEach(k=>localStorage.removeItem(k))}catch{}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch{}
+  alert("All Rishu data on this device has been deleted.");location.reload()});
 
 /* PWA */
 let installPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true});
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 
 
 /* Plans / paywall (demo — mirrors rishu/subscriptions.py, no real payment) */
@@ -387,7 +396,7 @@ function renderPlans(){
       <p class="plan-price">${inr(price)} <small>${per}</small></p>
       ${billingPeriod==="yearly"&&p.monthly?`<p class="muted small">Save ${Math.round((p.monthly*12-p.yearly)/(p.monthly*12)*100)}% vs monthly</p>`:""}
       <ul class="plan-feats">${p.feats.map(f=>`<li>${f}</li>`).join("")}</ul>
-      <button class="btn ${p.popular?"primary":"ghost"}" data-upgrade="${p.id}" ${current?"disabled":""}>${current?"Current plan":p.id==="free"?"Switch to Free":"Upgrade to "+p.name+" (demo)"}</button>
+      <button class="btn ${p.popular?"primary":"ghost"}" data-upgrade="${esc(p.id)}" ${current?"disabled":""}>${current?"Current plan":p.id==="free"?"Switch to Free":"Upgrade to "+p.name+" (demo)"}</button>
     </article>`}).join("")}
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-period]");
@@ -431,7 +440,7 @@ $("#rateNow").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
   toast("Thanks daa! Play Store launch-la rating link varum ★");celebrate()});
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");
   if(c&&c.checked){celebrate();notePositive();toast("Mudinjiduchu! Super 🔥")}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-upgrade]")){celebrate();notePositive()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-upgrade]"))celebrate()});
 
 /* 3D outfit / accessories */
 const PLAN_RANK={free:0,plus:1,pro:2}, OUTFIT_RANK={navy:0,maroon:0,charcoal:0,teal:1,royal:2};
@@ -461,14 +470,12 @@ applySettings();renderAll();save();
  ["Default assistant","settings","sparkles"],["Home screen","settings","home"],
  ["Refer a friend","plans","gift"],["Data controls","settings","folder"],
  ["Report a problem","settings","bell"],["Help","settings","bulb"],
- ["Updates","settings","sparkles"],["Legal","settings","doc"],["Account","plans","crown"]];
+ ["Updates","settings","sparkles"],["Legal","settings","doc"]];
  const el=$("#settingsList");if(!el)return;
  el.innerHTML=rows.map(([label,view,icon])=>`<button type="button" class="settings-row" data-view="${view}" ${view==="settings"?`data-settings-note="${label}"`:""}>
    <span class="nav-ico" aria-hidden="true">${RishuIcon(icon)}</span><span>${label}</span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")+
-  `<button type="button" class="settings-row danger-row" id="logoutBtn">
-   <span class="nav-ico" aria-hidden="true">${RishuIcon("close")}</span><span>Log out</span></button>`;
- $("#logoutBtn")?.addEventListener("click",()=>toast("Demo mode — no account to log out of"));
+  "";
  renderPlans();
 })();
 

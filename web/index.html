@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.1">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -16,7 +17,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,7 +29,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="84" height="84">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -77,11 +78,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           </div>
         </div>
         <div class="hero-copy">
-          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="150" height="150">
+          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="150" height="150">
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
           <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <div class="hero-chips" aria-label="Rishu highlights"><span>Memory</span><span>Voice</span><span>Approval-first</span><span>36 connectors</span></div>
+          <div class="hero-chips" aria-label="Rishu highlights"><span>Memory</span><span>Voice</span><span>Approval-first</span><span>Connector previews (demo)</span></div>
           <div class="quick" id="quickPrompts"></div>
         </div>
       </div>
@@ -90,7 +91,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
-          <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
           <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
           <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
           <input type="file" id="attachInput" hidden>
@@ -179,7 +180,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <section class="view" id="view-voice" aria-labelledby="tab-voice">
       <article class="card glass voice-card">
         <div class="stage-slot" id="voiceStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
-        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus" role="status" aria-live="polite">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
+        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus" role="status" aria-live="polite">Tap the microphone and speak. If speech recognition is unavailable, type instead — voice may be processed by your browser's speech service; typing always stays on-device.</p>
         <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input"><span data-icon="mic"></span></button>
         <p class="transcript" id="transcript" aria-live="polite"></p>
@@ -211,10 +212,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- DO ANYTHING: A-Z WORKFLOWS -->
     <section class="view" id="view-do" aria-labelledby="tab-do">
       <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
-        <p class="muted">Shopping, travel, food, documents, research, media, messaging and more.
-        Rishu prepares everything, pauses for your approval before anything external or paid,
-        and never fakes a booking, order, send or charge. Demo flows run locally;
-        real integrations connect at launch.</p>
+        <p class="muted">Workflow previews (demo). These local demos show the steps Rishu will take and where it will ask for approval. They do not book, order, send, call or charge anything in this version.</p>
         <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
           <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
       <article class="card glass" id="workflowPanel" hidden></article>
@@ -235,18 +233,18 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
-        <p class="muted">Connect accounts so Rishu can help across mail, calendar, social, music, travel, health and payments. Demo flow only — no real account is contacted, and external actions always need your approval.</p>
+        <p class="muted">Connector previews — not connected in this version. These screens show how permission-gated connections will work. Rishu cannot access any external account in this version, and tapping Preview does not sign you in. Rishu is not affiliated with any third-party service named in these previews.</p>
         <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
-          <input id="connectorSearch" placeholder="Search connectors — Gmail, Spotify, flights, health…">
+          <input id="connectorSearch" placeholder="Search connector previews…">
           <span class="pill" id="connectorCount" role="status"></span></div>
         <div class="seg-tabs" role="tablist" aria-label="Connectors">
-          <button type="button" role="tab" data-conn-tab="available" aria-selected="true">Available</button>
-          <button type="button" role="tab" data-conn-tab="connected" aria-selected="false">Connected</button>
+          <button type="button" role="tab" data-conn-tab="available" aria-selected="true">Previews</button>
+          <button type="button" role="tab" data-conn-tab="connected" aria-selected="false">Previewed</button>
         </div></article>
       <div class="grid two" id="connectorGrid"></div>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Secure Vault</p><h3>Logins stay protected</h3>
-          <p class="muted">Passwords are entered only on a secure capture page — never in chat, never shown back. Rishu uses them only for the task you approved.</p>
+          <p class="muted">Preview only — no passwords are stored in this version. Never type a password into Rishu chat.</p>
           <ul class="list" id="vaultList"></ul>
           <form class="inline-form" id="vaultForm"><label class="sr" for="vaultService">Service</label>
             <input id="vaultService" placeholder="Add a login label — e.g. GitHub"><button class="btn ghost">Add label</button></form></article>
@@ -292,17 +290,17 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- PLANS / PAYWALL -->
     <section class="view" id="view-plans" aria-labelledby="tab-plans">
       <article class="card glass paywall-head">
-        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, ultra-cute plush alien" width="120" height="150" class="paywall-img" loading="lazy">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted">Demo pricing in INR. No real payment happens in this demo — upgrade simulates the flow. On Android, billing runs through Google Play.</p>
+        <p class="muted">Preview only — Plus and Pro cannot be purchased in this version and no payment is taken. Planned India pricing shown; Google Play will show your local price before any future purchase.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
-          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save ~30%</span></button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
         </div>
         <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
       </article>
       <div class="plans-grid" id="plansGrid"></div>
-      <p class="muted small center">Cancel anytime in Google Play · Access continues till period end · Your memory is never deleted on downgrade</p>
+      <p class="muted small center">When subscriptions launch: auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features</p>
     </section>
 
     <!-- SETTINGS -->
@@ -353,13 +351,13 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
           <label class="switch-row"><span>Save memory on this device</span><input type="checkbox" id="memoryToggle" checked></label>
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
-          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Reset demo data</button>
+          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
           <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.1</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Works offline after first load · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
   </main>
 </div>
 

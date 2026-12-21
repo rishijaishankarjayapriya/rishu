@@ -4,7 +4,8 @@ Honest status: what works now, what is a local demo, what needs a backend.
 No fake claims — if it says demo, nothing leaves the device.
 
 ## How it was tested
-- Python unit tests: **167 pass, 1 skipped** (FastAPI endpoint test; FastAPI not installed here).
+- Python unit tests: **180 pass, 1 skipped** (FastAPI endpoint test; FastAPI not installed here), including 12 Play-hardening policy tests (`tests/test_play_hardening.py`).
+- **1,000,000-iteration stress/fuzz** (`scripts/stress_1m.py`, 2026-12-21): calculator valid+hostile inputs, secret redaction, 16-language detection, safety policy — 0 crashes, 0 secret leaks, 48s.
 - Automated DOM QA (jsdom): all **14 views** switch, **342 buttons** clicked with **0 JS errors**, **13 forms** submitted, chat intents (plan/remember/remind/approval/hello/thanks/goal/fallback), approval approve flow, connector search, command palette, plans monthly/yearly + demo upgrade, drawer, XSS input escaped.
 - Language detection sampled in all **16 languages**.
 - Static scan: 171 unique HTML IDs, no duplicates, every JS ID reference resolves.
@@ -69,3 +70,13 @@ No fake claims — if it says demo, nothing leaves the device.
 - Personality sliders (emoji/proactiveness) persist but don't change behaviour yet; tone setting likewise.
 - Reminders don't notify; spaces have no real mini-app; library doesn't store file contents.
 - Three.js loads from CDN (offline = SVG fallback); bundle it for the Android build.
+
+
+## Play rejection-risk hardening (2026-12-21, second pass)
+- **Target SDK 36 / Capacitor 8.7.1** (Play requires API 36 for new apps from 31 Aug 2026): minSdk 24, AGP 8.13.0, Gradle 8.14.3, CI JDK 21 / Node 22 / SDK 36. First CI run is the real build verification.
+- Permissions pruned to INTERNET + RECORD_AUDIO (POST_NOTIFICATIONS/MODIFY_AUDIO_SETTINGS removed — unused); microphone feature optional.
+- `allowBackup=false`, cleartext off, FileProvider narrowed to cache/images, release minify+shrink, signing fail-fast (no silent unsigned AAB).
+- "Muse Mail" connector renamed **Rishu Mail** (trademark risk removed).
+- Listing/privacy/console answers: Plus/Pro = **preview, not purchasable in v1**, in-app purchases = No until Play Billing ships; CDN (cdnjs) + browser speech-service disclosure added; support email in privacy policy.
+- Service worker no longer registers inside native WebView (stale-shell risk); PWA manifest raster icons 192/512 + maskable added.
+- Still cannot guarantee Google approval: identity review, signed AAB via CI secrets, closed testing (12 testers/14 days), real-device screenshots, and reviewer judgement remain.

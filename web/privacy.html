@@ -64,9 +64,9 @@
       <td>Local storage on your device only</td>
     </tr>
     <tr>
-      <td>Chat turns in the current session</td>
-      <td>Conversation context</td>
-      <td>Session only, unless you save something to memory</td>
+      <td>Chat messages (last 60), people notes, library file names, preview labels, mood check-ins</td>
+      <td>Conversation context and features you use</td>
+      <td>Local storage on your device only</td>
     </tr>
     <tr>
       <td>App settings and plan status (Free / Plus / Pro)</td>
@@ -74,10 +74,13 @@
       <td>Local storage; subscription purchase itself is handled by Google Play (below)</td>
     </tr>
   </table>
-  <p>The current version makes no network calls for its core features: the
-  bundled demo provider runs entirely on-device. Anything in the app labelled
-  “demo” or “preview” does not access your accounts or send your data
-  anywhere.</p>
+  <p>The bundled demo provider runs on-device. Two limited network uses
+  exist: the optional 3D character library may load from a public CDN
+  (cdnjs), which receives only a standard web request (including IP
+  address) and none of your Rishu data; and, in web browsers that provide
+  speech recognition, voice input may be processed by your browser
+  vendor's speech service under its own policy. Anything labelled
+  “demo” or “preview” does not access your accounts.</p>
 
   <h2>What Rishu does not collect</h2>
   <ul>
@@ -93,8 +96,9 @@
     only at that moment, to transcribe your request. Rishu does not record in
     the background. If a future version sends audio off-device for
     transcription, that will be disclosed here and in the app before it ships.</li>
-    <li><strong>Notifications:</strong> requested only so briefings and
-    reminders <em>you</em> scheduled can reach you.</li>
+    <li><strong>Notifications:</strong> this version does not request the
+    notification permission and sends no push notifications; reminders are
+    shown in-app only.</li>
     <li>You can decline or revoke either permission at any time in your
     device settings; the rest of the app keeps working.</li>
   </ul>
@@ -108,12 +112,12 @@
   describe exactly what is accessed before that version is released.</p>
 
   <h2>Subscriptions and payments</h2>
-  <p>Optional Plus and Pro subscriptions are sold and billed through
-  <strong>Google Play Billing</strong>. Google processes the payment under
-  its own privacy policy; Rishu never sees or stores your card details. The
-  app stores only your resulting plan status locally. You can cancel anytime
-  in Google Play; cancelling stops future billing and never deletes your
-  memory or other local data.</p>
+  <p>Plus and Pro plan screens in this version are a <strong>preview
+  only — nothing can be purchased and no payment is taken</strong>. When
+  subscriptions launch they will be sold and billed through Google Play
+  Billing; Google will process payment under its own privacy policy and
+  Rishu will never see or store card details. This policy will be updated
+  before that release.</p>
 
   <h2>Third-party AI providers (future, opt-in)</h2>
   <p>If a future version lets you connect a real AI model provider (for
@@ -126,9 +130,9 @@
   <ul>
     <li><strong>Single items:</strong> delete any memory entry, task or goal
     inside the app; it is removed from local storage immediately.</li>
-    <li><strong>Everything:</strong> clear the app's storage in your device
+    <li><strong>Everything:</strong> Settings → Delete all my data in the app, or clear the app's storage in your device
     settings (Android: Settings → Apps → Rishu → Storage → Clear storage),
-    or uninstall the app. Because there is no Rishu account or server copy,
+    or uninstall the app. Rishu has no accounts, so there is no account to delete and no server copy;
     this deletes all Rishu data, subject only to backups you made yourself.</li>
     <li><strong>Subscriptions:</strong> cancel in Google Play
     (Play Store → profile → Payments &amp; subscriptions). Cancelling does
@@ -136,15 +140,21 @@
   </ul>
 
   <h2>Children</h2>
-  <p>Rishu is a general-audience productivity app and is not directed at
+  <p>Rishu is intended for adults aged 18 and over and is not directed at
   children. Please do not use Rishu to store a child's personal data.</p>
+  <p>Rishu's replies are generated on-device in this version and can be
+  wrong or incomplete. Check important information before acting on it.
+  Rishu is not a medical device and does not provide medical or financial
+  advice. To report a reply, email rishuapp.official@gmail.com.</p>
 
   <h2>Changes to this policy</h2>
   <p>If Rishu's data behaviour changes, this page is updated first or in the
   same release, and material changes are noted in the app's release notes.</p>
 
   <h2>Contact</h2>
-  <p>Questions about privacy: contact the developer via GitHub —
+  <p>Questions about privacy: email
+  <a href="mailto:rishuapp.official@gmail.com">rishuapp.official@gmail.com</a>
+  or contact the developer via GitHub —
   <a href="https://github.com/rishijaishankarjayapriya">github.com/rishijaishankarjayapriya</a>
   — or open an issue on
   <a href="https://github.com/rishijaishankarjayapriya/rishu">the Rishu repository</a>.</p>

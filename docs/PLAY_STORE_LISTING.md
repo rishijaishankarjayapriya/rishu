@@ -10,12 +10,12 @@ form answers live in [PLAY_CONSOLE_ANSWERS.md](PLAY_CONSOLE_ANSWERS.md).
 
 | Field | Value |
 | --- | --- |
-| Title (24 / 30 chars) | `Rishu: Personal AI Agent` |
+| Title (19 / 30 chars) | `Rishu: AI Companion` |
 | Package name | `com.rishijaishankarjayapriya.rishu` |
 | Developer | Rishi Jaishankar Jayapriya |
 | Category | **Productivity** |
 | Contains ads | No |
-| In-app purchases | Yes — subscriptions (Plus / Pro, via Google Play Billing) |
+| In-app purchases | **No in v1** — Plus/Pro plans are an in-app preview, not purchasable, until Google Play Billing is integrated and products are created; flip to Yes only in that release |
 | Contact | Via GitHub: https://github.com/rishijaishankarjayapriya (set the Play Console support email at submission; do not publish a personal inbox in this repo) |
 | Privacy policy | `web/privacy.html` in this repo — host it at a stable public URL before submission (see "Privacy policy URL" below) and paste that URL into Play Console → Store listing → Privacy policy, and link it in-app |
 
@@ -31,33 +31,33 @@ permission-first.)
 ## Short description (73 / 80 characters)
 
 ```
-Your cute AI companion with memory, briefings and permission-first tools.
+On-device AI companion with memory, goals and daily briefings.
 ```
 
 ## Full description (2,169 / 4,000 characters — paste exactly)
 
 ```
-Meet Rishu — your cute personal AI companion. Rishu is an original cream-mint plush alien with a gold star antenna, here to help you remember, plan and stay gently on top of your day.
+Meet Rishu — your personal AI companion for adults (18+). Rishu is an original cream-mint alien character with a gold star antenna, here to help you remember, plan and stay on top of your day. Rishu's replies are generated on-device in this version and can be wrong or incomplete; check important information before acting on it. Rishu is not a medical device and does not provide medical or financial advice.
 
 CHAT WITH MEMORY YOU CONTROL
 Tell Rishu what matters — preferences, facts, routines — and it recalls them in later chats. Everything Rishu remembers is stored on your device, and you can view, edit or delete any memory at any time. No memory you cannot see.
 
 YOUR DAY, GENTLY PLANNED
-Start with a calm daily briefing built from your tasks and goals, keep goals with visible progress, and get reminders for exactly what you scheduled — nothing more, no noise.
+Start with a calm daily briefing built from your tasks and goals, keep goals with visible progress, and keep a reminders list for exactly what you scheduled (in-app only in this version) — nothing more, no noise.
 
 PERMISSION-FIRST, ALWAYS
-Rishu asks before anything consequential. Connector screens (Gmail, Calendar, Drive, Spotify and more) are a preview in this version: nothing is accessed until you explicitly connect an account, and when connectors go live Rishu will ask for your approval before sending, changing or deleting anything.
+Connector and workflow screens are previews in this version: Rishu does not access any external account, and does not book, order, send or charge anything. If live connections are added in a future version, they will be opt-in and approval-gated, and this listing will be updated first.
 
 PRIVATE BY DESIGN
-Local-first storage, no Rishu account, no ads, no analytics, and your data is never sold. Microphone and notification permissions are opt-in and requested only when you use voice input or schedule a reminder. Delete a single memory in the app, or clear app storage / uninstall to remove everything.
+Local-first storage, no Rishu account, no ads, no analytics, and your data is never sold. Microphone permission is opt-in and requested only when you use voice input. Delete a single memory in the app, or clear app storage / uninstall to remove everything.
 
-FREE TO START, PLUS & PRO WHEN YOU WANT MORE
-Free includes 100 messages and 100 memories a month. Plus (₹299/month or ₹2,499/year) raises limits and adds voice minutes. Pro (₹699/month or ₹5,999/year) adds the highest limits, all integrations and priority. Subscriptions are billed through Google Play, you can cancel anytime in Google Play, and cancelling never deletes your memory or data. Fair-use limits apply to "unlimited" features.
+FREE TO USE, PLANS PREVIEW
+This version is free. The in-app Plus and Pro screens are a preview of planned subscriptions and cannot be purchased yet; no payment is taken in this version. Planned pricing will be shown in Google Play before any purchase is possible, and cancelling will never delete your memory or data.
 
 HONEST AND IN ACTIVE DEVELOPMENT
 Rishu is an early, actively developed app. Features marked demo or preview in the app are exactly that, and the core experience runs on your device. New capabilities are added carefully, with the same rule throughout: useful first, honest always, and your permission before Rishu acts.
 
-Rishu is an original character and product by Rishi Jaishankar Jayapriya, not affiliated with any other AI assistant.
+Rishu is an original character and product by Rishi Jaishankar Jayapriya, not affiliated with, endorsed by, or connected to any other AI assistant or any third-party service named in preview screens. Intended for adults aged 18 and over.
 ```
 
 Character count verified by script against the block above (2,169 chars);
@@ -94,7 +94,7 @@ zone of every asset.
 - Source: [`web/privacy.html`](../web/privacy.html) — standalone page, no
   external assets, accurate for the local-first build (local storage, no
   data sale, mic/notifications opt-in, subscriptions via Play Billing,
-  contact via GitHub, deletion instructions).
+  support email + GitHub, deletion instructions).
 - **Link note:** Play requires a public HTTPS URL. When the site is
   deployed (GitHub Pages), the URL will be
   `https://rishijaishankarjayapriya.github.io/rishu/web/privacy.html`
@@ -111,7 +111,7 @@ zone of every asset.
 ```
 First release of Rishu: chat with on-device memory you can view and
 delete, daily briefings, goals and reminders, permission-first design,
-and optional Plus/Pro subscriptions via Google Play. Connectors are a
+Plus/Pro plans and connectors are a preview in this version; nothing is purchasable yet. Connectors are a
 preview in this version. Thank you for trying Rishu!
 ```
 
@@ -122,5 +122,5 @@ preview in this version. Thank you for trying Rishu!
 - [ ] Screenshots replaced with real device captures (mockups removed)
 - [ ] Icon 512×512 and feature graphic 1024×500 uploaded from `store-assets/`
 - [ ] Privacy policy URL live, public, and linked in console + in-app
-- [ ] Category = Productivity; tags chosen; ads = No; in-app purchases declared
+- [ ] Category = Productivity; tags chosen; ads = No; in-app purchases = No until Play Billing ships
 - [ ] Data safety, content rating, target audience and app access completed per [PLAY_CONSOLE_ANSWERS.md](PLAY_CONSOLE_ANSWERS.md)

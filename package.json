@@ -1,6 +1,6 @@
 {
   "name": "rishu",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "Rishu - original premium personal AI agent platform (web PWA + Capacitor Android shell). v0.1 foundation; Play Store launch is a later milestone.",
   "author": "Rishi Jaishankar Jayapriya",
@@ -21,13 +21,13 @@
     "android:run": "npx cap sync android && npx cap run android"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
+    "@capacitor/cli": "8.7.1"
   },
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/core": "^6.0.0"
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }
