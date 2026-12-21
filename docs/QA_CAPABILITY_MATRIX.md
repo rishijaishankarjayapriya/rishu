@@ -37,12 +37,12 @@ No fake claims — if it says demo, nothing leaves the device.
 - **5 real connectors** (Gmail, Calendar, Drive, GitHub, Spotify): OAuth 2.0 + PKCE backend, encrypted token vault, read actions, approval-gated writes — activates when owner creates free OAuth apps + deploys backend (docs/CONNECTORS.md). Not yet connected to any live account.
 - **31 remaining connectors**: honest previews, permission-state simulation only.
 - **26 "Do anything" workflows** (docs/WORKFLOWS.md): email/calendar/files/music run real reads via connector backend when connected, writes approval-gated; documents/research-lite/learning/finance/health/notifications/groceries/travel/audio/image/video do real local work saved on device; shopping/flights/hotels/restaurants/food/messaging/calls/wallet/browser/social/home are prepare-only briefs — no booking/order/payment/call/post faked. Run history + error states recorded. Rating 3/10 → 6.5/10 (real local+connector code, mocked tests; commerce/telephony still briefs, connectors not yet live-connected).
-- **Subscriptions** Free (tight: 30 messages, 50 memories, 10 voice min, 1 proactive task, connector previews only, standard speed) / Plus ₹299 / Pro ₹699, India INR pricing: demo upgrade, no payment in v1. Real money needs Play Billing (UPI in India) after publishing.
+- **Subscriptions** Free (tight: 30 messages, 50 memories, 10 voice min, 1 proactive task, connector previews only, standard speed) / Plus ₹299 / Pro ₹699: Play Billing Library 9.2.1 Android plugin + web bridge + server verification/acknowledge/RTDN/restore code built and mocked-tested (tests/test_billing.py); web paywall is honest preview, demo upgrade removed. Not yet live: Play identity approval, Console products `rishu_plus`/`rishu_pro` (monthly/yearly base plans), service account, license-test purchase. Rating 4/10 -> 7/10 (real code, activation pending).
 - **Wallet / payments / notifications / quiet hours**: demo rows and toggles.
 - **Secure vault**: labels only; passwords are never typed into the app.
 - **Approval cards**: approving sends nothing.
 - **Background/delegation tasks**: simulated progress on-device.
-- **Rating prompt / restore purchases**: toast only until Play launch.
+- **Rating prompt**: toast only until Play launch. Restore purchases is wired to Play owned-purchase query + server verification on Android.
 
 ## Needs backend / OAuth / API before it can be real
 - Real LLM chat (provider API + keys + server), real memory sync across devices.

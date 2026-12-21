@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.1">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -212,10 +212,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- DO ANYTHING: A-Z WORKFLOWS -->
     <section class="view" id="view-do" aria-labelledby="tab-do">
       <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
-        <p class="muted">Workflow previews (demo). These local demos show the steps Rishu will take and where it will ask for approval. They do not book, order, send, call or charge anything in this version.</p>
+        <p class="muted">Local workflows run for real on this device. Email, Calendar, Files and Music run through your free backend when connected. Booking, order, payment and call workflows are prepare-only briefs — Rishu never fakes a completion.</p>
         <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
           <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
       <article class="card glass" id="workflowPanel" hidden></article>
+      <article class="card glass"><p class="eyebrow">Run history</p><h3>Recent workflow runs</h3><div id="workflowHistory"></div></article>
       <div class="grid two" id="workflowGrid"></div>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Wallet</p><h3>Payments, approval-first</h3>
@@ -233,7 +234,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
-        <p class="muted">Connector previews — not connected in this version. These screens show how permission-gated connections will work. Rishu cannot access any external account in this version, and tapping Preview does not sign you in. Rishu is not affiliated with any third-party service named in these previews.</p>
+        <p class="muted">Gmail, Calendar, Drive, GitHub and Spotify have a real OAuth backend — connect them after setting your free backend URL below. All other connectors are previews only and do not sign you in. Rishu is not affiliated with any third-party service named here.</p>
+        <div class="inline-form"><label class="sr" for="backendUrl">Rishu backend URL</label>
+          <input id="backendUrl" placeholder="Backend URL (free hosting) — e.g. https://rishu.example.com" autocomplete="off">
+          <button type="button" class="btn ghost small" id="backendSave">Save &amp; check</button>
+          <span class="pill" id="backendStatus" role="status">No backend set</span></div>
         <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
           <input id="connectorSearch" placeholder="Search connector previews…">
           <span class="pill" id="connectorCount" role="status"></span></div>
@@ -292,7 +297,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted">Preview only — Plus and Pro cannot be purchased in this version and no payment is taken. Planned India pricing in INR (₹) shown; when subscriptions launch, payment will be through Google Play Billing (UPI and other Play payment methods in India), and Google Play will show your exact local price before any purchase.</p>
+        <p class="muted" id="billingNote">Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No payment is taken here, and there is no demo upgrade.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
@@ -300,7 +305,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
       </article>
       <div class="plans-grid" id="plansGrid"></div>
-      <p class="muted small center">When subscriptions launch: auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features</p>
+      <p class="muted small center">Auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features · Free hard cap, no overage charge ever</p>
     </section>
 
     <!-- SETTINGS -->
@@ -452,6 +457,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="icons.js" defer></script>
 <script src="language.js" defer></script>
 <script src="presence.js" defer></script>
+<script src="billing.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>

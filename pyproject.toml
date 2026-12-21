@@ -18,6 +18,7 @@ dependencies = []
 
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn>=0.29"]
+billing = ["cryptography>=42"]
 
 [project.scripts]
 rishu = "rishu.cli:main"

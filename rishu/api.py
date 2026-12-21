@@ -48,7 +48,8 @@ def _connector_service() -> Any:
 
 
 def create_app(orchestrator: AgentOrchestrator | None = None,
-               connector_service: Any = None) -> Any:
+               connector_service: Any = None,
+               billing_service: Any = None) -> Any:
     """Build the FastAPI app around an orchestrator instance."""
     if not HAS_FASTAPI:
         raise RuntimeError(
@@ -65,6 +66,17 @@ def create_app(orchestrator: AgentOrchestrator | None = None,
     def health() -> dict:
         return {"status": "ok", "service": "rishu",
                 "provider": agent.provider.name}
+
+    @app.get("/llm/status")
+    def llm_status() -> dict:
+        from .free_llm import FreeLLMRouter
+        provider = agent.provider
+        if isinstance(provider, FreeLLMRouter):
+            return provider.status()
+        return {"router": provider.name, "providers": [],
+                "any_configured": False,
+                "fallback": "local rule-based replies (₹0)",
+                "last_source": "local"}
 
     @app.post("/chat")
     def chat(payload: dict) -> dict:
@@ -301,6 +313,60 @@ def create_app(orchestrator: AgentOrchestrator | None = None,
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+    # -- Play Billing: server verification + RTDN, honest states ---------
+    from .billing import (BillingError, BillingNotConfigured,
+                          billing_service_from_env, product_catalogue)
+
+    billing = billing_service or billing_service_from_env()
+    app.state.billing = billing
+
+    def _billing_error(exc: Exception) -> HTTPException:
+        code = 409 if isinstance(exc, BillingNotConfigured) else 400
+        return HTTPException(status_code=code, detail=str(exc))
+
+    @app.get("/billing/products")
+    def billing_products() -> dict:
+        return {"configured": billing.configured,
+                "products": product_catalogue()}
+
+    @app.get("/billing/entitlement")
+    def billing_entitlement(user_id: str = "default") -> dict:
+        return billing.entitlement(user_id).to_dict()
+
+    @app.post("/billing/verify")
+    def billing_verify(payload: dict) -> dict:
+        try:
+            ent = billing.verify_and_apply(
+                str(payload.get("user_id", "default")),
+                str(payload.get("purchase_token", "")))
+        except BillingError as exc:
+            raise _billing_error(exc) from exc
+        return ent.to_dict()
+
+    @app.post("/billing/restore")
+    def billing_restore(payload: dict) -> dict:
+        tokens = payload.get("purchase_tokens") or []
+        if not isinstance(tokens, list):
+            raise HTTPException(status_code=422,
+                                detail="purchase_tokens must be a list")
+        try:
+            ent = billing.restore(
+                str(payload.get("user_id", "default")),
+                [str(t) for t in tokens])
+        except BillingError as exc:
+            raise _billing_error(exc) from exc
+        return ent.to_dict()
+
+    @app.post("/billing/rtdn")
+    def billing_rtdn(payload: dict, token: str = "") -> dict:
+        # Pub/Sub push endpoint. Optional shared secret: set
+        # RISHU_RTDN_SECRET and append ?token=... to the push URL.
+        secret = os.environ.get("RISHU_RTDN_SECRET", "")
+        if secret and token != secret:
+            raise HTTPException(status_code=403, detail="bad RTDN token")
+        return billing.handle_rtdn(payload)
 
     return app
 

@@ -118,14 +118,30 @@ PLANS: dict[Plan, PlanSpec] = {
         support="priority"),
 }
 
-# Google Play Billing product IDs (create exactly these in Play Console).
-PLAY_PRODUCT_IDS: dict[tuple[Plan, BillingPeriod], str] = {
-    (Plan.PLUS, BillingPeriod.MONTHLY): "rishu_plus_monthly",
-    (Plan.PLUS, BillingPeriod.YEARLY): "rishu_plus_yearly",
-    (Plan.PRO, BillingPeriod.MONTHLY): "rishu_pro_monthly",
-    (Plan.PRO, BillingPeriod.YEARLY): "rishu_pro_yearly",
+# Google Play Billing catalogue (create exactly these in Play Console):
+# one subscription product per plan, monthly/yearly base plans under it.
+PLAY_PRODUCTS: dict[Plan, str] = {
+    Plan.PLUS: "rishu_plus",
+    Plan.PRO: "rishu_pro",
 }
-PRODUCT_ID_TO_PLAN = {v: k for k, v in PLAY_PRODUCT_IDS.items()}
+BASE_PLAN_IDS: dict[BillingPeriod, str] = {
+    BillingPeriod.MONTHLY: "monthly",
+    BillingPeriod.YEARLY: "yearly",
+}
+PLAY_PRODUCT_IDS: dict[tuple[Plan, BillingPeriod], tuple[str, str]] = {
+    (plan, period): (PLAY_PRODUCTS[plan], BASE_PLAN_IDS[period])
+    for plan in (Plan.PLUS, Plan.PRO)
+    for period in (BillingPeriod.MONTHLY, BillingPeriod.YEARLY)
+}
+
+
+def plan_for_product(product_id: str,
+                     base_plan_id: str) -> tuple[Plan, BillingPeriod] | None:
+    """Map a Play productId + basePlanId back to (plan, period)."""
+    for (plan, period), (pid, base) in PLAY_PRODUCT_IDS.items():
+        if pid == product_id and base == base_plan_id:
+            return plan, period
+    return None
 
 
 @dataclass
@@ -233,12 +249,19 @@ class SubscriptionManager:
             auto_renew=True, purchase_token=purchase_token)
         self.usage.reset(now)
 
-    def restore(self, product_id: str, purchase_token: str,
+    def restore(self, product_id: str, base_plan_id: str,
+                purchase_token: str,
                 now: datetime | None = None) -> Plan:
-        """Restore Purchases: map a Play product ID back to entitlements."""
-        if product_id not in PRODUCT_ID_TO_PLAN:
-            raise ValueError(f"Unknown product id: {product_id}")
-        plan, period = PRODUCT_ID_TO_PLAN[product_id]
+        """Restore Purchases: map Play product/base plan to entitlements.
+
+        Only call this with a server-verified purchase (see
+        rishu/billing.py); the mapping alone proves nothing.
+        """
+        mapped = plan_for_product(product_id, base_plan_id)
+        if mapped is None:
+            raise ValueError(
+                f"Unknown product/base plan: {product_id}/{base_plan_id}")
+        plan, period = mapped
         self.activate(plan, period, purchase_token, now)
         return plan
 

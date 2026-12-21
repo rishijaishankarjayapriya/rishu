@@ -1,9 +1,12 @@
 # Rishu Subscriptions — Plans, Pricing & Play Billing
 
 Rishu uses premium-agent style tiers. **Single source of truth:**
-[`rishu/subscriptions.py`](../rishu/subscriptions.py) — the web paywall and the
-Play Console catalogue mirror it exactly. No real payment happens in the
-demo; the upgrade flow is simulated.
+[`rishu/subscriptions.py`](../rishu/subscriptions.py) — the paywall and the
+Play Console catalogue mirror it exactly. Play Billing integration code is
+built end to end (Android plugin + server verification + RTDN, see below);
+it activates once the Play developer identity verification completes and
+the products are created in Play Console. On web the paywall is an honest
+preview — no purchase and no demo upgrade.
 
 ## Plans (INR, India-first pricing)
 
@@ -30,10 +33,10 @@ Free is intentionally tight (30 messages, 50 memories, 10 voice
 minutes, 1 proactive task, connector previews only, standard speed):
 free use still costs real API money, so the free tier is a taste of
 Rishu, not the full companion. Prices are India-first in INR (₹);
-when subscriptions launch, payment goes through Google Play Billing,
-which supports UPI and other Play payment methods in India. In this
-version Plus/Pro are a preview only — nothing can be purchased and no
-payment is taken.
+payment goes through Google Play Billing, which supports UPI and other
+Play payment methods in India. Until the Play products below are created
+and activated, the Android purchase sheet simply has nothing to sell and
+the web paywall stays preview-only — no payment is taken anywhere.
 
 **No-surprise-bill hard cap:** at 30 free messages/month chat stops
 with an upgrade / wait-for-reset message. No overage, no auto-charge
@@ -49,41 +52,66 @@ before tax/Google commission.
 **Downgrade promise:** cancelling or expiring never deletes memory or data —
 entitlements fall back to Free, everything stays readable/exportable.
 
-## Google Play Billing setup (at launch)
+## Google Play Billing — built, activation pending identity approval
 
-Create these subscription products in Play Console (Monetize → Products →
-Subscriptions), each with monthly/yearly base plans as named:
+Code that already exists (all Rs0, no billing SaaS):
 
-| Product ID | Plan | Period | Price (IN) |
-| --- | --- | --- | --- |
-| `rishu_plus_monthly` | Plus | Monthly | ₹299 |
-| `rishu_plus_yearly` | Plus | Yearly | ₹2,499 |
-| `rishu_pro_monthly` | Pro | Monthly | ₹699 |
-| `rishu_pro_yearly` | Pro | Yearly | ₹5,999 |
+- **Android:** `RishuBillingPlugin.java` (Capacitor plugin, Play Billing
+  Library 9.2.1) — product query with localized prices, purchase sheet,
+  owned-purchase query (restore), on-device acknowledge fallback.
+- **Web bridge:** `web/billing.js` — native purchase/restore flow;
+  web/PWA is preview-only, never a fake success.
+- **Server:** `rishu/billing.py` — `subscriptionsv2.get` verification,
+  server-side acknowledgement (within Play's 3-day window), entitlement
+  store, RTDN (Pub/Sub) handling for renew/cancel/grace/hold/revoke/
+  expire/voided, restore, and verified-revenue feed into the cost guard
+  (once per Play order; license-test purchases never count as revenue).
+- **API:** `GET /billing/products`, `GET /billing/entitlement`,
+  `POST /billing/verify`, `POST /billing/restore`, `POST /billing/rtdn`.
 
-- Set prices per-region from the INR base (Play auto-converts; review
-  PPP-sensitive markets manually).
-- **Free trial / intro offer (recommended):** 7-day free trial on yearly
-  plans, one per user, via Play offers.
-- **Grace period:** enable 7–14 days. During grace, entitlements stay paid
-  (`SubscriptionStatus.GRACE`).
-- **Account hold:** after grace, Play puts the subscription on hold —
-  entitlements fall back to Free, data retained (`HOLD`), and the app shows
-  a fix-payment prompt.
-- **Restore Purchases:** query owned subscriptions on launch + a visible
-  "Restore purchases" button (already in the paywall UI); map product ID →
-  plan via `SubscriptionManager.restore()`.
-- **Server verification:** never trust the client. Verify purchase tokens
-  with the Play Developer API server-side, acknowledge within 3 days, and
-  consume RTDN (Real-time Developer Notifications) to drive
-  renew/cancel/grace/hold/expire transitions into `set_status()`.
-- **Upgrades/downgrades:** use Play replacement modes
-  (`WITH_TIME_PRORATION` for upgrades, `DEFERRED` for downgrades).
-  `upgrade_quote_inr()` mirrors the proration maths for UI display.
-- **Cancellation:** users cancel in Play; access continues to period end
-  (`CANCELLED` status), then `EXPIRED` → Free.
-- **Refunds/voided purchases:** RTDN voided-purchase notifications revoke
-  entitlements immediately.
+### Play Console product setup (after identity verification approves)
+
+1. Play Console -> Monetize -> Products -> Subscriptions -> create:
+   | Product ID | Base plan ID | Period | Price (IN) |
+   | --- | --- | --- | --- |
+   | `rishu_plus` | `monthly` | Monthly | Rs299 |
+   | `rishu_plus` | `yearly` | Yearly | Rs2,499 |
+   | `rishu_pro` | `monthly` | Monthly | Rs699 |
+   | `rishu_pro` | `yearly` | Yearly | Rs5,999 |
+   Set per-region prices from the INR base; review PPP markets manually.
+2. Offers: 7-day free trial on yearly base plans (one per user).
+   Grace period 7-14 days on; account hold after grace.
+3. Payments profile: add the owner's own bank account (name must match
+   the payments profile) + tax info, or payouts stay held.
+4. Service account for server verification: Google Cloud (free) ->
+   enable Play Developer API -> service account + JSON key -> Play
+   Console -> Users and permissions -> invite the service-account email
+   with "View financial data" + "Manage orders and subscriptions".
+   Put the key only in backend env (`RISHU_PLAY_SERVICE_ACCOUNT_FILE`),
+   install the free extra `pip install "rishu[billing]"`.
+5. RTDN: Play Console -> Monetize setup -> Real-time developer
+   notifications -> Pub/Sub topic (free tier) -> push subscription to
+   `https://<backend>/billing/rtdn?token=<RISHU_RTDN_SECRET>`.
+   Send a test notification; the endpoint answers `test_ok`.
+6. License testers: Play Console -> Settings -> License testing -> add
+   tester emails; test purchase/restore/cancel/grace with test cards
+   in the closed-testing track before production.
+7. Only after products are active and a license-test purchase verifies
+   end to end: update the Play listing/Data safety in-app-purchases
+   declaration to match the shipped build.
+
+### Lifecycle rules enforced in code
+
+- **Grace:** entitlements stay paid (`GRACE`). **Hold/pause:** fall back
+  to Free, data retained, fix-payment prompt. **Cancelled:** access to
+  period end, then `EXPIRED` -> Free. **Revoked/voided:** immediate Free.
+- **Restore Purchases:** owned subscriptions queried on launch + visible
+  button; every token re-verified server-side before unlocking.
+- **Upgrades/downgrades:** Play replacement modes
+  (`WITH_TIME_PRORATION` up, `DEFERRED` down); `upgrade_quote_inr()`
+  mirrors the maths for display.
+- **Never trust the client:** a purchase token unlocks nothing until
+  Google's `subscriptionsv2.get` confirms product, base plan and state.
 
 ## Paywall design rules
 
@@ -91,4 +119,5 @@ Subscriptions), each with monthly/yearly base plans as named:
   saving honestly (30% / 28%).
 - "Cancel anytime in Google Play" + downgrade promise visible before purchase.
 - No dark patterns: no fake countdowns, no pre-ticked trials, no hidden
-  renewal price. The demo labels itself a demo everywhere.
+  renewal price. Web preview labels itself preview; Android shows Play's
+  own price/trial/renewal sheet.

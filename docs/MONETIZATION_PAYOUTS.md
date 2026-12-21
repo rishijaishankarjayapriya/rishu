@@ -1,8 +1,11 @@
 # Rishu — How Subscription Money Reaches Rishi
 
-**Status today: the paywall in the app is a DEMO. No real money can be
-collected yet.** Real subscription income starts only after ALL of these:
-1. Google Play developer account created (US$25 one-time, identity verified),
+**Status today: Play Billing code is built (Android plugin + server
+verification + RTDN in `rishu/billing.py`); no real money can be collected
+until activation below completes.** Developer account is created and the
+US$25 fee paid; identity verification is in Google review. Real
+subscription income starts only after ALL of these:
+1. Identity verification approved + contact phone verified,
 2. Payments profile created with bank account + tax information,
 3. App published on Google Play (closed testing passed for a new personal
    account: 12 testers opted in for 14 continuous days),
@@ -33,10 +36,10 @@ introductory **offers** (free trial / intro price) per base plan.
 
 | Product ID | Plan | Base plan ID | Period | Price (INR) | Offer (optional) |
 | --- | --- | --- | --- | --- | --- |
-| `rishu_plus` | Plus | `plus-monthly` | 1 month | ₹299 | 7-day free trial |
-| `rishu_plus` | Plus | `plus-yearly` | 1 year | ₹2,499 | 7-day free trial |
-| `rishu_pro` | Pro | `pro-monthly` | 1 month | ₹699 | 7-day free trial |
-| `rishu_pro` | Pro | `pro-yearly` | 1 year | ₹5,999 | 7-day free trial |
+| `rishu_plus` | Plus | `monthly` | 1 month | ₹299 | 7-day free trial |
+| `rishu_plus` | Plus | `yearly` | 1 year | ₹2,499 | 7-day free trial |
+| `rishu_pro` | Pro | `monthly` | 1 month | ₹699 | 7-day free trial |
+| `rishu_pro` | Pro | `yearly` | 1 year | ₹5,999 | 7-day free trial |
 
 Notes:
 - Set prices per region; INR above is the India price, let Play convert

@@ -27,10 +27,12 @@ class TestClaimsHonesty(unittest.TestCase):
         self.assertIn("cannot be purchased yet", listing)
         self.assertNotIn("Subscriptions are billed through Google Play", listing)
 
-    def test_paywall_labelled_demo(self):
+    def test_paywall_honest_no_demo_upgrade(self):
         app = read("web/app.js")
-        self.assertIn("(demo)", app)
-        self.assertIn("Play Billing connects at launch", app)
+        self.assertIn("no demo upgrade", app)
+        self.assertNotIn("Demo upgrade to", app)
+        self.assertIn("Preview only on web", read("web/index.html"))
+        self.assertIn("rishu_plus", read("web/billing.js"))
 
     def test_connectors_labelled_demo(self):
         self.assertIn("Preview only", read("web/parity.js"))

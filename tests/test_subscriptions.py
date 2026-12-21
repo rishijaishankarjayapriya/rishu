@@ -33,8 +33,8 @@ class PricingTests(unittest.TestCase):
     def test_play_product_ids_unique_and_named(self):
         ids = list(PLAY_PRODUCT_IDS.values())
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertIn("rishu_plus_monthly", ids)
-        self.assertIn("rishu_pro_yearly", ids)
+        self.assertIn(("rishu_plus", "monthly"), ids)
+        self.assertIn(("rishu_pro", "yearly"), ids)
 
 
 class EntitlementTests(unittest.TestCase):
@@ -128,11 +128,11 @@ class LifecycleTests(unittest.TestCase):
 
     def test_restore_purchases(self):
         m = SubscriptionManager()
-        plan = m.restore("rishu_pro_yearly", "tok", NOW)
+        plan = m.restore("rishu_pro", "yearly", "tok", NOW)
         self.assertEqual(plan, Plan.PRO)
         self.assertEqual(m.subscription.period, BillingPeriod.YEARLY)
         with self.assertRaises(ValueError):
-            m.restore("unknown_product", "tok", NOW)
+            m.restore("unknown_product", "monthly", "tok", NOW)
 
     def test_upgrade_quote_proration(self):
         m = SubscriptionManager()

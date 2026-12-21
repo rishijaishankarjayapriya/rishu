@@ -82,7 +82,7 @@ without asking. Rishu is built around the opposite defaults:
 | Web app | ✅ Installable PWA in `web/` | Polished design system |
 | Android app | 🧪 Capacitor-ready (`capacitor.config.json`) | Signed AAB, Play Store release |
 | Accounts / cloud | ❌ Local-only by design | Optional, privacy-reviewed |
-| Subscriptions | ✅ Free/Plus/Pro plans, INR pricing, paywall UI, quota enforcement | Play Billing + server verification |
+| Subscriptions | ✅ Free/Plus/Pro, INR pricing, paywall, quota + cost guard, Play Billing plugin + server verification/RTDN code | Activate products after Play identity approval; license-test purchase |
 | 3D character | ✅ Animated alien (Three.js): moods, gestures, lip-sync, outfits, accessories | Native rigged model + AR |
 | A–Z workflows | ✅ “Do anything”: shopping, travel, food, documents, research, media, messaging, wallet + 26 flows with approval gates | Real provider integrations (see [docs/PARITY.md](docs/PARITY.md)) |
 | Companion surfaces (demo/preview) | 🧪 Feed, connectors hub, vault/approvals, library, spaces, ideas, people, background tasks, voice notes, reactions, options | Gmail/Calendar/Drive/GitHub/Spotify OAuth backend built — owner activates free (see [docs/CONNECTORS.md](docs/CONNECTORS.md)) |
@@ -287,8 +287,10 @@ Full policy: [PRIVACY.md](PRIVACY.md) · Threat model and reporting:
 Premium-agent tiers with India-first INR pricing — enforced in code
 ([`rishu/subscriptions.py`](rishu/subscriptions.py)), shown in the app's
 paywall, and mapped to Play Billing products in
-[docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md). The demo upgrade flow is
-simulated; no real payment happens yet.
+[docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md). Android uses the real
+Play Billing flow (`rishu_plus` / `rishu_pro`, monthly/yearly base plans)
+with server-side token verification and RTDN sync; web is preview-only
+with no demo upgrade. Products activate after Play identity approval.
 
 | | Free | Plus ⭐ | Pro |
 | --- | --- | --- | --- |

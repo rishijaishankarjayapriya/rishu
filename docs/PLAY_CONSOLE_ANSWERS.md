@@ -161,10 +161,10 @@ PPP-sensitive markets manually.
 
 | Product ID | Name | Billing period | Price (IN) | Notes |
 | --- | --- | --- | --- | --- |
-| `rishu_plus_monthly` | Rishu Plus | Monthly, auto-renewing | ₹299 | Base plan: monthly |
-| `rishu_plus_yearly` | Rishu Plus (Yearly) | Yearly, auto-renewing | ₹2,499 | ≈₹208/mo, save 30%; 7-day free-trial offer recommended |
-| `rishu_pro_monthly` | Rishu Pro | Monthly, auto-renewing | ₹699 | Base plan: monthly |
-| `rishu_pro_yearly` | Rishu Pro (Yearly) | Yearly, auto-renewing | ₹5,999 | ≈₹500/mo, save 28%; 7-day free-trial offer recommended |
+| `rishu_plus` | Rishu Plus | Monthly, auto-renewing | ₹299 | Base plan: `monthly` |
+| `rishu_plus` | Rishu Plus | Yearly, auto-renewing | ₹2,499 | Base plan: `yearly`, ≈₹208/mo, save 30%; 7-day free-trial offer |
+| `rishu_pro` | Rishu Pro | Monthly, auto-renewing | ₹699 | Base plan: `monthly` |
+| `rishu_pro` | Rishu Pro | Yearly, auto-renewing | ₹5,999 | Base plan: `yearly`, ≈₹500/mo, save 28%; 7-day free-trial offer |
 
 Setup steps per product:
 

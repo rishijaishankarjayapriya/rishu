@@ -255,7 +255,9 @@ let lastInputVoice=false;
 /* Hard cap, no overage: at the plan limit chat stops (no API call, no
    charge to owner or user) and shows upgrade / wait-for-reset. Free also
    gets abuse limits: max 10 messages/day, short cooldown. Mirrors
-   rishu/cost_guard.py + subscriptions.py. */
+   rishu/cost_guard.py + subscriptions.py. Owner rule: API+hosting
+   spend <= 10% of trailing revenue (Rs100 revenue -> max Rs10 spend,
+   Rs0 before revenue); this web build makes no paid API calls. */
 const PLAN_CAPS={free:30,plus:2000,pro:null};
 function usageGate(){
   const now=new Date(),month=now.toISOString().slice(0,7),day=now.toISOString().slice(0,10);
@@ -394,47 +396,94 @@ $("#installBtn").addEventListener("click",async()=>{if(!installPrompt)return;ins
 if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 
 
-/* Plans / paywall (demo — mirrors rishu/subscriptions.py, no real payment) */
+/* Plans / paywall — real Play Billing on Android, honest preview on web.
+   Mirrors rishu/subscriptions.py + rishu/billing.py. No demo upgrade:
+   state.plan only changes from a verified Play entitlement. */
 const PLANS=[
  {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["30 messages / month (hard cap)","No overage charge, ever","50 memories","10 voice minutes / month","1 proactive task","Connector previews only","Standard speed"]},
  {id:"plus",name:"Plus",tagline:"Your daily companion",monthly:299,yearly:2499,popular:true,feats:["2,000 messages / month","5,000 memories","600 voice minutes / month","25 proactive tasks","10 integrations","Advanced models · Priority"]},
  {id:"pro",name:"Pro",tagline:"Full power, no ceilings",monthly:699,yearly:5999,feats:["Unlimited messages*","Unlimited memory","Unlimited voice*","Unlimited proactive tasks","All integrations","Advanced models · Highest priority · Early access"]}];
 let billingPeriod="monthly";
-if(!state.plan)state.plan="free";
+let billingState=window.RishuBilling&&RishuBilling.isNative()?"loading":"preview";
+/* Demo plans from older builds were never paid: reset to Free unless a
+   real Play entitlement exists. */
+if(!state.entitlementMigrated){state.entitlementMigrated=true;
+  if(!localStorage.getItem("rishu-entitlement"))state.plan="free";save()}
+state.plan=window.RishuBilling?RishuBilling.effectivePlan():"free";
 const inr=n=>"₹"+n.toLocaleString("en-IN");
+function syncPlanFromEntitlement(){
+  state.plan=window.RishuBilling?RishuBilling.effectivePlan():"free";
+  save();renderPlans();
+  if(window.Rishu3D)Rishu3D.setPlan(state.plan);
+  if(typeof syncOutfitButtons==="function")syncOutfitButtons()}
+window.addEventListener("rishu-entitlement",syncPlanFromEntitlement);
 function renderPlans(){
   const cur=PLANS.find(p=>p.id===state.plan)||PLANS[0];state.plan=cur.id;
-  $("#currentPlan").textContent=cur.name;
+  const ent=window.RishuBilling?RishuBilling.entitlement():null;
+  $("#currentPlan").textContent=cur.name+
+    (ent&&ent.source==="play_client_verification_pending"?" (verification pending)":"");
   const side=$("#sidePlan");if(side)side.textContent=cur.name;
   const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
+  const note=$("#billingNote");
+  if(note)note.textContent=billingState==="preview"
+    ?"Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No payment is taken here, and there is no demo upgrade."
+    :billingState==="ready"
+    ?"Subscribe through Google Play Billing. Play shows your exact local price, trial and renewal terms before you pay. Cancel anytime in Google Play."
+    :"Connecting to Google Play Billing…";
   usageGate();const used=state.usage.messages;
   const cap=cur.id==="free"?30:cur.id==="plus"?2000:null;
-  const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used this month · hard cap, no overage charge`:"Unlimited messages (demo)";
+  const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used this month · hard cap, no overage charge`:"Unlimited messages (fair use)";
   const ub=$("#usageBar");if(ub)ub.style.width=(cap?Math.min(100,Math.round(used/cap*100)):4)+"%";
   $("#plansGrid").innerHTML=PLANS.map(p=>{
     const price=billingPeriod==="monthly"?p.monthly:p.yearly;
+    const playPrice=window.RishuBilling?RishuBilling.priceFor(p.id,billingPeriod):null;
     const per=p.monthly===0?"forever":billingPeriod==="monthly"?"/ month":"/ year · "+inr(Math.round(p.yearly/12))+"/mo";
     const current=state.plan===p.id;
+    const label=current?"Current plan"
+      :p.id==="free"?"Free plan"
+      :billingState==="preview"?"Android app-la subscribe pannunga"
+      :billingState==="ready"?"Subscribe with Google Play"
+      :"Play Billing loading…";
     return `<article class="card glass plan-card${p.popular?" popular":""}${current?" current":""}">
       ${p.popular?'<span class="plan-badge">Most popular</span>':""}
       <p class="eyebrow">${p.name}</p><h3>${p.tagline}</h3>
-      <p class="plan-price">${inr(price)} <small>${per}</small></p>
+      <p class="plan-price">${playPrice?esc(playPrice):inr(price)} <small>${per}</small></p>
       ${billingPeriod==="yearly"&&p.monthly?`<p class="muted small">Save ${Math.round((p.monthly*12-p.yearly)/(p.monthly*12)*100)}% vs monthly</p>`:""}
       <ul class="plan-feats">${p.feats.map(f=>`<li>${f}</li>`).join("")}</ul>
-      <button class="btn ${p.popular?"primary":"ghost"}" data-upgrade="${esc(p.id)}" ${current?"disabled":""}>${current?"Current plan":p.id==="free"?"Switch to Free":"Upgrade to "+p.name+" (demo)"}</button>
+      <button class="btn ${p.popular?"primary":"ghost"}" data-upgrade="${esc(p.id)}" ${current||p.id==="free"?"disabled":""}>${label}</button>
     </article>`}).join("")}
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-period]");
   if(t){billingPeriod=t.dataset.period;$$("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));renderPlans();return}
   const u=e.target.closest("[data-upgrade]");
-  if(u){const p=PLANS.find(x=>x.id===u.dataset.upgrade);
-    if(p.id!=="free"&&!confirm(`Demo upgrade to Rishu ${p.name} (${billingPeriod}) — no real payment will happen. Continue?`))return;
-    state.plan=p.id;save();renderPlans();if(window.Rishu3D)Rishu3D.setPlan(p.id);syncOutfitButtons();
-    toast(p.id==="free"?"Switched to Free (demo)":`Welcome to Rishu ${p.name} 👑 Demo active — Play Billing connects at launch`);
-    addMessage("rishu",p.id==="free"?"Free plan-ku vandhuteenga. Memory ellame safe dhaan, delete aagaadhu.":`Super! Rishu ${p.name} demo active 👑 Ippo adhigam messages, memory, voice, proactive tasks ellame unlock.`);
-    return}
-  if(e.target.id==="restoreBtn")toast(state.plan==="free"?"No previous purchase found (demo)":"Purchase restored: "+state.plan+" (demo)")});
+  if(u&&u.dataset.upgrade!=="free"){
+    const p=PLANS.find(x=>x.id===u.dataset.upgrade);
+    u.disabled=true;u.textContent="Google Play open aagudhu…";
+    try{
+      const result=await RishuBilling.purchase(p.id,billingPeriod);
+      if(result.state==="verified"||result.state==="purchased_unverified"){
+        syncPlanFromEntitlement();celebrate();
+        toast(`Welcome to Rishu ${p.name} 👑`);
+        addMessage("rishu",`Super! Rishu ${p.name} active 👑 Adhigam messages, memory, voice, proactive tasks ellame unlock.`);
+      }else toast(result.message||"Purchase mudiyala");
+    }catch(err){toast("Play Billing error: "+String(err&&err.message||err))}
+    renderPlans();return}
+  if(e.target.id==="restoreBtn"){
+    e.target.disabled=true;
+    try{
+      const result=await RishuBilling.restore();
+      syncPlanFromEntitlement();
+      toast(result.state==="verified"||result.state==="purchased_unverified"
+        ?"Purchase restored: "+state.plan
+        :(result.message||"Restore mudiyala"));
+    }catch(err){toast("Restore error: "+String(err&&err.message||err))}
+    e.target.disabled=false}});
 renderPlans();
+if(window.RishuBilling&&RishuBilling.isNative()){
+  RishuBilling.getProducts()
+    .then(()=>{billingState="ready";renderPlans()})
+    .catch(()=>{billingState="preview";renderPlans()});
+  RishuBilling.refreshEntitlement().then(syncPlanFromEntitlement).catch(()=>{})}
 
 
 /* Premium UX: skeleton, onboarding, character reactions, honest rating */
