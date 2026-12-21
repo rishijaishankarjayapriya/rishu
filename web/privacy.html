@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rishu — Privacy Policy</title>
+<meta name="description" content="Privacy policy for Rishu, a personal AI companion by Rishi Jaishankar Jayapriya. Local-first storage, no ads, no data sale.">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2.5rem 1.25rem 4rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65; color: #2b2440;
+    background: linear-gradient(160deg, #dff6ea 0%, #fff8f0 55%, #ffe0ee 100%);
+    min-height: 100vh;
+  }
+  main {
+    max-width: 44rem; margin: 0 auto; background: #fff;
+    border-radius: 1.5rem; padding: 2.5rem clamp(1.25rem, 5vw, 3rem);
+    box-shadow: 0 18px 50px rgba(90, 70, 140, .16);
+  }
+  h1 { font-size: 2rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  p, li { font-size: 1rem; }
+  .meta { color: #6b6480; margin-top: 0; }
+  .star { color: #f0b84a; }
+  .summary {
+    background: #eefaf3; border: 1px solid #bfe9d4;
+    border-radius: 1rem; padding: 1rem 1.25rem;
+  }
+  a { color: #6a45e8; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #eee7f8; vertical-align: top; }
+  footer { margin-top: 2.5rem; color: #6b6480; font-size: .92rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="star" aria-hidden="true">★</span> Rishu — Privacy Policy</h1>
+  <p class="meta">Last updated: 21 December 2026 · Applies to the Rishu web app,
+  the Rishu Android app (when released on Google Play), and the Rishu
+  command-line / local API tools. Developer: Rishi Jaishankar Jayapriya.</p>
+
+  <div class="summary">
+    <strong>The short version:</strong> Rishu is local-first. Your memory
+    entries, tasks, goals and settings are stored on your own device. There
+    is no Rishu account and no Rishu cloud service in the current version.
+    Rishu shows no ads, contains no analytics or tracking, and never sells
+    your data.
+  </div>
+
+  <h2>What Rishu stores, and where</h2>
+  <table>
+    <tr><th>Data</th><th>Why</th><th>Where</th></tr>
+    <tr>
+      <td>Memory entries you ask Rishu to save (facts, preferences)</td>
+      <td>So Rishu can recall context across sessions</td>
+      <td>Local storage on your device only</td>
+    </tr>
+    <tr>
+      <td>Tasks, goals, reminders and briefing preferences</td>
+      <td>Your daily briefing and the reminders you schedule</td>
+      <td>Local storage on your device only</td>
+    </tr>
+    <tr>
+      <td>Chat turns in the current session</td>
+      <td>Conversation context</td>
+      <td>Session only, unless you save something to memory</td>
+    </tr>
+    <tr>
+      <td>App settings and plan status (Free / Plus / Pro)</td>
+      <td>Your configuration and subscription entitlements</td>
+      <td>Local storage; subscription purchase itself is handled by Google Play (below)</td>
+    </tr>
+  </table>
+  <p>The current version makes no network calls for its core features: the
+  bundled demo provider runs entirely on-device. Anything in the app labelled
+  “demo” or “preview” does not access your accounts or send your data
+  anywhere.</p>
+
+  <h2>What Rishu does not collect</h2>
+  <ul>
+    <li>No account credentials — there are no Rishu accounts in this version.</li>
+    <li>No contacts, location, photos or files.</li>
+    <li>No advertising identifiers, analytics events, or crash telemetry.</li>
+    <li>No sale or sharing of personal data with third parties. Ever.</li>
+  </ul>
+
+  <h2>Microphone and notifications (opt-in only)</h2>
+  <ul>
+    <li><strong>Microphone:</strong> requested only if you tap voice input, and
+    only at that moment, to transcribe your request. Rishu does not record in
+    the background. If a future version sends audio off-device for
+    transcription, that will be disclosed here and in the app before it ships.</li>
+    <li><strong>Notifications:</strong> requested only so briefings and
+    reminders <em>you</em> scheduled can reach you.</li>
+    <li>You can decline or revoke either permission at any time in your
+    device settings; the rest of the app keeps working.</li>
+  </ul>
+
+  <h2>Connectors (opt-in, permission-gated)</h2>
+  <p>Connector screens in the current version are a preview. No connector
+  accesses Gmail, Calendar, Drive, Spotify or any other account until you
+  explicitly connect it and grant that service's own authorisation. When
+  connectors become live, Rishu will ask for your approval before sending,
+  changing or deleting anything in a connected account, and this policy will
+  describe exactly what is accessed before that version is released.</p>
+
+  <h2>Subscriptions and payments</h2>
+  <p>Optional Plus and Pro subscriptions are sold and billed through
+  <strong>Google Play Billing</strong>. Google processes the payment under
+  its own privacy policy; Rishu never sees or stores your card details. The
+  app stores only your resulting plan status locally. You can cancel anytime
+  in Google Play; cancelling stops future billing and never deletes your
+  memory or other local data.</p>
+
+  <h2>Third-party AI providers (future, opt-in)</h2>
+  <p>If a future version lets you connect a real AI model provider (for
+  example with your own API key), the text needed to answer your request
+  would be sent to that provider under its own privacy policy. That will be
+  opt-in, clearly indicated in the app, and documented here before it ships.
+  The default remains on-device.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li><strong>Single items:</strong> delete any memory entry, task or goal
+    inside the app; it is removed from local storage immediately.</li>
+    <li><strong>Everything:</strong> clear the app's storage in your device
+    settings (Android: Settings → Apps → Rishu → Storage → Clear storage),
+    or uninstall the app. Because there is no Rishu account or server copy,
+    this deletes all Rishu data, subject only to backups you made yourself.</li>
+    <li><strong>Subscriptions:</strong> cancel in Google Play
+    (Play Store → profile → Payments &amp; subscriptions). Cancelling does
+    not delete local data; use the steps above for that.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Rishu is a general-audience productivity app and is not directed at
+  children. Please do not use Rishu to store a child's personal data.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If Rishu's data behaviour changes, this page is updated first or in the
+  same release, and material changes are noted in the app's release notes.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy: contact the developer via GitHub —
+  <a href="https://github.com/rishijaishankarjayapriya">github.com/rishijaishankarjayapriya</a>
+  — or open an issue on
+  <a href="https://github.com/rishijaishankarjayapriya/rishu">the Rishu repository</a>.</p>
+
+  <footer>Rishu is an original character and product by
+  Rishi Jaishankar Jayapriya, not affiliated with any other AI assistant.</footer>
+</main>
+</body>
+</html>
