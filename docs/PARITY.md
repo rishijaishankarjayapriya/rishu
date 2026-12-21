@@ -1,15 +1,15 @@
 # Rishu — Companion Parity Checklist
 
 Goal: every small thing a premium personal AI companion does, with Rishu's own
-original mint-alien character and branding. Honest status per surface:
+original ultra-cute cream-mint alien character (gold star antenna, pastel lavender-pink hoodie) and branding. Honest status per surface:
 **Demo** = working in this repo (local/simulated), **Roadmap** = needs real
 accounts, providers, or native Android work before it is real.
 
 | Surface | Status | Notes |
 | --- | --- | --- |
 | 3D animated character (moods, gestures, lip-sync, head-tracking) | ✅ Demo | Three.js geometry alien; SVG fallback offline/reduced-motion |
-| Character artwork everywhere (icon, avatar, onboarding, chat, paywall, feed, loading) | ✅ Demo | Exact mint-alien design; embedded data-URI + SVG |
-| Outfits matched to plans + accessories (glasses, sunglasses, cap, headphones) | ✅ Demo | Royal outfit Pro-gated, teal Plus-gated |
+| Character artwork everywhere (icon, avatar, onboarding, chat, paywall, feed, loading) | ✅ Demo | Exact cream-mint alien design; embedded data-URI + SVG |
+| Outfits matched to plans + accessories (glasses, sunglasses, cap, headphones) | ✅ Demo | Pastel hoodie variants: royal-lavender Pro-gated, mint Plus-gated |
 | Chat with typing/thinking/talking states | ✅ Demo | Local simulated replies; real LLM provider is roadmap |
 | Voice input + voice notes (record/play/waveform) | ✅ Demo | Web Speech + MediaRecorder where available |
 | Reactions, one-tap options, approval cards, attachments | ✅ Demo | Attachments save to Library |
