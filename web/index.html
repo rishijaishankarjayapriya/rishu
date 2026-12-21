@@ -6,6 +6,9 @@
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
 <meta name="theme-color" content="#0b0b0f">
+<meta name="version" content="1.0.0-rc.1">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script src="resilience.js"></script>
 <script>/* Theme before first paint: warm light default, persisted choice wins */
 try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,13 +21,14 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
 <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <div class="shell">
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="84" height="84">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -44,7 +48,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
       <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
-      <div class="mobile-brand"><img data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="mobile-brand"><img decoding="async" data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
@@ -60,7 +64,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <div class="hero glass">
         <div class="stage-wrap">
           <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D ultra-cute plush alien with a glowing gold star antenna. Tap Rishu and it waves.">
-            <img class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
+            <img decoding="async" class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
             <span class="stage-badge">3D · LIVE</span>
           </div>
           <div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
@@ -73,7 +77,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           </div>
         </div>
         <div class="hero-copy">
-          <img class="hero-art" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="150" height="150">
+          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="150" height="150">
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
           <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
@@ -83,7 +87,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       </div>
       <div class="chat glass" aria-live="polite">
         <div class="messages" id="messages"></div>
-        <div class="typing" id="typing" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
+        <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
           <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
@@ -174,8 +178,8 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- VOICE -->
     <section class="view" id="view-voice" aria-labelledby="tab-voice">
       <article class="card glass voice-card">
-        <div class="stage-slot" id="voiceStageSlot"><img data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
-        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
+        <div class="stage-slot" id="voiceStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
+        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus" role="status" aria-live="polite">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
         <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input"><span data-icon="mic"></span></button>
         <p class="transcript" id="transcript" aria-live="polite"></p>
@@ -193,7 +197,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <div class="row"><button type="button" class="btn ghost small" id="feedEditBtn">Edit</button>
         <button type="button" class="btn primary small" id="feedGotItBtn">Got it</button></div>
       </article>
-      <article class="card glass"><img data-rishu-img src="character.svg" alt="" width="72" height="90" class="feed-img">
+      <article class="card glass"><img decoding="async" data-rishu-img src="character.svg" alt="" width="72" height="90" class="feed-img" loading="lazy">
         <p class="eyebrow">Your Feed</p><h3>Proactive briefings, made for you</h3>
         <p class="muted">Rishu prepares a personal feed from your goals, tasks and interests. Demo units are generated locally.</p>
         <form class="inline-form" id="feedPromptForm"><label class="sr" for="feedPrompt">Feed focus</label>
@@ -288,7 +292,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- PLANS / PAYWALL -->
     <section class="view" id="view-plans" aria-labelledby="tab-plans">
       <article class="card glass paywall-head">
-        <img data-rishu-img src="character.svg" alt="Rishu, ultra-cute plush alien" width="120" height="150" class="paywall-img">
+        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, ultra-cute plush alien" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
         <p class="muted">Demo pricing in INR. No real payment happens in this demo — upgrade simulates the flow. On Android, billing runs through Google Play.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
@@ -349,17 +353,19 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
           <label class="switch-row"><span>Save memory on this device</span><input type="checkbox" id="memoryToggle" checked></label>
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
-          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Reset demo data</button></div></article>
+          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Reset demo data</button>
+          <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.1</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Works offline after first load</p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Works offline after first load · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
   </main>
 </div>
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="drawer-head"><img data-rishu-img src="character.svg" alt="" width="44" height="44">
+  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="44" height="44">
     <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
     <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
   <p class="drawer-group">Tabs</p>
@@ -386,11 +392,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   </div>
 </aside>
 <nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="skeleton" id="skeleton" aria-hidden="true"><img data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
 <div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="sheet glass">
-    <div class="stage-slot onboarding-slot" id="obStageSlot"><img data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>
+    <div class="stage-slot onboarding-slot" id="obStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>
     <p class="eyebrow" id="obStep">Step 1 of 3</p>
     <h3 id="obTitle">Vanakkam, naan Rishu 👋</h3>
     <p class="muted" id="obText">Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device.</p>
@@ -403,7 +409,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </div>
 <div class="overlay" id="ratingPrompt" hidden role="dialog" aria-modal="true" aria-labelledby="rateTitle">
   <div class="sheet glass">
-    <img data-rishu-img src="character.svg" alt="" width="84" height="84">
+    <img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="84" height="84">
     <h3 id="rateTitle">Rishu useful-ah irundhaana?</h3>
     <p class="muted">If Rishu genuinely helped, a rating on Google Play helps others find us. Honest feedback only — no pressure, ever.</p>
     <div class="row center-row"><button class="btn ghost" id="rateLater">Later</button><button class="btn primary" id="rateNow">Rate Rishu ★</button></div>
@@ -421,7 +427,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </div>
 <div class="overlay" id="moreSheet" hidden role="dialog" aria-modal="true" aria-labelledby="moreTitle">
   <div class="sheet glass more-sheet">
-    <img data-rishu-img src="character.svg" alt="" width="72" height="72">
+    <img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="72" height="72">
     <h3 id="moreTitle">Everything in Rishu</h3>
     <p class="muted center">Every section, one tap away — including Connect, Plans and Settings.</p>
     <div class="more-grid" id="moreGrid"></div>
@@ -443,8 +449,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <button type="button" class="btn primary" id="connectorModalConfirm">Connect (demo)</button></div>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
-<script src="character3d.js" defer></script>
+<!-- Three.js + character3d.js are idle lazy-loaded by resilience.js (SVG alien shows first) -->
 <script src="character-img.js" defer></script>
 <script src="icons.js" defer></script>
 <script src="language.js" defer></script>
