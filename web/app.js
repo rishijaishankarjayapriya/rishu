@@ -16,14 +16,20 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
-function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresence").textContent=mode==="idle"?"Here with you":mode==="thinking"?"Thinking…":"Speaking…";
-  ["#heroAvatar","#voiceAvatar"].forEach(s=>{const el=$(s);if(el)el.className=el.className.replace(/\b(thinking|speaking)\b/g,"").trim()+(mode!=="idle"?" "+mode:"")});}
+function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresence").textContent=mode==="idle"?"Here with you":mode==="thinking"?"Thinking…":mode==="listening"?"Listening…":"Speaking…";
+  if(window.Rishu3D)Rishu3D.setState(mode);}
 
 /* Tabs */
-const VIEWS=[["chat","💬","Chat"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
+const VIEWS=[["chat","💬","Chat"],["feed","📰","Feed"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["connect","🔌","Connect"],["library","📚","Library"],["spaces","✨","Spaces"],["ideas","💡","Ideas"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
 function buildNav(el){el.innerHTML=VIEWS.map(([id,icon,label])=>`<button role="tab" id="tab-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span aria-hidden="true">${icon}</span>${label}</button>`).join("")}
 buildNav($("#nav"));buildNav($("#bottomNav"));
+const stageHome=document.querySelector(".stage-wrap");
+function moveStage(slot){const st=$("#stage3d");if(!st)return;
+  if(slot){slot.innerHTML="";slot.appendChild(st);st.classList.add("in-slot")}
+  else if(stageHome){stageHome.prepend(st);st.classList.remove("in-slot")}
+  window.dispatchEvent(new Event("resize"))}
 function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
+  moveStage(id==="voice"?$("#voiceStageSlot"):null);
   $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
   window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
@@ -68,7 +74,10 @@ function sendMessage(text){text=String(text||"").trim();if(!text)return;addMessa
       :"Approval prompts are off in Settings, but this demo still never performs external actions. Here's the simulated card:",
       {approval:true})}
     else addMessage("rishu",reply);
-    setTimeout(()=>setPresence("idle"),1600)},750)}
+    const talkMs=Math.min(4200,900+String(reply).length*14);
+    setTimeout(()=>{const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
+      if(mood&&window.Rishu3D){Rishu3D.setState(mood,2200);setTimeout(()=>setPresence("idle"),2200)}
+      else setPresence("idle")},talkMs)},750)}
 $("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");sendMessage(i.value);i.value=""});
 $("#messages").addEventListener("click",e=>{
   const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
@@ -109,7 +118,7 @@ document.addEventListener("click",e=>{
 
 /* Voice */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
-function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#wave").classList.toggle("live",on);setPresence(on?"speaking":"idle")}
+function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
 $("#micBtn").addEventListener("click",()=>{
   if(!state.settings.voice){$("#voiceStatus").textContent="Voice input is off in Settings. You can type below instead.";return}
   if(!SR){$("#voiceStatus").textContent="Speech recognition isn't available in this browser — no problem, type below and Rishu will take it from there.";$("#voiceInput").focus();return}
@@ -170,7 +179,7 @@ document.addEventListener("click",e=>{
   const u=e.target.closest("[data-upgrade]");
   if(u){const p=PLANS.find(x=>x.id===u.dataset.upgrade);
     if(p.id!=="free"&&!confirm(`Demo upgrade to Rishu ${p.name} (${billingPeriod}) — no real payment will happen. Continue?`))return;
-    state.plan=p.id;save();renderPlans();
+    state.plan=p.id;save();renderPlans();if(window.Rishu3D)Rishu3D.setPlan(p.id);syncOutfitButtons();
     toast(p.id==="free"?"Switched to Free (demo)":`Welcome to Rishu ${p.name} 👑 Demo active — Play Billing connects at launch`);
     addMessage("rishu",p.id==="free"?"Free plan-ku vandhuteenga. Memory ellame safe dhaan, delete aagaadhu.":`Super! Rishu ${p.name} demo active 👑 Ippo adhigam messages, memory, voice, proactive tasks ellame unlock.`);
     return}
@@ -180,18 +189,19 @@ renderPlans();
 
 /* Premium UX: skeleton, onboarding, character reactions, honest rating */
 setTimeout(()=>{const sk=$("#skeleton");if(sk){sk.classList.add("done");setTimeout(()=>sk.remove(),500)}},650);
-function celebrate(){const h=$("#heroAvatar");if(!h)return;h.classList.remove("celebrate");void h.offsetWidth;h.classList.add("celebrate");
-  if(navigator.vibrate)navigator.vibrate(12);setTimeout(()=>h.classList.remove("celebrate"),750)}
+function celebrate(){if(window.Rishu3D)Rishu3D.celebrate();
+  if(navigator.vibrate)navigator.vibrate(12)}
 const OB=[
  ["Vanakkam, naan Rishu 👋","Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device."],
  ["Memory + proactive help 🧠","Tell me what to remember, set reminders, track goals. External actions always wait for your approval — neenga dhaan boss."],
  ["Free, Plus, Pro 👑","Start free. Upgrade anytime for more messages, memory, voice and proactive tasks. Cancel anytime — your data is never deleted."]];
 let obIndex=0;
-function showOb(){const o=$("#onboarding");o.hidden=false;
+function showOb(){const o=$("#onboarding");o.hidden=false;moveStage($("#obStageSlot"));
+  if(window.Rishu3D)Rishu3D.wave();
   $("#obStep").textContent=`Step ${obIndex+1} of 3`;$("#obTitle").textContent=OB[obIndex][0];$("#obText").textContent=OB[obIndex][1];
   $$("#obDots span").forEach((d,i)=>d.classList.toggle("on",i===obIndex));
   $("#obNext").textContent=obIndex===2?"Start pannalam 🔥":"Next";$("#obNext").focus()}
-function endOb(){state.onboarded=true;save();$("#onboarding").hidden=true;celebrate();toast("Welcome! Sollunga, enna help venum?")}
+function endOb(){state.onboarded=true;save();$("#onboarding").hidden=true;moveStage(null);celebrate();toast("Welcome! Sollunga, enna help venum?")}
 $("#obNext").addEventListener("click",()=>{if(obIndex<2){obIndex++;showOb()}else endOb()});
 $("#obSkip").addEventListener("click",endOb);
 if(!state.onboarded)setTimeout(showOb,800);
@@ -206,5 +216,20 @@ $("#rateNow").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");
   if(c&&c.checked){celebrate();notePositive();toast("Mudinjiduchu! Super 🔥")}});
 document.addEventListener("click",e=>{if(e.target.closest("[data-upgrade]")){celebrate();notePositive()}});
+
+/* 3D outfit / accessories */
+const PLAN_RANK={free:0,plus:1,pro:2}, OUTFIT_RANK={navy:0,maroon:0,charcoal:0,teal:1,royal:2};
+function syncOutfitButtons(){$$("[data-outfit]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.outfit===(state.outfit||"navy"))))}
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-outfit]");
+  if(o){const need=OUTFIT_RANK[o.dataset.outfit];
+    if(need>PLAN_RANK[state.plan]){toast(need===2?"Royal outfit is Pro 👑 Upgrade in Plans":"Teal outfit is Plus ✨ Upgrade in Plans");
+      if(window.Rishu3D)Rishu3D.setState("sad",1400);return}
+    state.outfit=o.dataset.outfit;save();syncOutfitButtons();
+    if(window.Rishu3D){Rishu3D.setOutfit(o.dataset.outfit);Rishu3D.wave()}
+    toast("New look! Eppadi irukku? 😎");return}
+  if(e.target.id==="waveBtn"&&window.Rishu3D)Rishu3D.wave()});
+if(window.Rishu3D)Rishu3D.setOutfit(state.outfit||"navy");
+syncOutfitButtons();
 
 applySettings();renderAll();save();
