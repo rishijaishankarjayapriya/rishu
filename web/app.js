@@ -35,7 +35,7 @@ const VIEWS=[
  ["connect","🔌","Connect","All your apps, with permission","#2f7fd0","Do & connect"],
  ["plans","👑","Plans","Free, Plus, Pro","#d99a2b","Do & connect"],
  ["settings","⚙️","Settings","Persona, privacy, theme","#7a6a5c","Do & connect"]];
-const viewBtn=([id,icon,label],prefix)=>`<button role="tab" id="${prefix}-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span class="nav-ico" aria-hidden="true">${icon}</span>${label}</button>`;
+const viewBtn=([id,icon,label],prefix)=>`<button role="tab" id="${prefix}-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span class="nav-ico" aria-hidden="true">${RishuIcon(icon)}</span>${label}</button>`;
 function buildNav(el){let group="";el.innerHTML=VIEWS.map(v=>{
   const head=v[5]!==group?`<p class="nav-group">${group=v[5]}</p>`:"";
   return head+viewBtn(v,"tab")}).join("")}
@@ -43,13 +43,13 @@ buildNav($("#nav"));
 /* Mobile: five clear tabs; More opens every remaining section */
 const BOTTOM=["chat","feed","goals","library"];
 $("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
-  `<button type="button" id="moreBtn" aria-haspopup="dialog" aria-selected="false"><span class="nav-ico" aria-hidden="true">🧭</span>More</button>`;
+  `<button type="button" id="moreBtn" aria-haspopup="dialog" aria-selected="false"><span class="nav-ico" aria-hidden="true">${RishuIcon("compass")}</span>More</button>`;
 $("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color};animation-delay:${i*35}ms">
-   <span class="tile-ico" aria-hidden="true">${icon}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
+   <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 $("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color}">
-   <span class="tile-ico" aria-hidden="true">${icon}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
+   <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 const moreSheet=$("#moreSheet");
 $("#moreBtn").addEventListener("click",()=>{moreSheet.hidden=false;$("#moreClose").focus()});
 $("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#moreBtn").focus()});
@@ -61,7 +61,7 @@ function applyTheme(theme,persist=true){
   else delete document.documentElement.dataset.theme;
   if(persist)try{localStorage.setItem("rishu-theme",theme)}catch{}
   $$("[data-theme-toggle]").forEach(b=>{const dark=theme==="dark";
-    if(b.classList.contains("theme-toggle"))b.textContent=dark?"☀️":"🌙";
+    if(b.classList.contains("theme-toggle"))b.innerHTML=RishuIcon(dark?"sun":"moon");
     b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")});
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=theme==="dark"?"#171210":"#fbf5ec";}
@@ -93,7 +93,7 @@ function renderPalette(){
   paletteSel=Math.min(paletteSel,Math.max(0,paletteItems.length-1));
   paletteList.innerHTML=paletteItems.length?paletteItems.map((i,idx)=>
     `<button type="button" role="option" aria-selected="${idx===paletteSel}" class="palette-item${idx===paletteSel?" sel":""}" data-pal="${idx}" style="--tile-c:${i.color}">
-     <span class="tile-ico" aria-hidden="true">${i.icon}</span>
+     <span class="tile-ico" aria-hidden="true">${RishuIcon(i.icon)}</span>
      <span><strong>${esc(i.label)}</strong><small>${esc(i.desc)}</small></span>
      <span class="pal-kind">${i.kind}</span></button>`).join("")
     :`<div class="palette-empty">🌱 Nothing matches “${esc(paletteInput.value)}”.<br>Try “flights”, “Gmail” or “goals”.</div>`}
@@ -125,7 +125,7 @@ function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===
   moveStage(id==="voice"?$("#voiceStageSlot"):null);
   $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
   const mb=$("#moreBtn");if(mb)mb.setAttribute("aria-selected",String(!BOTTOM.includes(id)));
-  window.scrollTo({top:0,behavior:"smooth"})}
+  window.scrollTo({top:0,behavior:"auto"})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
   const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
 
