@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rishu — Your Personal AI Companion</title>
+<meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
+<meta name="theme-color" content="#07111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <div class="avatar-wrap" id="avatarWrap">
+        <img src="character.svg" alt="Rishu, original illustrated AI companion in a navy blazer" width="84" height="84">
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+      <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Views"></nav>
+    <div class="side-card">
+      <p class="eyebrow">Local demo</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
+      <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <header class="topbar">
+      <div class="mobile-brand"><img src="character.svg" alt="" width="44" height="44"><div><strong>Rishu</strong><small id="mobilePresence">Here with you</small></div></div>
+      <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
+      <span class="pill"><span class="pulse"></span> On-device demo</span>
+    </header>
+
+    <!-- CHAT -->
+    <section class="view active" id="view-chat" aria-labelledby="tab-chat">
+      <div class="hero glass">
+        <div class="hero-avatar" id="heroAvatar"><img src="character.svg" alt="Rishu character illustration" width="150" height="150"><span class="ring"></span></div>
+        <div>
+          <p class="eyebrow">Your companion, not just a chatbot</p>
+          <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
+          <p id="heroText">Ask Rishu to plan your day, remember something, set a reminder, or prepare an action — external actions always wait for your approval.</p>
+          <div class="quick" id="quickPrompts"></div>
+        </div>
+      </div>
+      <div class="chat glass" aria-live="polite">
+        <div class="messages" id="messages"></div>
+        <div class="typing" id="typing" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
+        <form class="composer" id="composer">
+          <label class="sr" for="chatInput">Message Rishu</label>
+          <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TODAY -->
+    <section class="view" id="view-today" aria-labelledby="tab-today">
+      <div class="grid two">
+        <article class="card glass"><div class="card-head"><div><p class="eyebrow">Today</p><h3>Tasks</h3></div><span class="pill" id="taskCount"></span></div>
+          <form class="inline-form" data-add="tasks"><label class="sr" for="taskInput">New task</label><input id="taskInput" placeholder="Add a task…"><button class="btn primary">Add</button></form>
+          <ul class="list" id="taskList"></ul></article>
+        <article class="card glass"><p class="eyebrow">Focus</p><h3>One clear next step</h3><p id="focusText" class="muted"></p>
+          <div class="progress"><span id="dayProgress"></span></div><p class="muted small" id="dayProgressText"></p>
+          <button class="btn ghost" data-prompt="Plan my day in three simple steps">Ask Rishu to plan my day</button></article>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section class="view" id="view-memory" aria-labelledby="tab-memory">
+      <article class="card glass"><div class="card-head"><div><p class="eyebrow">Memory</p><h3>What Rishu remembers</h3><p class="muted">Stored locally in this demo. Forget anything, anytime.</p></div></div>
+        <div class="inline-form"><label class="sr" for="memorySearch">Search memory</label><input id="memorySearch" placeholder="Search memories…"></div>
+        <form class="inline-form" data-add="memories"><label class="sr" for="memoryInput">New memory</label><input id="memoryInput" placeholder="Remember that…"><button class="btn primary">Remember</button></form>
+        <ul class="list" id="memoryList"></ul></article>
+    </section>
+
+    <!-- GOALS -->
+    <section class="view" id="view-goals" aria-labelledby="tab-goals">
+      <div class="grid two" id="goalGrid"></div>
+      <form class="card glass inline-form" data-add="goals"><label class="sr" for="goalInput">New goal</label><input id="goalInput" placeholder="Add a goal…"><button class="btn primary">Add goal</button></form>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="view" id="view-schedule" aria-labelledby="tab-schedule">
+      <article class="card glass"><p class="eyebrow">Schedule</p><h3>Reminders</h3>
+        <form class="inline-form wrap" id="reminderForm"><label class="sr" for="reminderInput">Reminder</label><input id="reminderInput" placeholder="Remind me to…">
+        <label class="sr" for="reminderTime">Time</label><input id="reminderTime" type="time" value="19:30"><button class="btn primary">Add</button></form>
+        <ul class="list" id="reminderList"></ul></article>
+    </section>
+
+    <!-- VOICE -->
+    <section class="view" id="view-voice" aria-labelledby="tab-voice">
+      <article class="card glass voice-card">
+        <div class="hero-avatar large" id="voiceAvatar"><img src="character.svg" alt="Rishu character illustration" width="170" height="170"><span class="ring"></span></div>
+        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
+        <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input">🎙</button>
+        <p class="transcript" id="transcript" aria-live="polite"></p>
+        <form class="inline-form" id="voiceForm"><label class="sr" for="voiceInput">Type instead</label><input id="voiceInput" placeholder="Or type here…"><button class="btn primary">Send to chat</button></form>
+      </article>
+    </section>
+
+    <!-- PLANS / PAYWALL -->
+    <section class="view" id="view-plans" aria-labelledby="tab-plans">
+      <article class="card glass paywall-head">
+        <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
+        <p class="muted">Demo pricing in INR. No real payment happens in this demo — upgrade simulates the flow. On Android, billing runs through Google Play.</p>
+        <div class="billing-toggle" role="group" aria-label="Billing period">
+          <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save ~30%</span></button>
+        </div>
+        <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
+      </article>
+      <div class="plans-grid" id="plansGrid"></div>
+      <p class="muted small center">Cancel anytime in Google Play · Access continues till period end · Your memory is never deleted on downgrade</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" aria-labelledby="tab-settings">
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Persona</p><h3>How Rishu talks</h3>
+          <label class="field">Language style
+            <select id="languageSelect"><option value="tanglish">Tanglish + English</option><option value="english">English</option></select></label>
+          <label class="field">Tone
+            <select id="toneSelect"><option>Friendly &amp; focused</option><option>Calm &amp; concise</option><option>Energetic coach</option></select></label>
+          <p class="muted small">Provider status: <strong>Local simulation</strong> — no model or account is connected in this standalone demo.</p></article>
+        <article class="card glass"><p class="eyebrow">Privacy</p><h3>Your controls</h3>
+          <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
+          <label class="switch-row"><span>Save memory on this device</span><input type="checkbox" id="memoryToggle" checked></label>
+          <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
+          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Reset demo data</button></div></article>
+      </div>
+    </section>
+
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Works offline after first load</p></footer>
+  </main>
+</div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><div class="sk sk-hero"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="sheet glass">
+    <img src="character.svg" alt="Rishu character" width="110" height="110">
+    <p class="eyebrow" id="obStep">Step 1 of 3</p>
+    <h3 id="obTitle">Vanakkam, naan Rishu 👋</h3>
+    <p class="muted" id="obText">Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device.</p>
+    <div class="dots" id="obDots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    <div class="row center-row"><button class="btn ghost" id="obSkip">Skip</button><button class="btn primary" id="obNext">Next</button></div>
+  </div>
+</div>
+<div class="overlay" id="ratingPrompt" hidden role="dialog" aria-modal="true" aria-labelledby="rateTitle">
+  <div class="sheet glass">
+    <img src="character.svg" alt="" width="84" height="84">
+    <h3 id="rateTitle">Rishu useful-ah irundhaana?</h3>
+    <p class="muted">If Rishu genuinely helped, a rating on Google Play helps others find us. Honest feedback only — no pressure, ever.</p>
+    <div class="row center-row"><button class="btn ghost" id="rateLater">Later</button><button class="btn primary" id="rateNow">Rate Rishu ★</button></div>
+  </div>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
