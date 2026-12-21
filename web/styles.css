@@ -465,3 +465,66 @@ body{letter-spacing:-.005em}
   .bottom-nav{left:10px;right:10px;border-radius:26px}
   .bottom-nav button{min-height:56px;font-size:11px}
 }
+
+/* ---------- v5 mobile redesign (screen-recording fixes) ----------
+   Root cause of clipped hero: v4 set .hero columns after the mobile
+   media query, so phones kept a 232px+1fr grid. v5 is last and wins. */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+.shell,.main,.view,.hero,.chat,.card,.grid,.tile-grid{min-width:0}
+.hero>*,.grid>*,.tile-grid>*,.section-head>*{min-width:0}
+h2,h3,p,strong,small{overflow-wrap:break-word}
+.ric{width:1.25em;height:1.25em;display:block}
+.nav-ico .ric,.tile-ico .ric,.connector-ico .ric{width:21px;height:21px}
+.bottom-nav .nav-ico .ric{width:22px;height:22px}
+.connector-ico .ric{width:26px;height:26px}
+.search-btn .ric,.theme-toggle .ric,.palette-input .ric{width:19px;height:19px}
+.icon-only .ric{width:20px;height:20px;margin:auto}
+.mic .ric{width:34px;height:34px;margin:auto;color:#fff}
+#waveBtn .ric{width:15px;height:15px}
+/* calmer palette: teal primary, orange only as tiny accent */
+:root{--accent:#0f766e;--accent2:#14b8a6;--accent-ink:#f0fdfa}
+:root[data-theme="dark"]{--accent:#2dd4bf;--accent2:#5eead4;--accent-ink:#04211d}
+.eyebrow{color:var(--mint)}
+.msg.user{background:linear-gradient(135deg,#0f766e,#159a7c);box-shadow:0 12px 24px -12px rgba(15,118,110,.65)}
+/* no ghost duplicates: single short fade, no staggered card replays */
+.view.active{animation:viewFade .22s ease}
+.view.active .card,.view.active .hero,.tile{animation:none}
+@keyframes viewFade{from{opacity:0}}
+/* hero: artwork first, stacked + centered on mobile, 3D compact */
+.hero-art{display:none}
+@media(max-width:860px){
+  .shell{padding:12px 14px calc(104px + env(safe-area-inset-bottom))}
+  .topbar{gap:10px}
+  .mobile-brand{min-width:0}
+  .mobile-brand small{white-space:nowrap}
+  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:24px 18px 20px;gap:14px;border-radius:30px;overflow:hidden}
+  .hero-copy{display:flex;flex-direction:column;align-items:center;width:100%}
+  .hero-art{display:block;width:138px;height:138px;object-fit:cover;border-radius:38px;
+    margin-bottom:14px;box-shadow:var(--shadow-lift);border:1px solid var(--line)}
+  .hero h3{font-size:clamp(25px,7.4vw,31px);line-height:1.18;max-width:16ch}
+  .hero p{font-size:15px;max-width:34ch}
+  .hero-chips{justify-content:center;margin-top:14px}
+  .quick{flex-wrap:wrap;justify-content:center;overflow:visible;margin:16px 0 0}
+  .quick button{flex:0 1 auto;padding:9px 14px;font-size:14px}
+  .stage-wrap{order:2;width:100%}
+  .stage3d{width:168px;height:178px;border-radius:26px;margin:0 auto}
+  .stage-badge{font-size:9px;padding:5px 9px}
+  .outfit-bar{justify-content:center;flex-wrap:wrap;overflow:visible;max-width:100%}
+  .chat{padding:16px 14px;border-radius:26px}
+  .messages{max-height:none;overflow:visible;padding-bottom:12px}
+  .composer{position:static;margin-top:4px}
+  .section-head{flex-wrap:wrap}
+  .section-head .btn{flex:none}
+  .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #exploreGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tile{min-height:104px}
+  .bottom-nav button[aria-selected="true"]{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+}
+@media(max-width:380px){
+  .hero-art{width:118px;height:118px}
+  .stage3d{width:150px;height:160px}
+  .composer .icon-only{display:block;padding:10px 7px}
+  .composer #attachBtn{display:none}
+}
