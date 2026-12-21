@@ -704,3 +704,45 @@ body[data-rishu-state="approval"] .status-pill{background:#e4572e;color:#fff}
 .act-dot{width:9px;height:9px;border-radius:50%;flex:none}
 @media(prefers-reduced-motion:reduce){.lap-screen i,.status-pill.pill-live::before,
  .task-steps li.active .step-dot{animation:none}}
+
+/* ---------- v7 production readiness: offline, a11y, contrast, CLS ---------- */
+/* Contrast: --faint was 3.0:1 on light bg (fails AA for small text) -> 4.75:1;
+   eyebrow mint 3.5:1 -> teal 5.4:1; gold tag 2.4:1 -> 4.8:1. Dark faint lifted. */
+:root{--faint:#7d6a58}
+:root[data-theme="dark"]{--faint:#9a9aa6}
+.eyebrow{color:#0f766e}
+:root[data-theme="dark"] .eyebrow{color:var(--mint)}
+.tag{color:#96690f;border-color:color-mix(in srgb,#96690f 45%,transparent);
+  background:color-mix(in srgb,#96690f 10%,transparent)}
+:root[data-theme="dark"] .tag{color:var(--gold)}
+footer a,.card a:not(.btn){color:var(--accent);text-underline-offset:3px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* Offline banner: fixed pill, respects notch, never shifts layout */
+.offline-banner{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%);z-index:85;max-width:min(92vw,560px);text-align:center;
+  background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:650;line-height:1.45;
+  padding:11px 18px;border-radius:999px;box-shadow:var(--shadow-lift)}
+.offline-banner[hidden]{display:none}
+body.is-offline .status-dot{background:var(--rose)}
+/* Focus: clearly visible on every interactive element, both themes */
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.skip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(forced-colors:active){
+  :focus-visible{outline:3px solid Highlight}
+  .offline-banner,.toast{border:1px solid CanvasText}
+}
+/* Layout-shift reserves for JS-populated regions */
+#dateLine{min-height:1.2em}
+#quickPrompts{min-height:46px}
+#presence,#mobilePresence{min-height:1.2em}
+.messages{contain:layout style}
+img[data-rishu-img]{aspect-ratio:auto}
+/* Reduced motion: kill ambient/looping animation entirely, not just shorten */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pulse,.typing span,.wave.live span,.sk,.status-pill.pill-live::before,
+  .lap-screen i,.step-dot{animation:none!important}
+  .view.active,.drawer,.sheet,.palette,.msg,.tile,.card{animation:none!important}
+  .offline-banner,.toast{transition:none}
+}
