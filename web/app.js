@@ -20,9 +20,102 @@ function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresen
   if(window.Rishu3D)Rishu3D.setState(mode);}
 
 /* Tabs */
-const VIEWS=[["chat","💬","Chat"],["feed","📰","Feed"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["do","🛠️","Do anything"],["connect","🔌","Connect"],["library","📚","Library"],["spaces","✨","Spaces"],["ideas","💡","Ideas"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
-function buildNav(el){el.innerHTML=VIEWS.map(([id,icon,label])=>`<button role="tab" id="tab-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span aria-hidden="true">${icon}</span>${label}</button>`).join("")}
-buildNav($("#nav"));buildNav($("#bottomNav"));
+const VIEWS=[
+ ["chat","💬","Chat","Talk, plan, remember","#e4572e","Main"],
+ ["feed","📰","Feed","Briefings made for you","#f2a03d","Main"],
+ ["today","☀️","Today","Tasks, focus, check-in","#d99a2b","Main"],
+ ["goals","🎯","Goals","Progress Rishu tracks","#159a7c","Main"],
+ ["memory","🧠","Memory","What Rishu remembers","#7c5cd6","Your life"],
+ ["schedule","⏰","Schedule","Reminders that follow up","#e0526e","Your life"],
+ ["voice","🎙️","Voice","Talk instead of typing","#e4572e","Your life"],
+ ["library","📚","Library","Files & creations","#b07d3c","Your life"],
+ ["spaces","✨","Spaces","Mini-apps for you","#7c5cd6","Your life"],
+ ["ideas","💡","Ideas","Things to try with Rishu","#d99a2b","Your life"],
+ ["do","🛠️","Do anything","Every workflow A–Z","#159a7c","Do & connect"],
+ ["connect","🔌","Connect","All your apps, with permission","#2f7fd0","Do & connect"],
+ ["plans","👑","Plans","Free, Plus, Pro","#d99a2b","Do & connect"],
+ ["settings","⚙️","Settings","Persona, privacy, theme","#7a6a5c","Do & connect"]];
+const viewBtn=([id,icon,label],prefix)=>`<button role="tab" id="${prefix}-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span class="nav-ico" aria-hidden="true">${icon}</span>${label}</button>`;
+function buildNav(el){let group="";el.innerHTML=VIEWS.map(v=>{
+  const head=v[5]!==group?`<p class="nav-group">${group=v[5]}</p>`:"";
+  return head+viewBtn(v,"tab")}).join("")}
+buildNav($("#nav"));
+/* Mobile: five clear tabs; More opens every remaining section */
+const BOTTOM=["chat","feed","goals","library"];
+$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
+  `<button type="button" id="moreBtn" aria-haspopup="dialog" aria-selected="false"><span class="nav-ico" aria-hidden="true">🧭</span>More</button>`;
+$("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
+  `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color};animation-delay:${i*35}ms">
+   <span class="tile-ico" aria-hidden="true">${icon}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
+$("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
+  `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color}">
+   <span class="tile-ico" aria-hidden="true">${icon}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
+const moreSheet=$("#moreSheet");
+$("#moreBtn").addEventListener("click",()=>{moreSheet.hidden=false;$("#moreClose").focus()});
+$("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#moreBtn").focus()});
+moreSheet.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest("[data-view]"))moreSheet.hidden=true});
+
+/* Theme: warm light default, dark toggle, persisted */
+function applyTheme(theme,persist=true){
+  if(theme==="dark")document.documentElement.dataset.theme="dark";
+  else delete document.documentElement.dataset.theme;
+  if(persist)try{localStorage.setItem("rishu-theme",theme)}catch{}
+  $$("[data-theme-toggle]").forEach(b=>{const dark=theme==="dark";
+    if(b.classList.contains("theme-toggle"))b.textContent=dark?"☀️":"🌙";
+    b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode")});
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=theme==="dark"?"#171210":"#fbf5ec";}
+applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light",false);
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-theme-toggle]")){
+    const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    applyTheme(next);toast(next==="dark"?"Cozy dark mode 🌙":"Warm light mode ☀️");return}
+  const set=e.target.closest("[data-theme-set]");
+  if(set){applyTheme(set.dataset.themeSet);toast(set.dataset.themeSet==="dark"?"Cozy dark mode 🌙":"Warm light mode ☀️")}});
+
+/* Command palette: Ctrl/Cmd+K, sections + workflows + connectors */
+const palette=$("#commandPalette"),paletteInput=$("#paletteInput"),paletteList=$("#paletteList");
+let paletteItems=[],paletteSel=0,lastFocus=null;
+function paletteData(){
+  const items=VIEWS.map(([id,icon,label,desc,color])=>({kind:"Section",icon,label,desc,color,act:()=>showView(id)}));
+  (window.RishuWorkflows||[]).forEach(w=>items.push({kind:"Workflow",icon:w.icon,label:w.name,desc:w.desc,color:"#159a7c",
+    act:()=>{showView("do");document.querySelector(`[data-workflow="${w.kind}"]`)?.click()}}));
+  (window.RishuConnectors||[]).forEach(c=>items.push({kind:"Connector",icon:c.icon,label:c.name,desc:c.scopes,color:c.color,
+    act:()=>{showView("connect");const q=$("#connectorSearch");if(q){q.value=c.name;q.dispatchEvent(new Event("input",{bubbles:true}))}}}));
+  items.push({kind:"Action",icon:"🌙",label:"Toggle dark mode",desc:"Warm light / cozy dark",color:"#7c5cd6",
+    act:()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark")});
+  items.push({kind:"Action",icon:"☀️",label:"Plan my day",desc:"Ask Rishu in chat",color:"#f2a03d",
+    act:()=>{showView("chat");sendMessage("Plan my day")}});
+  return items}
+function renderPalette(){
+  const q=paletteInput.value.trim().toLowerCase();
+  paletteItems=paletteData().filter(i=>!q||(i.label+" "+i.desc+" "+i.kind).toLowerCase().includes(q)).slice(0,40);
+  paletteSel=Math.min(paletteSel,Math.max(0,paletteItems.length-1));
+  paletteList.innerHTML=paletteItems.length?paletteItems.map((i,idx)=>
+    `<button type="button" role="option" aria-selected="${idx===paletteSel}" class="palette-item${idx===paletteSel?" sel":""}" data-pal="${idx}" style="--tile-c:${i.color}">
+     <span class="tile-ico" aria-hidden="true">${i.icon}</span>
+     <span><strong>${esc(i.label)}</strong><small>${esc(i.desc)}</small></span>
+     <span class="pal-kind">${i.kind}</span></button>`).join("")
+    :`<div class="palette-empty">🌱 Nothing matches “${esc(paletteInput.value)}”.<br>Try “flights”, “Gmail” or “goals”.</div>`}
+function openPalette(){lastFocus=document.activeElement;moreSheet.hidden=true;
+  palette.hidden=false;paletteInput.value="";paletteSel=0;renderPalette();paletteInput.focus()}
+function closePalette(){palette.hidden=true;if(lastFocus)lastFocus.focus()}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-open-palette]")){openPalette();return}
+  const item=e.target.closest("[data-pal]");
+  if(item){const it=paletteItems[+item.dataset.pal];closePalette();if(it)it.act()}});
+palette.addEventListener("click",e=>{if(e.target===palette)closePalette()});
+paletteInput.addEventListener("input",()=>{paletteSel=0;renderPalette()});
+paletteInput.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+    paletteSel=(paletteSel+(e.key==="ArrowDown"?1:-1)+paletteItems.length)%Math.max(1,paletteItems.length);
+    renderPalette();paletteList.querySelector(".sel")?.scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();const it=paletteItems[paletteSel];closePalette();if(it)it.act()}});
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();
+    palette.hidden?openPalette():closePalette()}
+  else if(e.key==="Escape"){if(!palette.hidden)closePalette();
+    else if(!moreSheet.hidden)moreSheet.hidden=true}});
 const stageHome=document.querySelector(".stage-wrap");
 function moveStage(slot){const st=$("#stage3d");if(!st)return;
   if(slot){slot.innerHTML="";slot.appendChild(st);st.classList.add("in-slot")}
@@ -31,6 +124,7 @@ function moveStage(slot){const st=$("#stage3d");if(!st)return;
 function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
   moveStage(id==="voice"?$("#voiceStageSlot"):null);
   $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
+  const mb=$("#moreBtn");if(mb)mb.setAttribute("aria-selected",String(!BOTTOM.includes(id)));
   window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
   const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
