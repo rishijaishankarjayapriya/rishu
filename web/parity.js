@@ -38,8 +38,19 @@
     accessories: {}, reactions: {}, mood: null
   });
   let P;
-  try { P = Object.assign(seed(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { P = seed(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
+  const R = window.RishuResilience;
+  try {
+    const raw = R ? R.readJSON(KEY, null) : JSON.parse(localStorage.getItem(KEY));
+    P = Object.assign(seed(), raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {});
+  } catch { P = seed(); }
+  /* Shape guard: corrupt collections reset to seed instead of crashing renders. */
+  const seedShape = seed();
+  for (const k of ["feed", "vault", "approvals", "library", "spaces", "ideas", "people", "bgTasks"])
+    if (!Array.isArray(P[k])) P[k] = seedShape[k];
+  for (const k of ["connectors", "personality", "accessories", "reactions"])
+    if (!P[k] || typeof P[k] !== "object" || Array.isArray(P[k])) P[k] = seedShape[k];
+  const save = () => { if (R) R.writeJSON(KEY, P);
+    else try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const toast = (m) => { const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("show");
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200); };
   const alien = (state, ms) => { if (window.Rishu3D) Rishu3D.setState(state, ms); };
@@ -52,9 +63,10 @@
 
   /* ---------------- Feed + briefings + check-in ---------------- */
   function genFeed() {
-    const main = JSON.parse(localStorage.getItem("rishu-demo-v1") || "{}");
-    const open = (main.tasks || []).filter((t) => !t.done).length;
-    const goals = main.goals || [];
+    const main = (R ? R.readJSON("rishu-demo-v1", {}) : {}) || {};
+    const arr = (v) => (Array.isArray(v) ? v : []);
+    const open = arr(main.tasks).filter((t) => t && !t.done).length;
+    const goals = arr(main.goals);
     P.feed = [
       { id: uid(), kind: "☀️ Briefing", title: "Your day at a glance",
         body: `${open} open task(s), ${goals.length} goal(s) in motion. Focus: ${P.feedPrompt}.` },
@@ -63,7 +75,7 @@
       { id: uid(), kind: "💡 Idea", title: "One useful idea",
         body: "Turn one repeated task into a template Rishu runs for you every time." },
       { id: uid(), kind: "🧠 Memory", title: "Working for you",
-        body: `${(main.memories || []).length} memories, ${(main.reminders || []).length} reminders — all on this device.` }];
+        body: `${arr(main.memories).length} memories, ${arr(main.reminders).length} reminders — all on this device.` }];
     save(); renderFeed();
   }
   function renderFeed() {
