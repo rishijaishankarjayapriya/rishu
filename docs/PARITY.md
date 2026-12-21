@@ -28,3 +28,26 @@ accounts, providers, or native Android work before it is real.
 | Play Store launch | ❌ Roadmap | Final goal; $25 one-time developer account at launch stage |
 
 Legend: ✅ working demo · 🧪 simulated surface · ❌ not yet.
+
+## A–Z workflow matrix ("Do anything")
+
+Every workflow below has a functional demo flow in the app
+(prepare → approval gate for external/payment → honest result → Library)
+and core logic in `rishu/parity.py` (`WorkflowEngine`). Production needs
+the named integration; the demo never fakes completion.
+
+| Workflow | Demo flow | Production integration |
+| --- | --- | --- |
+| Shopping 🛍️ | ✅ compare + approval checkout | Merchant/catalog APIs + wallet |
+| Flights ✈️ / Hotels 🏨 / Trip planning 🗺️ | ✅ search-compare-approve | Flight/lodging/travel APIs |
+| Restaurants 🍽️ / Food 🍔 / Groceries 🧺 | ✅ cart/table + approval | Reservation & delivery platforms |
+| Documents & decks 📄 | ✅ draft → Library | Document rendering |
+| Research & search 🔎 | ✅ cited-summary flow | Web search API |
+| Image 🎨 / Video 🎬 / Audio 🎙️ generation | ✅ studio flow → Library | Media model APIs |
+| Messaging 💬 / Calls 📞 | ✅ draft + approval | Messaging connectors / telephony |
+| Notifications 🔔 | ✅ center, toggles, quiet hours | Push (FCM) on Android |
+| Wallet & payments 👛 | ✅ methods, limits, approval | Play Billing / payment wallet |
+| Browser tasks 🌐 | ✅ delegation + status | Browser automation |
+| Email ✉️ / Calendar 📅 / Files 📁 | ✅ connector flows | Gmail/Calendar/Drive connectors |
+| Music 🎵 / Social 📸 | ✅ playlist/post approval flows | Music/social connectors |
+| Health 💚 / Finance 💰 / Learning 📚 / Smart home 🏠 | ✅ review/plan flows | Health, finance, content, home APIs |
