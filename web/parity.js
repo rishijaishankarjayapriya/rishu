@@ -80,7 +80,8 @@
   }
   function renderFeed() {
     const g = $("#feedGrid"); if (!g) return;
-    if (!P.feed.length) genFeed();
+    if (!P.feed.length && !P.feedCleared) genFeed();
+    if (!P.feed.length) { g.innerHTML = `<article class="card glass"><h3>Feed cleared</h3><p class="muted">Update your feed instructions above to generate a fresh feed.</p></article>`; const fp0=$("#feedPrompt"); if(fp0&&!fp0.value)fp0.value=P.feedPrompt; return; }
     g.innerHTML = P.feed.map((u) => `<article class="card glass feed-card">
       <p class="eyebrow">${esc(u.kind)}</p><h3>${esc(u.title)}</h3><p class="muted">${esc(u.body)}</p>
       <div class="row feed-actions"><button class="btn ghost small" data-feed-like="${u.id}" aria-pressed="${!!u.liked}">${u.liked ? "♥ Liked" : "♡ Like"}</button>
@@ -91,7 +92,9 @@
     const fp = $("#feedPrompt"); if (fp && !fp.value) fp.value = P.feedPrompt;
   }
   $("#feedPromptForm")?.addEventListener("submit", (e) => { e.preventDefault();
-    P.feedPrompt = $("#feedPrompt").value.trim() || P.feedPrompt; genFeed(); toast("Feed updated 📰"); });
+    P.feedPrompt = $("#feedPrompt").value.trim() || P.feedPrompt; P.feedCleared=false;
+    const it=$("#feedInstructionText"); if(it)it.textContent=P.feedPrompt;
+    genFeed(); toast("Feed updated 📰"); });
   $("#briefingBtn")?.addEventListener("click", () => goChat("Plan my day"));
   $("#checkinBtn")?.addEventListener("click", () => {
     document.querySelector('[data-view="today"]')?.click(); alien("happy", 1800); toast("Epdi irukkeenga? Mood select pannunga 💚"); });
@@ -340,9 +343,10 @@
   document.addEventListener("click", (e) => {
     const on = (sel) => e.target.closest(sel);
     let b;
-    if ((b = on("[data-feed-save]"))) { const u = P.feed.find((x) => x.id === b.dataset.feedSave);
-      if (u) { u.saved = !u.saved; save(); renderFeed(); } }
-    else if ((b = on("[data-feed-dismiss]"))) { P.feed = P.feed.filter((x) => x.id !== b.dataset.feedDismiss); save(); renderFeed(); }
+    if ((b = on("[data-feed-like]"))) { const u = P.feed.find((x) => x.id === b.dataset.feedLike);
+      if (u) { u.liked = !u.liked; save(); renderFeed(); } }
+    else if ((b = on("[data-feed-do]"))) goChat("Let's do it: " + b.dataset.feedDo);
+    else if ((b = on("[data-feed-dismiss]"))) { P.feed = P.feed.filter((x) => x.id !== b.dataset.feedDismiss); if(!P.feed.length)P.feedCleared=true; save(); renderFeed(); }
     else if ((b = on("[data-feed-ask]"))) goChat("Tell me more: " + b.dataset.feedAsk);
     else if ((b = on("[data-connector]"))) { const id = b.dataset.connector;
       if (P.connectors[id]) { P.connectors[id] = false; save(); renderConnectors(); toast("Disconnected"); }
@@ -418,7 +422,7 @@
     if (/research|investigate|check|compare|find|book|schedule a|prepare/i.test(text) && text.length > 12)
       setTimeout(() => { delegate(text.slice(0, 60));
         toast("Delegated — Rishu works in background ⏳"); }, 900);
-  });
+  }, true);
 
   /* Voice notes: real recording when available, simulated waveform otherwise */
   let recorder = null, chunks = [], recStart = 0;
@@ -462,14 +466,14 @@
       const audio = div.querySelector("audio");
       if (audio) { audio.play(); alien("listening", secs * 1000); }
       else toast("Demo voice note 🎙"); });
-    setTimeout(() => goChat(""), 0);
+    
   }
 
   /* Attachments -> Library + chat card */
   $("#attachBtn")?.addEventListener("click", () => $("#attachInput")?.click());
   $("#attachInput")?.addEventListener("change", (e) => {
     const file = e.target.files[0]; if (!file) return;
-    P.library.unshift({ id: uid(), name: file.name, kind: file.type.startsWith("image") ? "image" : "document" });
+    P.library.unshift({ id: uid(), name: file.name, kind: file.type.startsWith("image") ? "image" : file.type.startsWith("audio") ? "audio" : file.type.startsWith("video") ? "video" : "document" });
     save(); renderLibrary();
     if (messagesEl) { const div = document.createElement("div");
       div.className = "msg user"; div.innerHTML =
@@ -479,6 +483,10 @@
     e.target.value = "";
   });
 
+  P.bgTasks.forEach(t=>{if(t.phase==="running"){t.phase="done";t.title=t.title+" (interrupted by reload)"}});
+  window.RishuParity=Object.assign(window.RishuParity||{},{addLibrary:(name,kind)=>{P.library.unshift({id:uid(),name,kind:kind||"document"});save();renderLibrary()},
+    delegate:(title)=>{if(typeof delegate==="function")delegate(title)}});
+  document.addEventListener("rishu:3d-ready",()=>renderPersonality());
   renderFeed(); renderConnectors(); renderLibrary(); renderSpaces();
   renderIdeas(); renderPeople(); renderBgTasks(); renderPersonality();
   decorateMessages(); save();

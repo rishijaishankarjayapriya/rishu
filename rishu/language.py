@@ -149,7 +149,7 @@ class DetectedLanguage:
 
 
 def _count_words(text: str, words: list[str]) -> int:
-    padded = " " + re.sub(r"[^\w' ]", " ", text.lower(), flags=re.UNICODE) + " "
+    padded = " " + re.sub(r"[\s.,!?;:()\"“”]+", " ", text.lower()) + " "
     return sum(1 for w in words if f" {w} " in padded or f" {w}" in padded)
 
 
@@ -176,7 +176,7 @@ def detect_language(text: str) -> DetectedLanguage:
     top_code, top_n = max(scores.items(), key=lambda kv: kv[1])
     if top_n >= 1:
         return DetectedLanguage(top_code, min(0.95, 0.45 + top_n * 0.18))
-    return DetectedLanguage("en", 0.4)
+    return DetectedLanguage("en", 0.62 if len(text.split()) >= 3 else 0.4)
 
 
 def localized(intent: str, code: str) -> str:

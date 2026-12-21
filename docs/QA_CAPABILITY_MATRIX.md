@@ -1,0 +1,71 @@
+# Rishu QA capability matrix (pre-Play-upload audit, 2026-12-21)
+
+Honest status: what works now, what is a local demo, what needs a backend.
+No fake claims — if it says demo, nothing leaves the device.
+
+## How it was tested
+- Python unit tests: **167 pass, 1 skipped** (FastAPI endpoint test; FastAPI not installed here).
+- Automated DOM QA (jsdom): all **14 views** switch, **342 buttons** clicked with **0 JS errors**, **13 forms** submitted, chat intents (plan/remember/remind/approval/hello/thanks/goal/fallback), approval approve flow, connector search, command palette, plans monthly/yearly + demo upgrade, drawer, XSS input escaped.
+- Language detection sampled in all **16 languages**.
+- Static scan: 171 unique HTML IDs, no duplicates, every JS ID reference resolves.
+- Not tested here: real device, real microphone/speech services, WebGL rendering quality, Play Billing, any live OAuth connector (none connected in the app yet).
+
+## Works now (real, on-device)
+| Area | Status |
+|---|---|
+| Chat (rule-based intents, quick prompts, reactions, options) | Works — local rules, **not a real LLM** |
+| Memory / People (add, search, forget) | Works — localStorage only |
+| Tasks / Today / mood check-in / progress | Works — local |
+| Goals (CRUD, ±10%, categories) | Works — local |
+| Reminders list | Works as a list — **no alarm/notification fires yet** |
+| Feed (generated from your tasks/goals, like/discuss/do/dismiss) | Works — local generation, no news source |
+| Ideas / Spaces (create, log entries) | Works — local counters, no mini-app inside |
+| Library (add/delete, attach file name, media tab) | Works — file contents are **not** stored |
+| Voice input (SpeechRecognition) + spoken reply (TTS) | Works where the browser supports it; typed fallback otherwise |
+| Voice notes (MediaRecorder) | Works where supported; demo note otherwise; audio not persisted |
+| 16-language detect + reply + RTL | Works (Tanglish, Tamil, English, Hindi, Hinglish, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Urdu, Spanish, French, Arabic) |
+| 3D character (Three.js, outfits, accessories, states) | Works with network for CDN; SVG fallback offline/data-saver |
+| Live-work presence (thinking/browsing/working/approval/done) | Works — simulated steps |
+| Command palette (Ctrl/Cmd+K), drawer, More sheet, onboarding | Works |
+| Theme (dark default / warm light), settings toggles | Works — persisted |
+| Export / reset demo data | Works — JSON export, full local reset |
+| PWA install + offline shell (service worker) | Works — cached shell, offline page |
+| Python core (planner, memory ranking, scheduler, tools, permissions, subscriptions logic, language, parity, safety) | Works — unit-tested, offline mock provider |
+
+## Demo only (simulated, clearly labelled in-app)
+- **36 connectors** (Gmail, Instagram, Zomato, Spotify, …): search/tabs/connect modal/disconnect are permission-state simulation. No OAuth, no real data.
+- **26 "Do anything" workflows** (shopping, flights, hotels, food, messaging, calls, email, …): prepare → approval gate → "demo complete". No booking/order/message/charge.
+- **Subscriptions** Free/Plus ₹299/Pro ₹699: demo upgrade, no payment. Real money needs Play Billing after publishing.
+- **Wallet / payments / notifications / quiet hours**: demo rows and toggles.
+- **Secure vault**: labels only; passwords are never typed into the app.
+- **Approval cards**: approving sends nothing.
+- **Background/delegation tasks**: simulated progress on-device.
+- **Rating prompt / restore purchases**: toast only until Play launch.
+
+## Needs backend / OAuth / API before it can be real
+- Real LLM chat (provider API + keys + server), real memory sync across devices.
+- Every connector's OAuth + API integration; sending messages/email; bookings, orders, payments.
+- Push notifications + real reminder alarms (Android notification permission + scheduling).
+- Play Billing products, server purchase verification (RTDN), payouts to bank.
+- Account system / login / cloud backup.
+
+## Bugs found in this audit and fixed
+1. Plans page crashed after data reset / unknown plan value.
+2. Marathi misdetected as Hindi (combining marks stripped in word counting) — JS + Python.
+3. Clear English never reached the auto-switch confidence threshold.
+4. Settings showed fake "18 of 100 messages" and never updated plan after upgrade — now real on-device counts.
+5. "More" sheet unreachable (missing button) — More tab added to bottom nav.
+6. Feed Like / "Let's do it" buttons were dead; dismissing all feed units resurrected them.
+7. Typing indicator always visible and Library Media tab broken (`[hidden]` overridden by CSS).
+8. Chat delegation cards never triggered (input cleared before handler read it).
+9. Workflow "saved to Library" entry was overwritten/lost — now saved through the parity store.
+10. Settings hub rows that went nowhere now explain themselves; hero chip corrected 27 → 36 connectors.
+11. Speaking state had no 3D mouth pose; Wave button silent without 3D; feed instructions not persisted; export/reset missed parity data; background tasks stuck "running" after reload; chat intent false positives ("this"→hello, "birthday"→plan); icons script failure would have killed the whole app.
+12. Tablet-width squeeze, small touch targets, composer crowding at 380px.
+
+## Known limits to fix before production (not blockers for closed testing)
+- Modal focus trapping / tab semantics / progressbar roles need an accessibility pass.
+- Voice-note and attachment bubbles are session-only (not persisted as messages).
+- Personality sliders (emoji/proactiveness) persist but don't change behaviour yet; tone setting likewise.
+- Reminders don't notify; spaces have no real mini-app; library doesn't store file contents.
+- Three.js loads from CDN (offline = SVG fallback); bundle it for the Android build.

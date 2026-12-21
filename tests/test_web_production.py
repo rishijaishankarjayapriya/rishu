@@ -145,5 +145,13 @@ class TestPrivacyAndVersion(unittest.TestCase):
         self.assertIn(f'const VERSION = "{VERSION}"', read("service-worker.js"))
 
 
+class TestQaRegressions(unittest.TestCase):
+    def test_plans_render_guards_unknown_plan(self):
+        app = read("app.js")
+        self.assertIn("PLANS.find(p=>p.id===state.plan)||PLANS[0]", app)
+        self.assertNotIn("18 of 100 messages", app)
+        self.assertIn('id="moreBtn"', app)  # More sheet must be reachable
+
+
 if __name__ == "__main__":
     unittest.main()

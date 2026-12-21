@@ -65,7 +65,7 @@ function set(state,label){
     el.classList.toggle("typing",meta.laptop));
   if(window.Rishu3D&&Rishu3D.setState){
     const map={inspecting:"thinking",browsing:"thinking",working:"thinking",
-      approval:"waiting",waiting:"idle",done:"happy"};
+      approval:"thinking",waiting:"idle",done:"happy",speaking:"talking"};
     try{Rishu3D.setState(map[current]||current)}catch{}}
   return current}
 /* Background task card with animated progress steps */

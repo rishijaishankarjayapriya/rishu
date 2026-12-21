@@ -1,4 +1,5 @@
 "use strict";
+if(typeof window.RishuIcon!=="function")window.RishuIcon=()=>"✨";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const KEY="rishu-demo-v1";
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -62,7 +63,9 @@ function buildNav(el){let group="";el.innerHTML=VIEWS.map(v=>{
 buildNav($("#nav"));
 /* Mobile: five clear tabs; More opens every remaining section */
 const BOTTOM=["chat","feed","ideas","goals","library"];
-$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("");
+$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
+  `<button type="button" id="moreBtn" aria-label="More sections"><span class="nav-ico" aria-hidden="true">${RishuIcon("sparkles")}</span>More</button>`;
+$("#moreBtn").addEventListener("click",()=>{const ms=$("#moreSheet");ms.hidden=false;$("#moreClose").focus()});
 $("#drawerTabs").innerHTML=[["chat","Main chat"],["feed","Feed"],["ideas","Ideas"],["goals","Goals"],["library","Library"]]
   .map(([id,label])=>{const v=VIEWS.find(x=>x[0]===id);
     return `<button type="button" data-view="${id}"><span class="nav-ico" aria-hidden="true">${RishuIcon(v[1])}</span>${label}</button>`}).join("");
@@ -80,7 +83,8 @@ $("#newChatBtn")?.addEventListener("click",()=>{setDrawer(false);showView("chat"
   state.messages=[{id:uid(),from:"rishu",text:"New chat. Enna pannalaam da?"}];save();renderMessages()});
 $("#callBtn")?.addEventListener("click",()=>showView("voice"));
 $("#giftBtn")?.addEventListener("click",()=>showView("plans"));
-$("#feedGotItBtn")?.addEventListener("click",()=>{$("#feedInstructions").hidden=true;toast("Feed instructions saved")});
+if(state.feedAck)$("#feedInstructions").hidden=true;
+$("#feedGotItBtn")?.addEventListener("click",()=>{$("#feedInstructions").hidden=true;state.feedAck=true;save();toast("Feed instructions saved")});
 $("#feedEditBtn")?.addEventListener("click",()=>{const i=$("#feedPrompt");i?.focus();i?.scrollIntoView({block:"center"})});
 document.addEventListener("click",e=>{
   const cat=e.target.closest("[data-goal-cat]");
@@ -97,7 +101,6 @@ $("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color}">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 const moreSheet=$("#moreSheet");
-$("#moreBtn")?.addEventListener("click",()=>{moreSheet.hidden=false;$("#moreClose").focus()});
 $("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#drawerBtn")?.focus()});
 moreSheet.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest("[data-view]"))moreSheet.hidden=true});
 
@@ -204,7 +207,7 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
     ?`Auto: replying in ${L.native} — speak or type in any language and Rishu follows.`
     :`Fixed: replying in ${L.native}. Switch to Auto to follow your language.`;
   $("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
-  $$("[data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
+  $$("#nav [data-view],#bottomNav [data-view],#drawerTabs [data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
     const nodes=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
     if(nodes.length)nodes[nodes.length-1].textContent=label});
   const dl=$("#dateLine");if(dl)dl.textContent=new Date().toLocaleDateString(L.bcp47,{weekday:"long",day:"numeric",month:"long"});
@@ -228,12 +231,12 @@ function replyFor(text,lang){
     if(m){let h=+m[1];if(m[3]==="pm"&&h<12)h+=12;if(m[3]==="am"&&h===12)h=0;time=String(h).padStart(2,"0")+":"+(m[2]||"00")}
     state.reminders.unshift({id:uid(),text:"Follow up: "+text,time});save();renderReminders();
     return L.remind+time+L.remindTail}
-  if(/plan|day|today|innaiku|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
+  if(/\bplan\b|\btoday\b|innaiku|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
     const open=state.tasks.filter(x=>!x.done).map(x=>x.text.replace(/^Sample:\s*/,""));
     return L.plan+"\n1. "+(open[0]||L.quick[0])+"\n2. "+L.planSteps[0]+"\n3. "+L.planSteps[1]}
   if(/goal|இலக்க|लक्ष्य|lakshya|లక్ష్య|ലക്ഷ്യ|ಗುರಿ|লক্ষ্য|ध्येय|લક્ષ્ય|ਟੀਚਾ|ہدف|meta|objectif|هدف/.test(t))return L.goal;
   if(/send|message|email|book|buy|external|action|அனுப்ப|भेज|bhejo|పంప|അയക്ക|ಕಳುಹಿಸ|পাঠাও|पाठवा|મોકલ|ਭੇਜ|بھیجو|envía|envia|envoie|أرسل/.test(t))return "__APPROVAL__";
-  if(/hello|hi|hey|vanakkam|வணக்கம்|नमस्ते|namaste|నమస్కారం|നമസ്കാരം|ನಮಸ್ಕಾರ|নমস্কার|नमस्कार|નમસ્તે|ਸਤਿ|السلام|hola|bonjour|مرحبا/.test(t))return L.hello;
+  if(/\bhello\b|\bhi\b|\bhey\b|vanakkam|வணக்கம்|नमस्ते|namaste|నమస్కారం|നമസ്കാരം|ನಮಸ್ಕಾರ|নমস্কার|नमस्कार|નમસ્તે|ਸਤਿ|السلام|hola|bonjour|مرحبا/.test(t))return L.hello;
   if(/thank|nandri|நன்றி|धन्यवाद|dhanyavaad|ధన్యవాద|നന്ദി|ಧನ್ಯವಾದ|ধন্যবাদ|धन्यवाद|આભાર|ਧੰਨਵਾਦ|شکریہ|gracias|merci|شكرا/.test(t))return L.thanks;
   return L.fallback}
 let lastInputVoice=false;
@@ -249,7 +252,8 @@ function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return
     browse?"Browsing…":inspect?"Inspecting files…":"Working on it…")},380);
   setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text,lang);setPresence("speaking");
     const L=langStrings();
-    if(reply==="__APPROVAL__"){addMessage("rishu",L.approval,{approval:true});
+    if(reply==="__APPROVAL__"&&!state.settings.approval){addMessage("rishu",L.approved);if(liveTask)liveTask.done("Done ✓")}
+    else if(reply==="__APPROVAL__"){addMessage("rishu",L.approval,{approval:true});
       if(liveTask)liveTask.approval("Needs approval")}
     else{addMessage("rishu",reply);if(lastInputVoice)speakReply(reply,lang);
       if(liveTask)liveTask.done("Done ✓")}
@@ -313,7 +317,7 @@ function speakReply(text,lang){try{
   if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 /* Voice */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
-function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
+function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#micBtn").setAttribute("aria-label",on?"Stop listening":"Start voice input");$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
 $("#micBtn").addEventListener("click",()=>{
   if(!state.settings.voice){$("#voiceStatus").textContent=langStrings().voiceOff;return}
   if(!SR){$("#voiceStatus").textContent=langStrings().voiceNA;$("#voiceInput").focus();return}
@@ -343,10 +347,11 @@ $("#obLanguageSelect")?.addEventListener("change",e=>{
 $("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
   $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
-$("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+$("#exportBtn").addEventListener("click",()=>{let parity=null;try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
+  const blob=new Blob([JSON.stringify({app:state,parity},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-demo-data.json";a.click();URL.revokeObjectURL(a.href);toast("Your demo data was exported")});
 $("#resetBtn").addEventListener("click",()=>{if(!confirm("Reset all Rishu demo data on this device?"))return;
-  state=seed();save();applySettings();renderAll();toast("Demo data reset to sample data")});
+  state=seed();state.plan="free";state.onboarded=true;try{localStorage.removeItem("rishu-parity-v1")}catch{}save();applySettings();renderAll();renderPlans();toast("Demo data reset to sample data")});
 
 /* PWA */
 let installPrompt=null;
@@ -364,8 +369,14 @@ let billingPeriod="monthly";
 if(!state.plan)state.plan="free";
 const inr=n=>"₹"+n.toLocaleString("en-IN");
 function renderPlans(){
-  $("#currentPlan").textContent=PLANS.find(p=>p.id===state.plan).name;
-  const side=$("#sidePlan");if(side)side.textContent=PLANS.find(p=>p.id===state.plan).name;
+  const cur=PLANS.find(p=>p.id===state.plan)||PLANS[0];state.plan=cur.id;
+  $("#currentPlan").textContent=cur.name;
+  const side=$("#sidePlan");if(side)side.textContent=cur.name;
+  const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
+  const used=state.messages.filter(m=>m.from==="user").length;
+  const cap=cur.id==="free"?100:cur.id==="plus"?2000:null;
+  const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used on this device (demo)`:"Unlimited messages (demo)";
+  const ub=$("#usageBar");if(ub)ub.style.width=(cap?Math.min(100,Math.round(used/cap*100)):4)+"%";
   $("#plansGrid").innerHTML=PLANS.map(p=>{
     const price=billingPeriod==="monthly"?p.monthly:p.yearly;
     const per=p.monthly===0?"forever":billingPeriod==="monthly"?"/ month":"/ year · "+inr(Math.round(p.yearly/12))+"/mo";
@@ -433,7 +444,7 @@ document.addEventListener("click",e=>{
     state.outfit=o.dataset.outfit;save();syncOutfitButtons();
     if(window.Rishu3D){Rishu3D.setOutfit(o.dataset.outfit);Rishu3D.wave()}
     toast("New look! Eppadi irukku? 😎");return}
-  if(e.target.id==="waveBtn"&&window.Rishu3D)Rishu3D.wave()});
+  if(e.target.id==="waveBtn"){if(window.Rishu3D)Rishu3D.wave();else toast("Rishu waves back 👋 (3D loads when connection allows)")}});
 if(window.Rishu3D)Rishu3D.setOutfit(state.outfit||"navy");
 syncOutfitButtons();
 document.addEventListener("rishu:3d-ready",()=>{
@@ -452,13 +463,15 @@ applySettings();renderAll();save();
  ["Report a problem","settings","bell"],["Help","settings","bulb"],
  ["Updates","settings","sparkles"],["Legal","settings","doc"],["Account","plans","crown"]];
  const el=$("#settingsList");if(!el)return;
- el.innerHTML=rows.map(([label,view,icon])=>`<button type="button" class="settings-row" data-view="${view}">
+ el.innerHTML=rows.map(([label,view,icon])=>`<button type="button" class="settings-row" data-view="${view}" ${view==="settings"?`data-settings-note="${label}"`:""}>
    <span class="nav-ico" aria-hidden="true">${RishuIcon(icon)}</span><span>${label}</span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")+
   `<button type="button" class="settings-row danger-row" id="logoutBtn">
    <span class="nav-ico" aria-hidden="true">${RishuIcon("close")}</span><span>Log out</span></button>`;
  $("#logoutBtn")?.addEventListener("click",()=>toast("Demo mode — no account to log out of"));
- const plan=(window.RishuResilience?RishuResilience.storageGet("rishu-plan"):null)||"Free";
- const sp=$("#settingsPlan");if(sp)sp.textContent=plan;
- const ut=$("#usageText");if(ut)ut.textContent=plan==="Free"?"18 of 100 messages used this month":"Plenty of room left this month";
+ renderPlans();
 })();
+
+document.addEventListener("click",e=>{const n=e.target.closest("[data-settings-note]");
+  if(n)toast(n.dataset.settingsNote+" — managed on this device in the demo; full controls arrive with the connected app")});
+document.addEventListener("rishu:library-add",e=>{});

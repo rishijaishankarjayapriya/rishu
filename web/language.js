@@ -306,7 +306,7 @@ const LATIN={
  hinglish:["kya","nahi","mera","meri","mujhe","chahiye","karo","karna","bhai","aaj","abhi","kaise","kyun","acha","accha","theek","bolo","batao","karunga","yaar","matlab","phir","lekin","kal"],
  es:["hola","gracias","quiero","por favor","mañana","hoy","planifica","recuerda","qué","cómo","buenos","recuérdame"],
  fr:["bonjour","merci","je veux","s'il vous plaît","demain","aujourd'hui","rappelle","planifie","comment","souviens"]};
-function countWords(text,words){const t=" "+text.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu," ")+" ";
+function countWords(text,words){const t=" "+text.toLowerCase().replace(/[\s.,!?;:()"“”]+/gu," ")+" ";
  return words.reduce((n,w)=>n+(t.includes(" "+w+" ")||t.includes(" "+w)?1:0),0)}
 function detect(text){
  text=String(text||"").trim();if(!text)return{code:"en",confidence:0,script:"latin"};
@@ -321,7 +321,8 @@ function detect(text){
  let scores={};for(const[code,words]of Object.entries(LATIN))scores[code]=countWords(text,words);
  const top=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
  if(top&&top[1]>=1)return{code:top[0],confidence:Math.min(0.95,0.45+top[1]*0.18),script:"latin"};
- return{code:"en",confidence:0.4,script:"latin"}}
+ const words=text.split(/\s+/).filter(Boolean).length;
+ return{code:"en",confidence:words>=3?0.62:0.4,script:"latin"}}
 window.RishuLang={LANGUAGES:L,detect,
  strings:code=>L[code]||L.en,
  codes:Object.keys(L),

@@ -123,14 +123,8 @@
     };
     const finish = () => {
       draw(true); alien("celebrate", 1600);
-      try {
-        const key = "rishu-parity-v1";
-        const P = JSON.parse(localStorage.getItem(key) || "{}");
-        P.library = P.library || [];
-        P.library.unshift({ id: Math.random().toString(36).slice(2, 9),
-          name: `${w.name}: ${request}`.slice(0, 70), kind: "document" });
-        localStorage.setItem(key, JSON.stringify(P));
-      } catch {}
+      if (window.RishuParity && RishuParity.addLibrary)
+        RishuParity.addLibrary(`${w.name}: ${request}`.slice(0, 70), "document");
       toast(`${w.name} demo complete ✅`);
     };
     draw(false);

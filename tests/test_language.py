@@ -44,6 +44,17 @@ class DetectLanguageTests(unittest.TestCase):
         self.assertEqual(detect_language("Hola, gracias, planifica mi día mañana").code, "es")
         self.assertEqual(detect_language("Bonjour, merci, planifie ma journée demain").code, "fr")
 
+    def test_marathi_vs_hindi_devanagari(self):
+        # Regression: combining marks must survive word counting, else
+        # Marathi was misdetected as Hindi.
+        self.assertEqual(detect_language("मला मदत हवी आहे").code, "mr")
+        self.assertEqual(detect_language("मुझे कल का प्लान बनाओ").code, "hi")
+
+    def test_clear_english_is_confident(self):
+        d = detect_language("please plan my day tomorrow")
+        self.assertEqual(d.code, "en")
+        self.assertGreaterEqual(d.confidence, 0.45)
+
     def test_bcp47_and_direction(self):
         self.assertEqual(detect_language("வணக்கம்").bcp47, "ta-IN")
         self.assertEqual(detect_language("مرحبا كيف اليوم").direction, "rtl")
