@@ -1,122 +1,126 @@
-# Rishu — Play Store Listing Draft
+# Rishu — Play Store Listing (final copy)
 
-Draft copy for a future Google Play submission. **Not live.** Every claim
-below must be re-checked against the shipped build before submission; delete
-anything that has not shipped by then. See
-[PLAY_STORE_ROADMAP.md](PLAY_STORE_ROADMAP.md) for release gates.
+Copy-paste-ready listing for Google Play. Every claim below is written to
+match the current build: a local-first / demo personal AI companion. Do not
+add claims (live connectors, real cloud AI, voice quality, user counts,
+ratings) until they ship and are verified in the submitted build. Console
+form answers live in [PLAY_CONSOLE_ANSWERS.md](PLAY_CONSOLE_ANSWERS.md).
 
 ## App identity
 
-- **App name / title:** Rishu — Personal AI Agent
-  (verify length and uniqueness in Play Console at submission)
-- **Package name:** `com.rishijaishankarjayapriya.rishu`
-- **Developer:** Rishi Jaishankar Jayapriya
-- **Category:** Productivity (primary). Consider Tools as alternate; pick one
-  in Play Console based on the final feature set.
-- **Tags/keywords (for listing copy, not keyword stuffing):** personal AI
-  assistant, AI agent, memory, reminders, daily briefing, task planner,
-  voice assistant, productivity
-- **Contact / support:** via GitHub profile
-  https://github.com/rishijaishankarjayapriya (set the Play Console support
-  email at submission; do not publish a personal inbox in this repo)
-- **Privacy policy URL:** to be hosted publicly before submission; source
-  text is [../PRIVACY.md](../PRIVACY.md)
-
-## Short description (≤ 80 characters)
-
-> Your personal AI agent with memory, briefings, and permission-gated tools.
-
-Count and trim in Play Console; keep it truthful to the shipped build.
-
-## Full description (draft)
-
-> **Meet Rishu — your personal AI agent.**
->
-> Rishu remembers what you ask it to, plans multi-step tasks, and prepares a
-> calm daily briefing — while asking your permission before anything
-> consequential happens. No silent actions. No memory you cannot see.
->
-> **Memory you control**
-> Tell Rishu what matters — preferences, facts, routines — and it recalls them
-> across conversations. View everything it remembers, edit it, or delete it
-> at any time.
->
-> **Tools behind permission gates**
-> When a task involves scheduling, writing, or sending, Rishu shows you
-> exactly what it plans to do and waits for your approval.
->
-> **Proactive briefings & reminders**
-> Start the day with a briefing built from your tasks and memory, and let
-> Rishu remind you about what you scheduled — only what you scheduled.
->
-> **A character of its own**
-> Rishu is an original ultra-cute cream-mint plush alien with a gold star
-> antenna, huge purple-brown eyes, pink blush and a pastel lavender-pink
-> hoodie, with a consistent, friendly personality,
-> built to feel like a capable companion rather than a blank text box.
->
-> **Private by design**
-> Your memory and tasks are stored on your device. Rishu has no ads and does
-> not sell your data. Optional features that need the microphone or
-> notifications ask first, at the moment you use them.
->
-> Rishu is actively developed. Features are added carefully, with the same
-> rule throughout: useful first, honest always, and your permission before
-> Rishu acts.
-
-Pre-submission edits required: remove or adjust any paragraph whose feature
-is not in the submitted build (especially voice/provider claims), and add
-only store-compliant language about pricing/subscriptions if that ever
-applies.
-
-## Data safety draft (verify against the shipped build)
-
-| Question | Draft answer (v0.1 design) |
+| Field | Value |
 | --- | --- |
-| Data collected | None transmitted to the developer in the local-first design. Memory/tasks stay on device. |
-| Data shared | None. If an opt-in LLM provider ships, prompts sent to that provider must be disclosed here before release. |
-| Microphone | Used only for voice input at the moment of use; not recorded in background. Disclose per Play's current form if audio leaves the device for transcription. |
-| Notifications | Local reminders/briefings the user scheduled. |
-| Encryption in transit | N/A for local-only; required disclosure update if any network feature ships. |
-| Data deletion | In-app: delete memory entries; uninstall removes local data. Provide a deletion path consistent with Play's current requirements if accounts ever ship. |
+| Title (24 / 30 chars) | `Rishu: Personal AI Agent` |
+| Package name | `com.rishijaishankarjayapriya.rishu` |
+| Developer | Rishi Jaishankar Jayapriya |
+| Category | **Productivity** |
+| Contains ads | No |
+| In-app purchases | Yes — subscriptions (Plus / Pro, via Google Play Billing) |
+| Contact | Via GitHub: https://github.com/rishijaishankarjayapriya (set the Play Console support email at submission; do not publish a personal inbox in this repo) |
+| Privacy policy | `web/privacy.html` in this repo — host it at a stable public URL before submission (see "Privacy policy URL" below) and paste that URL into Play Console → Store listing → Privacy policy, and link it in-app |
 
-This table is a drafting aid, not legal advice. Complete the Play Console
-data-safety form from the actual build's behaviour and the hosted privacy
-policy, and keep all three consistent.
+### Tags (Play Console tag picker — choose up to 5 closest matches)
 
-## Content rating notes
+Productivity · Personal assistant · Task management · Reminders ·
+AI assistant. (Play tags are picked from Google's fixed list in the
+console; pick the nearest equivalents offered at submission time. Keywords
+for the description text, used naturally, not stuffed: personal AI
+assistant, AI companion, memory, daily briefing, goals, reminders,
+permission-first.)
 
-- Expected: general-audience productivity app; no user-generated public
-  content, no social features, no ads in the current design.
-- Complete the Play content-rating questionnaire honestly at submission,
-  including any AI-generated-content questions Play asks at that time.
-- If a real LLM provider ships, implement Play's then-current requirements
-  for AI-generated content (e.g. in-app reporting) before submitting.
+## Short description (73 / 80 characters)
 
-## Screenshot shot list (capture from the real app)
+```
+Your cute AI companion with memory, briefings and permission-first tools.
+```
 
-1. Chat home with Rishu character and a helpful exchange.
-2. Memory view: "everything Rishu remembers," with delete control visible.
-3. Approval prompt: a gated action asking permission, clearly worded.
-4. Daily briefing screen.
-5. Tasks/reminders list with a recurring briefing.
-6. Voice input state (only if voice ships in that build).
-7. Settings / privacy screen showing local-first controls.
-8. Feature graphic: character art (`assets/character.svg` as source —
-   cream-mint alien, gold star antenna, pastel hoodie) on a warm pastel
-   background with the app name — no store badges or claims baked in.
+## Full description (2,169 / 4,000 characters — paste exactly)
 
-Capture at Play's required sizes at submission time; do not submit mockups as
-screenshots. `assets/app-mockup.svg` is a design reference, not a screenshot.
+```
+Meet Rishu — your cute personal AI companion. Rishu is an original cream-mint plush alien with a gold star antenna, here to help you remember, plan and stay gently on top of your day.
 
-## Release checklist
+CHAT WITH MEMORY YOU CONTROL
+Tell Rishu what matters — preferences, facts, routines — and it recalls them in later chats. Everything Rishu remembers is stored on your device, and you can view, edit or delete any memory at any time. No memory you cannot see.
 
-- [ ] Listing copy matches shipped features; short description within limit
-- [ ] Screenshots + feature graphic from the real build, correct sizes
-- [ ] Icon: adaptive icon generated from `web/icons/` source art
-- [ ] Privacy policy hosted at a public URL; linked in listing and in app
-- [ ] Data-safety form and content rating completed from actual behaviour
-- [ ] Signed AAB, `versionCode` incremented, target API verified current
-- [ ] Permissions audited: microphone/notifications only, with rationale UI
-- [ ] Internal → closed → production track progression per roadmap
-- [ ] Release notes honest and specific; staged rollout configured
+YOUR DAY, GENTLY PLANNED
+Start with a calm daily briefing built from your tasks and goals, keep goals with visible progress, and get reminders for exactly what you scheduled — nothing more, no noise.
+
+PERMISSION-FIRST, ALWAYS
+Rishu asks before anything consequential. Connector screens (Gmail, Calendar, Drive, Spotify and more) are a preview in this version: nothing is accessed until you explicitly connect an account, and when connectors go live Rishu will ask for your approval before sending, changing or deleting anything.
+
+PRIVATE BY DESIGN
+Local-first storage, no Rishu account, no ads, no analytics, and your data is never sold. Microphone and notification permissions are opt-in and requested only when you use voice input or schedule a reminder. Delete a single memory in the app, or clear app storage / uninstall to remove everything.
+
+FREE TO START, PLUS & PRO WHEN YOU WANT MORE
+Free includes 100 messages and 100 memories a month. Plus (₹299/month or ₹2,499/year) raises limits and adds voice minutes. Pro (₹699/month or ₹5,999/year) adds the highest limits, all integrations and priority. Subscriptions are billed through Google Play, you can cancel anytime in Google Play, and cancelling never deletes your memory or data. Fair-use limits apply to "unlimited" features.
+
+HONEST AND IN ACTIVE DEVELOPMENT
+Rishu is an early, actively developed app. Features marked demo or preview in the app are exactly that, and the core experience runs on your device. New capabilities are added carefully, with the same rule throughout: useful first, honest always, and your permission before Rishu acts.
+
+Rishu is an original character and product by Rishi Jaishankar Jayapriya, not affiliated with any other AI assistant.
+```
+
+Character count verified by script against the block above (2,169 chars);
+re-check the Play Console counter after pasting (must read ≤ 4,000).
+
+## Graphic assets (`store-assets/`)
+
+Generated with PIL by `store-assets/generate_store_assets.py` from
+`assets/media-generation-create-an-ultra-cute-original-0-5be160f4-36bd-4fc2-8b44-de6fc44a428c.webp`
+(the ultra-cute cream-mint alien). Character is kept centred in the safe
+zone of every asset.
+
+| File | Size | Use |
+| --- | --- | --- |
+| `store-assets/icon-512.png` | 512×512 | Play Store listing icon (32-bit PNG) |
+| `store-assets/feature-graphic-1024x500.png` | 1024×500 | Feature graphic — character + "Rishu" + tagline, no claims/badges |
+| `store-assets/screenshot-1-chat-1080x1920.png` | 1080×1920 | Phone screenshot — chat (**mockup**, see below) |
+| `store-assets/screenshot-2-feed-goals-1080x1920.png` | 1080×1920 | Phone screenshot — feed / goals (**mockup**) |
+| `store-assets/screenshot-3-connectors-1080x1920.png` | 1080×1920 | Phone screenshot — connectors (**mockup**) |
+| `store-assets/screenshot-4-plans-1080x1920.png` | 1080×1920 | Phone screenshot — plans (**mockup**) |
+| `store-assets/adaptive-icon-foreground.png` | 432×432 | Adaptive icon foreground (transparent; character badge inside central safe zone). Pair with background colour `#DFF6EA` in the adaptive-icon XML |
+| `store-assets/splash.png` | 1080×1920 | Splash screen (character centred, clear of crop zones) |
+
+> **Screenshots are mockups.** The four phone screenshots are clean UI
+> mockups drawn with PIL (character art + text) for listing preparation.
+> Before production submission, replace each one with a real device capture
+> of the shipped build at 1080×1920 (or the device's native 9:16-ish
+> resolution), showing the same four screens: chat, feed/goals, connectors,
+> plans. Do not submit mockups as if they were captures. The icon, feature
+> graphic, adaptive icon and splash are final art and can ship as-is.
+
+## Privacy policy URL
+
+- Source: [`web/privacy.html`](../web/privacy.html) — standalone page, no
+  external assets, accurate for the local-first build (local storage, no
+  data sale, mic/notifications opt-in, subscriptions via Play Billing,
+  contact via GitHub, deletion instructions).
+- **Link note:** Play requires a public HTTPS URL. When the site is
+  deployed (GitHub Pages), the URL will be
+  `https://rishijaishankarjayapriya.github.io/rishu/web/privacy.html`
+  (adjust to the actual deployed path), or host the same file at a
+  top-level `privacy.html` for
+  `https://rishijaishankarjayapriya.github.io/rishu/privacy.html`.
+  Verify the URL loads in a private/incognito window, then paste it into
+  Play Console and link it from inside the app (Settings → Privacy).
+  Keep `PRIVACY.md`, `web/privacy.html` and the Data safety form in sync —
+  change all three together.
+
+## Release notes (first release, draft)
+
+```
+First release of Rishu: chat with on-device memory you can view and
+delete, daily briefings, goals and reminders, permission-first design,
+and optional Plus/Pro subscriptions via Google Play. Connectors are a
+preview in this version. Thank you for trying Rishu!
+```
+
+## Pre-submission checklist (listing only)
+
+- [ ] Title ≤ 30 chars, short description ≤ 80, full description ≤ 4,000 (console counters)
+- [ ] Every claim in the copy matches the submitted build; demo/preview features labelled as such
+- [ ] Screenshots replaced with real device captures (mockups removed)
+- [ ] Icon 512×512 and feature graphic 1024×500 uploaded from `store-assets/`
+- [ ] Privacy policy URL live, public, and linked in console + in-app
+- [ ] Category = Productivity; tags chosen; ads = No; in-app purchases declared
+- [ ] Data safety, content rating, target audience and app access completed per [PLAY_CONSOLE_ANSWERS.md](PLAY_CONSOLE_ANSWERS.md)
