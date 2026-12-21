@@ -124,7 +124,7 @@
       const on = !!P.connectors[c.id];
       return `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
         <div class="connector-head">
-          <span class="connector-ico" aria-hidden="true">${c.icon}</span>
+          <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
           <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Connected (demo)' : "Not connected"}</span>
         </div>
@@ -151,7 +151,7 @@
   function openConnectorModal(c) {
     pendingConnector = c;
     const m = $("#connectorModal"); if (!m) return;
-    $("#connectorModalIcon").textContent = c.icon;
+    $("#connectorModalIcon").innerHTML = RishuIcon(c.icon);
     $("#connectorModalIcon").style.setProperty("--c", c.color);
     $("#connectorModalTitle").textContent = `Connect ${c.name}`;
     $("#connectorModalText").textContent =
@@ -193,7 +193,7 @@
   function renderSpaces() {
     const g = $("#spacesGrid"); if (!g) return;
     g.innerHTML = P.spaces.map((s) => `<article class="card glass space-card">
-      <h3>${s.icon} ${esc(s.name)}</h3><p class="muted">${esc(s.desc)}</p>
+      <h3>${esc(s.name)}</h3><p class="muted">${esc(s.desc)}</p>
       <p class="muted small">${s.count} entr${s.count === 1 ? "y" : "ies"}${s.sample ? " · sample space" : ""}</p>
       <div class="row"><button class="btn primary small" data-space-open="${s.id}">Open</button>
       <button class="btn ghost small" data-space-add="${s.id}">+ Log entry</button></div></article>`).join("");
@@ -313,7 +313,7 @@
     else if ((b = on("[data-space-open]"))) { const s = P.spaces.find((x) => x.id === b.dataset.spaceOpen);
       const d = $("#spaceDetail");
       if (s && d) { d.hidden = false;
-        d.innerHTML = `<p class="eyebrow">Space</p><h3>${s.icon} ${esc(s.name)}</h3>
+        d.innerHTML = `<p class="eyebrow">Space</p><h3>${esc(s.name)}</h3>
           <p class="muted">${esc(s.desc)}. ${s.count} entries logged. Rishu keeps this updated and nudges you in chat.</p>
           <div class="row"><button class="btn primary small" data-space-add="${s.id}">+ Log entry</button>
           <button class="btn ghost small" data-space-ask="${esc(s.name)}">Ask Rishu about it</button></div>`;
