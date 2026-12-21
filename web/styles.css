@@ -436,3 +436,32 @@ body{letter-spacing:-.005em}
   .composer .icon-only{display:none}
   .composer #voiceNoteBtn{display:block}
 }
+
+/* ---------- v4 compact character ---------- */
+.avatar-wrap img{width:62px;height:62px;border-radius:20px}
+.brand h1{font-size:31px}
+.hero{grid-template-columns:262px 1fr;padding:28px 32px}
+.stage3d{width:min(248px,72vw);height:262px;border-radius:30px}
+.stage-slot .stage3d{width:min(220px,64vw);height:232px}
+.onboarding-slot .stage3d{width:min(190px,58vw);height:200px}
+.stage-slot img,.onboarding-slot img{width:150px;height:150px;object-fit:contain}
+.paywall-img{width:104px;height:104px;object-fit:contain}
+.feed-img{width:58px;height:58px;object-fit:contain}
+.sheet>img{width:92px;height:92px;object-fit:contain}
+.more-sheet>img{width:64px;height:64px}
+.sk-img{width:110px;height:110px;object-fit:contain}
+.msg.rishu small::before{width:20px;height:20px}
+.composer{border-radius:26px;padding:6px}
+.bottom-nav button .nav-ico{font-size:21px}
+@media(max-width:980px){.hero{grid-template-columns:232px 1fr}.stage3d{height:244px}}
+@media(max-width:860px){
+  .mobile-brand img{width:42px;height:42px;border-radius:15px}
+  .hero{padding:20px 18px 22px;gap:12px}
+  .stage3d{width:min(196px,56vw);height:206px}
+  .hero h3{font-size:31px}
+  .outfit-bar{justify-content:center}
+  .chat{padding:14px}
+  .composer{border-radius:24px}
+  .bottom-nav{left:10px;right:10px;border-radius:26px}
+  .bottom-nav button{min-height:56px;font-size:11px}
+}
