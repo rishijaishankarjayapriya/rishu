@@ -256,6 +256,52 @@ def create_app(orchestrator: AgentOrchestrator | None = None,
         except (OAuthError, ApprovalRequired, KeyError) as exc:
             raise _conn_error(exc) from exc
 
+    # -- Workflows: real local + connector execution, honest prepare-only --
+    from .workflows import WorkflowEngine
+
+    workflows = WorkflowEngine(connector_service=connectors)
+    app.state.workflows = workflows
+
+    @app.get("/workflows")
+    def list_workflows() -> list:
+        return workflows.catalog()
+
+    @app.post("/workflows/{kind}/run")
+    def run_workflow(kind: str, payload: dict | None = None) -> dict:
+        payload = payload or {}
+        try:
+            return workflows.run(kind, str(payload.get("request", "")),
+                                 payload.get("params", {}),
+                                 str(payload.get("user_id", "default")))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/workflows/runs")
+    def workflow_runs(limit: int = 50) -> list:
+        return workflows.history(limit)
+
+    @app.post("/workflows/runs/{run_id}/approve")
+    def approve_workflow(run_id: str, payload: dict | None = None) -> dict:
+        payload = payload or {}
+        try:
+            return workflows.approve(
+                run_id, str(payload.get("user_id", "default")))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/workflows/runs/{run_id}/decline")
+    def decline_workflow(run_id: str) -> dict:
+        try:
+            return workflows.decline(run_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
     return app
 
 

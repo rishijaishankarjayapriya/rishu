@@ -212,10 +212,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- DO ANYTHING: A-Z WORKFLOWS -->
     <section class="view" id="view-do" aria-labelledby="tab-do">
       <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
-        <p class="muted">Workflow previews (demo). These local demos show the steps Rishu will take and where it will ask for approval. They do not book, order, send, call or charge anything in this version.</p>
+        <p class="muted">Local workflows run for real on this device. Email, Calendar, Files and Music run through your free backend when connected. Booking, order, payment and call workflows are prepare-only briefs — Rishu never fakes a completion.</p>
         <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
           <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
       <article class="card glass" id="workflowPanel" hidden></article>
+      <article class="card glass"><p class="eyebrow">Run history</p><h3>Recent workflow runs</h3><div id="workflowHistory"></div></article>
       <div class="grid two" id="workflowGrid"></div>
       <div class="grid two">
         <article class="card glass"><p class="eyebrow">Wallet</p><h3>Payments, approval-first</h3>

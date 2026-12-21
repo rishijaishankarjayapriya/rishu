@@ -1,7 +1,12 @@
 "use strict";
-/* Rishu A-Z workflows — every process a premium companion can do, as honest
-   local demo flows: prepare -> approval gate (external/payment) -> result.
-   Nothing here fakes a real booking, order, send, call, or charge. */
+/* Rishu A-Z workflows — real execution where ₹0 allows it:
+   - connector workflows (email/calendar/files/music) run through the
+     owner's free OAuth backend when connected; writes need approval.
+   - local workflows do real on-device work (tasks/reminders/documents/
+     plans saved to this device + Library).
+   - prepare-only workflows (booking/order/payment/call/post) build a
+     structured brief and stop — nothing is faked as completed.
+   Every run is kept in local run history. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
@@ -10,40 +15,49 @@
     t.classList.add("show"); clearTimeout(t._h);
     t._h = setTimeout(() => t.classList.remove("show"), 3400); };
   const alien = (st, ms) => { if (window.Rishu3D) Rishu3D.setState(st, ms); };
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const R = window.RishuResilience;
+  const readJSON = (k, d) => { try { return R ? R.readJSON(k, d)
+    : JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const writeJSON = (k, v) => { try { if (R) R.writeJSON(k, v);
+    else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+  /* mode: connector | local | prepare ; connector id for backend calls */
   const W = [
-    ["shopping","Shopping","🛍️","commerce","Compare options within budget, checkout only after approval",1,1,"Headphones under ₹3,000"],
-    ["flights","Flights","✈️","travel","Search, compare times/prices, book only after approval",1,1,"Chennai → Dubai, next Friday"],
-    ["hotels","Hotels & stays","🏨","travel","Compare full-stay price, book only after approval",1,1,"2 nights in Bengaluru, near MG Road"],
-    ["restaurants","Restaurant booking","🍽️","food","Find a real table, reserve only after approval",1,0,"Table for 4, Saturday 8pm"],
-    ["food","Food delivery","🍔","food","Build cart, review total, order only after approval",1,1,"Biryani + raita under ₹400"],
-    ["groceries","Groceries","🧺","food","List from memory, pick slot, order only after approval",1,1,"Weekly essentials restock"],
-    ["travel","Trip planning","🗺️","travel","Flights, stays and a day-by-day itinerary",1,1,"3-day Pondicherry trip"],
-    ["documents","Documents & decks","📄","create","Outline, draft, design, save to Library",0,0,"Pitch deck for my startup"],
-    ["research","Research & search","🔎","knowledge","Search, cross-check, cited summary",1,0,"Best budget phone cameras 2026"],
-    ["image","Image generation","🎨","create","Prompt, generate, refine, save to Library",0,0,"Poster for my bakery"],
-    ["video","Video generation","🎬","create","Script, scenes, voice, subtitles",0,0,"30s reel about my app"],
-    ["audio","Voice & audio","🎙️","create","Voice notes, narration, podcast drafts",0,0,"Narrate my morning briefing"],
-    ["messaging","Messaging","💬","comms","Draft in your tone, send only after approval",1,0,"Message Amma: reaching by 9"],
-    ["calls","Calls","📞","comms","Talking points first, call only after approval",1,0,"Call the clinic for an appointment"],
-    ["notifications","Notifications","🔔","comms","Triggers, quiet hours, preview",0,0,"Alert me on price drops"],
-    ["wallet","Wallet & payments","👛","commerce","Methods, limits, approve every payment",1,1,"Review my payment methods"],
-    ["browser","Browser tasks","🌐","agent","Browse and act, pause at logins/payments",1,0,"Check my application status"],
-    ["email","Email","✉️","comms","Search, summarize, draft, send after approval",1,0,"Summarize today's important mail"],
-    ["calendar","Calendar","📅","agent","Find a slot, draft invite, create after approval",1,0,"Meeting with mentor tomorrow"],
-    ["music","Music","🎵","media","Playlists for mood, focus and workouts",1,0,"Focus playlist, Tamil + lo-fi"],
-    ["social","Social posting","📸","media","Draft, design, publish only after approval",1,0,"Post today's reel at 7:30pm"],
-    ["files","Files & drive","📁","knowledge","Search, summarize, organize, share after approval",1,0,"Find my resume and summarize"],
-    ["health","Health & fitness","💚","life","Activity, sleep, patterns, gentle plans",0,0,"Review my sleep this week"],
-    ["finance","Money & budget","💰","life","Spending, budget, savings plan",0,0,"Where did money go this month?"],
-    ["learning","Learning & study","📚","life","Study plan, practice, quizzes, progress",0,0,"Learn LangGraph in 14 days"],
-    ["home","Smart home","🏠","life","Devices and routines, confirm every change",1,0,"Turn on living-room lights"]
-  ].map(([kind, name, icon, cat, desc, external, payment, example]) =>
-    ({ kind, name, icon, cat, desc, external: !!external, payment: !!payment, example }));
+    ["shopping","Shopping","🛍️","commerce","Compare options within budget, checkout only after approval","prepare",null,"Headphones under ₹3,000"],
+    ["flights","Flights","✈️","travel","Search, compare times/prices, book only after approval","prepare",null,"Chennai → Dubai, next Friday"],
+    ["hotels","Hotels & stays","🏨","travel","Compare full-stay price, book only after approval","prepare",null,"2 nights in Bengaluru, near MG Road"],
+    ["restaurants","Restaurant booking","🍽️","food","Find a real table, reserve only after approval","prepare",null,"Table for 4, Saturday 8pm"],
+    ["food","Food delivery","🍔","food","Build cart, review total, order only after approval","prepare",null,"Biryani + raita under ₹400"],
+    ["groceries","Groceries","🧺","food","Build your list locally, saved on device","local",null,"Milk, eggs, rice, vegetables"],
+    ["travel","Trip planning","🗺️","travel","Day-by-day itinerary saved to Library","local",null,"3-day Pondicherry trip"],
+    ["documents","Documents & decks","📄","create","Outline + draft saved to Library","local",null,"Pitch deck for my startup"],
+    ["research","Research & search","🔎","knowledge","Research-lite plan + your saved memories (no live web)","local",null,"Best budget phone cameras 2026"],
+    ["image","Image generation","🎨","create","Prompt crafted + saved; generation needs a model","local",null,"Poster for my bakery"],
+    ["video","Video generation","🎬","create","Script + scenes saved to Library","local",null,"30s reel about my app"],
+    ["audio","Voice & audio","🎙️","create","Narration script saved to Library","local",null,"Narrate my morning briefing"],
+    ["messaging","Messaging","💬","comms","Draft in your tone, send only after approval","prepare",null,"Message Amma: reaching by 9"],
+    ["calls","Calls","📞","comms","Talking points first, call only after approval","prepare",null,"Call the clinic for an appointment"],
+    ["notifications","Notifications","🔔","comms","Real reminder saved on this device","local",null,"Alert me at 9:30pm to plan tomorrow"],
+    ["wallet","Wallet & payments","👛","commerce","Methods, limits, approve every payment","prepare",null,"Review my payment methods"],
+    ["browser","Browser tasks","🌐","agent","Browse and act, pause at logins/payments","prepare",null,"Check my application status"],
+    ["email","Email","✉️","comms","Real Gmail via your backend; send after approval","connector","gmail","Summarize today's important mail"],
+    ["calendar","Calendar","📅","agent","Real Calendar via your backend; create after approval","connector","calendar","Meeting with mentor tomorrow"],
+    ["music","Music","🎵","media","Real Spotify via your backend; playlists after approval","connector","spotify","Focus playlist, Tamil + lo-fi"],
+    ["social","Social posting","📸","media","Draft, design, publish only after approval","prepare",null,"Post today's reel at 7:30pm"],
+    ["files","Files & drive","📁","knowledge","Real Drive via your backend; create after approval","connector","drive","Find my resume and summarize"],
+    ["health","Health & fitness","💚","life","Gentle plan + task saved on device","local",null,"Review my sleep this week"],
+    ["finance","Money & budget","💰","life","Budget split computed locally","local",null,"Budget ₹30,000 this month"],
+    ["learning","Learning & study","📚","life","Study plan with real daily tasks","local",null,"Learn LangGraph in 14 days"],
+    ["home","Smart home","🏠","life","Devices and routines, confirm every change","prepare",null,"Turn on living-room lights"]
+  ].map(([kind, name, icon, cat, desc, mode, connector, example]) =>
+    ({ kind, name, icon, cat, desc, mode, connector, example }));
 
   window.RishuWorkflows = W;
   const CAT_COLOR = { commerce:"#e4572e", travel:"#2f7fd0", food:"#d99a2b", create:"#7c5cd6",
     knowledge:"#159a7c", comms:"#e0526e", media:"#c44fd6", life:"#1faa59", agent:"#b07d3c" };
+  const MODE_LABEL = { connector: "real via backend", local: "real on device",
+    prepare: "prepare only" };
   const quick = $("#quickGrid");
   const FEATURED = ["email","calendar","shopping","flights","documents","research","image","music"];
   const tile = (w, i) =>
@@ -67,7 +81,7 @@
     const q = filter.toLowerCase();
     grid.innerHTML = W.filter((w) => !q || (w.name + w.cat + w.desc).toLowerCase().includes(q))
       .map((w) => `<article class="card glass workflow-card">
-        <p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.cat)}${w.payment ? " · payment approval" : w.external ? " · approval first" : ""}</p>
+        <p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.cat)} · ${MODE_LABEL[w.mode]}</p>
         <h3>${esc(w.name)}</h3><p class="muted">${esc(w.desc)}</p>
         <div class="row"><button class="btn primary small" data-workflow="${w.kind}">Start</button>
         <span class="muted small">“${esc(w.example)}”</span></div></article>`).join("")
@@ -75,20 +89,174 @@
   }
   $("#workflowSearch")?.addEventListener("input", (e) => render(e.target.value));
 
+  /* ---------------- run history (local, real) ---------------- */
+  const HIST_KEY = "rishu-workflow-runs-v1";
+  const history = () => { const h = readJSON(HIST_KEY, []);
+    return Array.isArray(h) ? h : []; };
+  function record(run) {
+    const h = history(); h.unshift(run);
+    writeJSON(HIST_KEY, h.slice(0, 50)); renderHistory();
+  }
+  function renderHistory() {
+    const box = $("#workflowHistory"); if (!box) return;
+    const h = history();
+    box.innerHTML = h.length ? `<ul class="list">${h.slice(0, 8).map((r) =>
+      `<li><span>${r.status === "completed" ? "✅" : r.status === "prepared"
+        ? "📝" : r.status === "unavailable" ? "🔌" : r.status === "failed"
+        ? "⚠️" : "○"} <strong>${esc(r.kind)}</strong> — ${esc(r.request)}</span>
+       <span class="tag">${esc(r.status)}</span></li>`).join("")}</ul>`
+      : `<p class="muted">No workflow runs yet. Start one above — history stays on this device.</p>`;
+  }
+
+  /* ---------------- local store helpers ---------------- */
+  function mainState() { const s = readJSON("rishu-demo-v1", {});
+    return s && typeof s === "object" ? s : {}; }
+  function saveMain(s) { writeJSON("rishu-demo-v1", s); }
+  function addTask(text) { const s = mainState();
+    s.tasks = Array.isArray(s.tasks) ? s.tasks : [];
+    s.tasks.unshift({ id: uid(), text: text.slice(0, 200), done: false });
+    saveMain(s); }
+  function addReminder(text, time) { const s = mainState();
+    s.reminders = Array.isArray(s.reminders) ? s.reminders : [];
+    s.reminders.unshift({ id: uid(), text: text.slice(0, 200),
+      time: time || "09:00" }); saveMain(s); }
+  function saveLibrary(name) { if (window.RishuParity?.addLibrary)
+    RishuParity.addLibrary(name.slice(0, 70), "document"); }
+  const amount = (t) => { const m = String(t).match(
+    /(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|crore)?/i);
+    if (!m) return null; const v = parseFloat(m[1].replace(/,/g, ""));
+    return v * ({ k: 1e3, lakh: 1e5, crore: 1e7 }[(m[2] || "").toLowerCase()] || 1); };
+
+  /* ---------------- local executors (real results) ---------------- */
+  function runLocal(w, request, extra) {
+    const s = mainState();
+    switch (w.kind) {
+      case "documents": case "travel": case "video": case "audio": {
+        const title = `${w.name}: ${request}`;
+        saveLibrary(title);
+        return { status: "completed", text:
+          `${w.name} draft created and saved to your Library: “${request}”. ` +
+          (w.kind === "documents" ? "Outline: problem → approach → proof → ask."
+           : w.kind === "travel" ? "Day-by-day itinerary skeleton ready; bookings stay prepare-only."
+           : w.kind === "video" ? "Hook 0-3s, demo, proof, comment-keyword CTA."
+           : "Narration script ready — record it with the voice-note button.") };
+      }
+      case "research": {
+        const words = request.toLowerCase().split(/\W+/).filter((x) => x.length > 2);
+        const hits = (Array.isArray(s.memories) ? s.memories : [])
+          .filter((m) => words.some((x) => String(m.text).toLowerCase().includes(x)));
+        saveLibrary(`Research: ${request}`);
+        return { status: "completed", text:
+          `Research-lite plan saved (no live web / paid API): define criteria → ` +
+          `collect 3+ sources → cross-check → cited summary. ` +
+          (hits.length ? `Your saved memories mention: ${hits.map((h) => h.text).join("; ")}`
+                       : "No matching saved memories yet.") };
+      }
+      case "learning": {
+        const days = Math.min(30, parseInt((request.match(/(\d+)\s*day/) || [])[1] || "14", 10));
+        for (let d = days; d >= 1; d--)
+          addTask(`Day ${d}: ${request} — 25-min session + recall`);
+        return { status: "completed", text:
+          `${days} daily study tasks created in Today. Day 1 starts now da 💪` };
+      }
+      case "finance": {
+        const amt = amount(extra) || amount(request);
+        if (!amt) return { status: "completed", text:
+          "Monthly amount sollunga (e.g. ₹30,000) — split locally pannuren. No bank connected." };
+        const f = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+        return { status: "completed", text:
+          `${f(amt)} split: needs ${f(amt * .5)} · wants ${f(amt * .3)} · savings ${f(amt * .2)} (50/30/20, computed on device).` };
+      }
+      case "health":
+        addTask(`Health: ${request} — gentle 10-minute start today`);
+        return { status: "completed", text:
+          "Gentle plan saved as a task: fixed sleep/wake, 10-min walk, water before meals, review in 7 days. General wellness only, not medical advice." };
+      case "notifications": {
+        const time = (request.match(/(\d{1,2}:\d{2})/) || [])[1] || "09:00";
+        addReminder(request, time);
+        return { status: "completed", text:
+          `Reminder saved on this device for ${time}. Alarm firing needs the Android notification build.` };
+      }
+      case "groceries": {
+        const items = request.split(/[,+]/).map((x) => x.trim()).filter((x) => x.length > 1);
+        saveLibrary(`Groceries: ${items.join(", ")}`);
+        return { status: "completed", text:
+          `List saved (${items.length} items): ${items.join(", ")}. Ordering needs a connected store — not faked.` };
+      }
+      case "image":
+        saveLibrary(`Image prompt: ${request}`);
+        return { status: "completed", text:
+          `Prompt saved: “${request}, bright, clean composition”. Image generation needs a connected model — not faked.` };
+      default:
+        return { status: "prepared", text: prepareText(w, request, extra) };
+    }
+  }
+
+  function prepareText(w, request, extra) {
+    const amt = amount(extra) || amount(request);
+    return `Brief prepared for “${request}”${amt ? ` (budget ₹${amt.toLocaleString("en-IN")})` : ""}. ` +
+      `Checklist: confirm details → compare 2-3 options → check total incl. taxes/fees → approve explicitly. ` +
+      `Prepare-only: no booking, order, payment, call, message or post was made — ` +
+      `this needs a connected service. Brief saved to Library + history.`;
+  }
+
+  /* ---------------- connector executors (real backend) ---------------- */
+  const backendUrl = () => { try {
+    return (localStorage.getItem("rishu-backend-url") || "").replace(/\/$/, "");
+  } catch { return ""; } };
+  async function connectorState(id) {
+    const base = backendUrl(); if (!base) return "no_backend";
+    const r = await fetch(`${base}/connectors?user_id=default`);
+    if (!r.ok) throw new Error("backend " + r.status);
+    const list = await r.json();
+    return (list.find((c) => c.id === id) || {}).state || "unknown";
+  }
+  const READ = { email: ["list_messages", {}], calendar: ["list_events", {}],
+    files: ["list_files", {}], music: ["top_tracks", {}] };
+  async function runConnector(w, request, extra) {
+    const base = backendUrl();
+    let state;
+    try { state = await connectorState(w.connector); }
+    catch (e) { return { status: "failed",
+      text: `Backend unreachable (${e.message}). Nothing was read or sent.` }; }
+    if (state !== "connected") {
+      saveLibrary(`${w.name} draft: ${request}`);
+      return { status: "unavailable", text:
+        `${w.name} is not connected yet (${state.replace("_", " ")}), so nothing was read or sent. ` +
+        `Set your free backend URL in Connectors and connect ${w.connector}. Draft saved to Library.` };
+    }
+    const [action, params] = READ[w.kind];
+    try {
+      const r = await fetch(`${base}/connectors/${w.connector}/actions/${action}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: "default", params }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || ("backend " + r.status));
+      const count = (data.messages || data.items || data.files || []).length;
+      return { status: "completed", text:
+        `${w.name} real result via your backend (${action}): ${count} item(s) returned. ` +
+        `Writes still need your approval card.` };
+    } catch (e) {
+      return { status: "failed", text: `${w.name} failed: ${e.message}. Nothing was sent.` };
+    }
+  }
+
+  /* ---------------- panel + run ---------------- */
   let current = null;
   function openPanel(w) {
     current = w; alien("happy", 1400);
     panel.hidden = false;
-    panel.innerHTML = `<p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.name)}</p>
+    panel.innerHTML = `<p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.name)} · ${MODE_LABEL[w.mode]}</p>
       <h3>Enna venum? Sollunga</h3>
       <form class="inline-form wrap" id="workflowForm">
         <input id="workflowRequest" value="${esc(w.example)}" aria-label="Your request">
         <input id="workflowBudget" placeholder="Budget / date (optional)" aria-label="Budget or date">
         <button class="btn primary">Rishu, start pannu</button></form>
       <div id="workflowRun"></div>
-      <p class="muted small">Demo flow runs locally. ${w.external || w.payment
-        ? "Rishu pauses for your approval before anything external" + (w.payment ? " or paid" : "") + "."
-        : "Result saves to your Library."} Real integration connects at launch.</p>`;
+      <p class="muted small">${w.mode === "connector"
+        ? "Runs for real through your free backend when connected; writes pause for approval."
+        : w.mode === "local" ? "Runs for real on this device; result saves to Library/Today."
+        : "Prepare-only: Rishu builds the brief and stops — no booking, order, payment, call or post is faked."}</p>`;
     panel.scrollIntoView({ behavior: "smooth" });
     $("#workflowForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -97,43 +265,28 @@
     });
   }
 
-  function run(w, request, extra) {
+  async function run(w, request, extra) {
     const box = $("#workflowRun");
-    const steps = ["Understand request", "Gather options & context",
-      w.payment ? "Review total & wallet" : "Prepare result",
-      w.external || w.payment ? "Your approval" : "Save to Library"];
-    let i = 0, approved = !(w.external || w.payment);
     alien("thinking");
     if (window.RishuParity) RishuParity.delegate(`${w.name}: ${request}`.slice(0, 60));
-    const draw = (done) => {
-      box.innerHTML = `<ul class="list">${steps.map((s, idx) => `<li>
-        <span>${idx < i || done ? "✅" : idx === i ? "⏳" : "○"} ${esc(s)}</span></li>`).join("")}</ul>
-        ${done ? `<div class="msg rishu" style="margin-top:14px"><small>Rishu · result</small>
-          ${esc(w.name)} demo complete for “${esc(request)}”${extra ? ` (${esc(extra)})` : ""}.
-          Production connects the real ${esc(w.cat)} integration — no real booking, order,
-          message or charge was made. Saved a summary to your Library.</div>` : ""}
-        ${!approved && i >= steps.length - 1 && !done ? `<div class="row">
-          <button class="btn primary" id="wfApprove">Approve ${w.payment ? "payment (demo)" : "action (demo)"}</button>
-          <button class="btn ghost" id="wfDecline">Not now</button></div>` : ""}`;
-      const ap = $("#wfApprove"), de = $("#wfDecline");
-      if (ap) ap.addEventListener("click", () => { approved = true; i++; finish(); });
-      if (de) de.addEventListener("click", () => {
-        box.innerHTML = `<p class="muted">Seri, cancelled. Nothing happened — Rishu won't proceed without your yes.</p>`;
-        alien("sad", 1600); });
-    };
-    const finish = () => {
-      draw(true); alien("celebrate", 1600);
-      if (window.RishuParity && RishuParity.addLibrary)
-        RishuParity.addLibrary(`${w.name}: ${request}`.slice(0, 70), "document");
-      toast(`${w.name} demo complete ✅`);
-    };
-    draw(false);
-    const tick = () => {
-      if (i >= steps.length - 1) { draw(false); if (approved) { i++; finish(); } return; }
-      i++; draw(false); setTimeout(tick, 950);
-    };
-    setTimeout(tick, 950);
+    box.innerHTML = `<p class="muted">⏳ Rishu working…</p>`;
+    let out;
+    try {
+      out = w.mode === "connector" ? await runConnector(w, request, extra)
+        : w.mode === "local" ? runLocal(w, request, extra)
+        : (saveLibrary(`${w.name} brief: ${request}`),
+           { status: "prepared", text: prepareText(w, request, extra) });
+    } catch (e) {
+      out = { status: "failed", text: `Failed: ${e.message}. Nothing external happened.` };
+    }
+    record({ id: uid(), kind: w.kind, request, status: out.status,
+             at: Date.now() });
+    box.innerHTML = `<div class="msg rishu" style="margin-top:14px">
+      <small>Rishu · ${esc(out.status)}</small>${esc(out.text)}</div>`;
+    alien(out.status === "failed" ? "sad" : "celebrate", 1600);
+    toast(`${w.name}: ${out.status}`);
   }
+  window.RishuWorkflowRun = run; /* test hook */
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-workflow]");
@@ -143,7 +296,7 @@
         openPanel(w); } }
   });
 
-  /* Wallet + notifications (demo states) */
+  /* Wallet + notifications (honest preview states) */
   const wallet = $("#walletList");
   if (wallet) wallet.innerHTML = [
     ["👛", "No payment method", "preview — nothing can be charged"]]
@@ -167,4 +320,5 @@
     toast("Quiet hours " + (e.target.checked ? "10pm–7am 🌙" : "off")));
 
   render();
+  renderHistory();
 })();
