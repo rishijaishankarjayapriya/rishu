@@ -10,8 +10,9 @@
 [Rishi Jaishankar Jayapriya](https://github.com/rishijaishankarjayapriya).
 It remembers what matters, plans multi-step work, uses tools only behind
 permission gates, runs proactive scheduled tasks, and speaks with a
-consistent character — **Rishu, an original mint plush alien companion**
-(gold antenna orbs, huge glossy eyes, pink blush, navy zip jacket) designed
+consistent character — **Rishu, an original ultra-cute cream-mint plush alien companion
+(single gold star antenna, huge purple-brown eyes, pink blush, pastel
+lavender-pink hoodie)** designed
 from scratch for this project.
 
 [![CI](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml/badge.svg)](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml)
@@ -51,7 +52,7 @@ without asking. Rishu is built around the opposite defaults:
   explicit approval step.
 - **Proactive, not just reactive** — a planner and scheduler turn goals into
   steps and recurring briefings, so Rishu can prepare work before you ask.
-- **A character, not a text box** — Rishu is a living 3D mint plush alien:
+- **A character, not a text box** — Rishu is a living 3D ultra-cute cream-mint plush alien:
   blinking, breathing, head-tracking, talking, thinking, listening,
   celebrating and waving, with outfits and accessories, across web and
   (later) Android.
@@ -83,7 +84,7 @@ Legend: ✅ included · 🧪 scaffolded / in progress · ❌ not yet.
 ## Screenshots & artwork
 
 Original artwork created for this project (no third-party branding). The
-mint alien design is used everywhere Rishu appears — icon, avatar,
+cream-mint alien design — gold star antenna, pastel lavender-pink hoodie — is used everywhere Rishu appears — icon, avatar,
 onboarding, chat, paywall, feed and store assets:
 
 | Character | App mockup | Architecture |
