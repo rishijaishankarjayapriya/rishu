@@ -293,12 +293,12 @@ simulated; no real payment happens yet.
 | | Free | Plus ⭐ | Pro |
 | --- | --- | --- | --- |
 | Price | ₹0 | ₹299/mo · ₹2,499/yr (save 30%) | ₹699/mo · ₹5,999/yr (save 28%) |
-| Messages / month | 100 | 2,000 | Unlimited* |
-| Memory | 100 items | 5,000 items | Unlimited |
-| Voice | 30 min/mo | 600 min/mo | Unlimited* |
-| Proactive tasks | 3 | 25 | Unlimited |
-| Integrations | 1 | 10 | All |
-| Priority | Standard | Priority | Highest + early access |
+| Messages / month | 30 | 2,000 | Unlimited* |
+| Memory | 50 items | 5,000 items | Unlimited |
+| Voice | 10 min/mo | 600 min/mo | Unlimited* |
+| Proactive tasks | 1 | 25 | Unlimited |
+| Integrations | 0 (previews only) | 10 | All |
+| Priority / speed | Standard speed | Priority | Highest + early access |
 
 Cancel anytime; access runs to period end and **your memory is never
 deleted on downgrade**.

@@ -329,7 +329,7 @@ def shot_connectors():
 def shot_plans():
     img = screen_base("Free to start", "Plus and Pro when you want more — cancel anytime.")
     app_header(img, "Plans", "Via Google Play Billing")
-    plans = [("Free", "₹0", "100 messages/mo • 100 memories", WHITE, INK, False),
+    plans = [("Free", "₹0", "30 messages/mo • 50 memories", WHITE, INK, False),
              ("Plus", "₹299/mo", "2,000 messages • 5,000 memories • voice", MINT_SOFT, INK, True),
              ("Pro", "₹699/mo", "Unlimited* • all integrations • priority", LAV, INK, False)]
     y = 730

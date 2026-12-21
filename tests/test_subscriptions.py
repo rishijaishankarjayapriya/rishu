@@ -38,9 +38,18 @@ class PricingTests(unittest.TestCase):
 
 
 class EntitlementTests(unittest.TestCase):
+    def test_free_tier_is_tight_india_first(self):
+        free = PLANS[Plan.FREE]
+        self.assertEqual(free.messages_per_month, 30)
+        self.assertEqual(free.memory_items, 50)
+        self.assertEqual(free.voice_minutes_per_month, 10)
+        self.assertEqual(free.proactive_tasks, 1)
+        self.assertEqual(free.integrations, 0)
+        self.assertEqual(free.priority, "standard")
+
     def test_free_message_quota_enforced(self):
         m = SubscriptionManager()
-        for _ in range(100):
+        for _ in range(30):
             m.consume_message()
         with self.assertRaises(QuotaExceeded):
             m.consume_message()
@@ -62,14 +71,14 @@ class EntitlementTests(unittest.TestCase):
 
     def test_voice_and_memory_limits(self):
         m = SubscriptionManager()
-        m.consume_voice_minutes(30)
+        m.consume_voice_minutes(10)
         with self.assertRaises(QuotaExceeded):
             m.consume_voice_minutes(1)
         with self.assertRaises(ValueError):
             m.consume_voice_minutes(-1)
         with self.assertRaises(QuotaExceeded):
-            m.check("memory", 100)
-        m.check("memory", 99)
+            m.check("memory", 50)
+        m.check("memory", 49)
 
     def test_feature_gates(self):
         m = SubscriptionManager()

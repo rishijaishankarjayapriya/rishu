@@ -371,7 +371,7 @@ if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePl
 
 /* Plans / paywall (demo — mirrors rishu/subscriptions.py, no real payment) */
 const PLANS=[
- {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["100 messages / month","100 memories","30 voice minutes / month","3 proactive tasks","1 integration","Standard priority"]},
+ {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["30 messages / month","50 memories","10 voice minutes / month","1 proactive task","Connector previews only","Standard speed"]},
  {id:"plus",name:"Plus",tagline:"Your daily companion",monthly:299,yearly:2499,popular:true,feats:["2,000 messages / month","5,000 memories","600 voice minutes / month","25 proactive tasks","10 integrations","Advanced models · Priority"]},
  {id:"pro",name:"Pro",tagline:"Full power, no ceilings",monthly:699,yearly:5999,feats:["Unlimited messages*","Unlimited memory","Unlimited voice*","Unlimited proactive tasks","All integrations","Advanced models · Highest priority · Early access"]}];
 let billingPeriod="monthly";
@@ -383,7 +383,7 @@ function renderPlans(){
   const side=$("#sidePlan");if(side)side.textContent=cur.name;
   const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
   const used=state.messages.filter(m=>m.from==="user").length;
-  const cap=cur.id==="free"?100:cur.id==="plus"?2000:null;
+  const cap=cur.id==="free"?30:cur.id==="plus"?2000:null;
   const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used on this device (demo)`:"Unlimited messages (demo)";
   const ub=$("#usageBar");if(ub)ub.style.width=(cap?Math.min(100,Math.round(used/cap*100)):4)+"%";
   $("#plansGrid").innerHTML=PLANS.map(p=>{

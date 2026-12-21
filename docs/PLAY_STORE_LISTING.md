@@ -52,7 +52,7 @@ PRIVATE BY DESIGN
 Local-first storage, no Rishu account, no ads, no analytics, and your data is never sold. Microphone permission is opt-in and requested only when you use voice input. Delete a single memory in the app, or clear app storage / uninstall to remove everything.
 
 FREE TO USE, PLANS PREVIEW
-This version is free. The in-app Plus and Pro screens are a preview of planned subscriptions and cannot be purchased yet; no payment is taken in this version. Planned pricing will be shown in Google Play before any purchase is possible, and cancelling will never delete your memory or data.
+This version is free, with a small monthly free allowance. The in-app Plus (planned ₹299/month) and Pro (planned ₹699/month) screens are a preview of planned India subscriptions in INR and cannot be purchased yet; no payment is taken in this version. When subscriptions launch, payment will be through Google Play Billing (UPI and other Play payment methods in India), Google Play will show the exact price before any purchase is possible, and cancelling will never delete your memory or data.
 
 HONEST AND IN ACTIVE DEVELOPMENT
 Rishu is an early, actively developed app. Features marked demo or preview in the app are exactly that, and the core experience runs on your device. New capabilities are added carefully, with the same rule throughout: useful first, honest always, and your permission before Rishu acts.
@@ -60,7 +60,7 @@ Rishu is an early, actively developed app. Features marked demo or preview in th
 Rishu is an original character and product by Rishi Jaishankar Jayapriya, not affiliated with, endorsed by, or connected to any other AI assistant or any third-party service named in preview screens. Intended for adults aged 18 and over.
 ```
 
-Character count verified by script against the block above (2,169 chars);
+Character count verified by script against the block above (2,577 chars);
 re-check the Play Console counter after pasting (must read ≤ 4,000).
 
 ## Graphic assets (`store-assets/`)

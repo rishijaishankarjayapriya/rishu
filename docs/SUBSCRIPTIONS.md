@@ -11,13 +11,13 @@ demo; the upgrade flow is simulated.
 | --- | --- | --- | --- |
 | Monthly | ₹0 | **₹299/mo** | **₹699/mo** |
 | Yearly | ₹0 | **₹2,499/yr** (₹208/mo, save 30%) | **₹5,999/yr** (₹500/mo, save 28%) |
-| Messages / month | 100 | 2,000 | Unlimited* |
-| Memory items | 100 | 5,000 | Unlimited |
-| Voice minutes / month | 30 | 600 | Unlimited* |
-| Proactive tasks | 3 | 25 | Unlimited |
-| Integrations | 1 | 10 | All |
+| Messages / month | 30 | 2,000 | Unlimited* |
+| Memory items | 50 | 5,000 | Unlimited |
+| Voice minutes / month | 10 | 600 | Unlimited* |
+| Proactive tasks | 1 | 25 | Unlimited |
+| Integrations | 0 (previews only) | 10 | All |
 | Models | Standard | Advanced | Advanced |
-| Priority | Standard | Priority | Highest |
+| Priority / speed | Standard speed | Priority | Highest |
 | Early access | — | — | ✅ |
 | Support | Community | Email | Priority |
 
@@ -25,6 +25,15 @@ demo; the upgrade flow is simulated.
 never hits them. Limits are enforced in code by `SubscriptionManager`
 (`consume_message`, `consume_voice_minutes`, `check`, feature gates) and
 covered by `tests/test_subscriptions.py`.
+
+Free is intentionally tight (30 messages, 50 memories, 10 voice
+minutes, 1 proactive task, connector previews only, standard speed):
+free use still costs real API money, so the free tier is a taste of
+Rishu, not the full companion. Prices are India-first in INR (₹);
+when subscriptions launch, payment goes through Google Play Billing,
+which supports UPI and other Play payment methods in India. In this
+version Plus/Pro are a preview only — nothing can be purchased and no
+payment is taken.
 
 **Downgrade promise:** cancelling or expiring never deletes memory or data —
 entitlements fall back to Free, everything stays readable/exportable.

@@ -69,8 +69,11 @@ equivalent — the console assigns the rating, not us.
 ## 5. App access (App content → App access)
 
 - **All functionality is available without special access** — no login, no
-  account, no paywall blocking the core app (Free tier is fully usable;
-  Plus/Pro only raise limits).
+  account, no paywall blocking the core app (Free tier: 30 messages,
+  50 memories, 10 voice minutes, 1 proactive task per month, connector
+  previews only, standard speed; Plus/Pro raise limits and are a
+  preview in this version — planned India INR pricing, UPI via Google
+  Play Billing at launch, no purchase possible in v1).
 - Reviewer notes to paste if a text field is offered:
 
   > No account or credentials are needed; all features are available

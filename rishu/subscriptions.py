@@ -95,8 +95,8 @@ PLANS: dict[Plan, PlanSpec] = {
     Plan.FREE: PlanSpec(
         plan=Plan.FREE, name="Free", tagline="Meet Rishu",
         price_inr_monthly=0, price_inr_yearly=0,
-        messages_per_month=100, memory_items=100,
-        voice_minutes_per_month=30, proactive_tasks=3, integrations=1,
+        messages_per_month=30, memory_items=50,
+        voice_minutes_per_month=10, proactive_tasks=1, integrations=0,
         priority="standard", advanced_models=False, early_access=False,
         support="community"),
     Plan.PLUS: PlanSpec(

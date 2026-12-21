@@ -36,7 +36,7 @@ No fake claims — if it says demo, nothing leaves the device.
 ## Demo only (simulated, clearly labelled in-app)
 - **36 connectors** (Gmail, Instagram, Zomato, Spotify, …): search/tabs/connect modal/disconnect are permission-state simulation. No OAuth, no real data.
 - **26 "Do anything" workflows** (shopping, flights, hotels, food, messaging, calls, email, …): prepare → approval gate → "demo complete". No booking/order/message/charge.
-- **Subscriptions** Free/Plus ₹299/Pro ₹699: demo upgrade, no payment. Real money needs Play Billing after publishing.
+- **Subscriptions** Free (tight: 30 messages, 50 memories, 10 voice min, 1 proactive task, connector previews only, standard speed) / Plus ₹299 / Pro ₹699, India INR pricing: demo upgrade, no payment in v1. Real money needs Play Billing (UPI in India) after publishing.
 - **Wallet / payments / notifications / quiet hours**: demo rows and toggles.
 - **Secure vault**: labels only; passwords are never typed into the app.
 - **Approval cards**: approving sends nothing.
