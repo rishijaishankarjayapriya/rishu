@@ -1,36 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Rishu, original illustrated AI companion">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Rishu, original mint plush alien AI companion with antennae">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1e3a"/><stop offset=".55" stop-color="#0a2e3f"/><stop offset="1" stop-color="#07111f"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1e3a"/><stop offset=".55" stop-color="#07332f"/><stop offset="1" stop-color="#07111f"/></linearGradient>
 <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c987"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#d4af6a"/></linearGradient>
-<linearGradient id="blazer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a6b"/><stop offset="1" stop-color="#0d2147"/></linearGradient>
-<radialGradient id="glow" cx=".5" cy=".38" r=".55"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+<radialGradient id="plush" cx=".42" cy=".32" r=".85"><stop offset="0" stop-color="#c9f7e3"/><stop offset=".55" stop-color="#7fe3c0"/><stop offset="1" stop-color="#3cb894"/></radialGradient>
+<radialGradient id="face" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e7cf"/></radialGradient>
+<linearGradient id="outfit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a6b"/><stop offset="1" stop-color="#0d2147"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".38" r=".55"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".4"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
 </defs>
 <circle cx="240" cy="240" r="232" fill="url(#bg)"/><circle cx="240" cy="240" r="232" fill="url(#glow)"/>
 <circle cx="240" cy="240" r="218" fill="none" stroke="url(#ring)" stroke-width="5" stroke-dasharray="10 14" stroke-linecap="round" opacity=".9"/>
-<circle cx="240" cy="240" r="196" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
-<!-- shoulders / blazer -->
-<path d="M92 452c8-78 62-118 148-118s140 40 148 118Z" fill="url(#blazer)"/>
-<path d="M190 342l50 78 50-78-18-14h-64Z" fill="#f7f3ea"/>
-<path d="M190 342l50 78-22 32-44-92Z" fill="#122c57"/><path d="M290 342l-50 78 22 32 44-92Z" fill="#122c57"/>
-<path d="M232 356h16l-4 58h-8Z" fill="#0f766e"/><circle cx="240" cy="352" r="7" fill="#d4af6a"/>
-<rect x="318" y="404" width="34" height="8" rx="4" fill="#e8c987" transform="rotate(-8 335 408)"/>
-<!-- neck & face -->
-<path d="M214 292h52v52c0 18-52 18-52 0Z" fill="#b97a52"/>
-<ellipse cx="240" cy="218" rx="84" ry="98" fill="#c98a5e"/>
-<ellipse cx="156" cy="224" rx="16" ry="24" fill="#c98a5e"/><ellipse cx="324" cy="224" rx="16" ry="24" fill="#c98a5e"/>
-<!-- beard -->
-<path d="M168 238c4 62 34 96 72 96s68-34 72-96c-10 34-22 44-34 30-12 14-64 14-76 0-12 14-24 4-34-30Z" fill="#1c1713"/>
-<path d="M210 292c18 12 42 12 60 0-8 18-52 18-60 0Z" fill="#fff"/>
-<!-- hair -->
-<path d="M154 214c-8-78 34-124 86-124s94 46 86 124c-12-52-28-74-52-82-34 12-78 8-98-10-12 20-18 50-22 92Z" fill="#17120f"/>
-<path d="M176 122c28-22 86-26 118-4" fill="none" stroke="#3a2d24" stroke-width="8" stroke-linecap="round"/>
-<!-- brows eyes nose -->
-<path d="M186 212q20-12 38-2M256 210q18-10 38 2" stroke="#17120f" stroke-width="8" fill="none" stroke-linecap="round"/>
-<ellipse cx="205" cy="232" rx="10" ry="12" fill="#17120f"/><ellipse cx="275" cy="232" rx="10" ry="12" fill="#17120f"/>
-<circle cx="208" cy="228" r="3.5" fill="#fff"/><circle cx="278" cy="228" r="3.5" fill="#fff"/>
-<path d="M240 236v28q-8 10 6 12" stroke="#a96f47" stroke-width="6" fill="none" stroke-linecap="round"/>
-<ellipse cx="182" cy="262" rx="16" ry="9" fill="#e0a173" opacity=".55"/><ellipse cx="298" cy="262" rx="16" ry="9" fill="#e0a173" opacity=".55"/>
+<!-- sparkles -->
+<g fill="#e8c987"><path d="M84 118l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/><path d="M392 96l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="404" cy="196" r="5"/><circle cx="70" cy="230" r="4"/></g>
+<!-- antennae -->
+<path d="M196 118C176 76 150 58 122 52" fill="none" stroke="#3cb894" stroke-width="15" stroke-linecap="round"/>
+<path d="M284 118c20-42 46-60 74-66" fill="none" stroke="#3cb894" stroke-width="15" stroke-linecap="round"/>
+<circle cx="118" cy="50" r="24" fill="#e8c987"/><circle cx="110" cy="42" r="8" fill="#fff3d6"/>
+<circle cx="362" cy="50" r="24" fill="#e8c987"/><circle cx="354" cy="42" r="8" fill="#fff3d6"/>
+<!-- tiny body in premium outfit -->
+<path d="M168 452c4-62 34-96 72-96s68 34 72 96Z" fill="url(#outfit)"/>
+<path d="M214 366l26 44 26-44-12-10h-28Z" fill="#f7f3ea"/>
+<path d="M214 366l26 44-14 24-28-54Z" fill="#122c57"/><path d="M266 366l-26 44 14 24 28-54Z" fill="#122c57"/>
+<circle cx="240" cy="424" r="7" fill="#e8c987"/><rect x="282" y="402" width="26" height="7" rx="3.5" fill="#e8c987" transform="rotate(-8 295 405)"/>
+<!-- stubby arms -->
+<path d="M176 392c-34 6-52 26-54 52" fill="none" stroke="#5fd3ab" stroke-width="34" stroke-linecap="round"/>
+<path d="M304 392c30-14 44-36 44-64" fill="none" stroke="#5fd3ab" stroke-width="34" stroke-linecap="round"/>
+<!-- head: mint plush alien -->
+<ellipse cx="240" cy="232" rx="132" ry="122" fill="url(#plush)"/>
+<!-- ear fins -->
+<path d="M112 220c-34-8-52 10-50 34 22 14 44 8 56-10Z" fill="#3cb894"/>
+<path d="M368 220c34-8 52 10 50 34-22 14-44 8-56-10Z" fill="#3cb894"/>
+<!-- cream face plate -->
+<ellipse cx="240" cy="248" rx="102" ry="92" fill="url(#face)"/>
+<!-- crescent marking -->
+<path d="M252 140a20 20 0 1 0 12 36 24 24 0 1 1-12-36Z" fill="#e8c987"/>
+<!-- huge glossy eyes -->
+<ellipse cx="192" cy="238" rx="27" ry="36" fill="#12211c"/>
+<ellipse cx="288" cy="238" rx="27" ry="36" fill="#12211c"/>
+<circle cx="183" cy="224" r="10" fill="#fff"/><circle cx="279" cy="224" r="10" fill="#fff"/>
+<circle cx="202" cy="252" r="5" fill="#bff3dd"/><circle cx="298" cy="252" r="5" fill="#bff3dd"/>
+<!-- blush + star freckles -->
+<ellipse cx="162" cy="292" rx="20" ry="11" fill="#f7a8b8" opacity=".75"/>
+<ellipse cx="318" cy="292" rx="20" ry="11" fill="#f7a8b8" opacity=".75"/>
+<g fill="#d4af6a"><path d="M150 268l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z"/><path d="M330 268l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z"/></g>
+<!-- tiny nose + smile -->
+<ellipse cx="240" cy="278" rx="6" ry="4.5" fill="#3cb894"/>
+<path d="M216 300q24 20 48 0" fill="none" stroke="#7a4a3a" stroke-width="7" stroke-linecap="round"/>
 <!-- status orb -->
-<circle cx="382" cy="382" r="34" fill="#07111f" stroke="url(#ring)" stroke-width="4"/><circle cx="382" cy="382" r="15" fill="#2dd4bf"/>
-<path d="M372 382l7 7 14-16" stroke="#07111f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="392" cy="392" r="32" fill="#07111f" stroke="url(#ring)" stroke-width="4"/><circle cx="392" cy="392" r="14" fill="#2dd4bf"/>
+<path d="M383 392l6 6 13-14" stroke="#07111f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
