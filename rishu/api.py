@@ -1,0 +1,191 @@
+"""FastAPI application factory (optional dependency).
+
+The core platform is standard-library only. Install the API extra to serve
+it over HTTP::
+
+    pip install "rishu[api]"
+    uvicorn rishu.api:app --reload
+
+Without FastAPI installed, importing this module still succeeds;
+``create_app()`` raises a clear RuntimeError explaining what to install.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .models import UserProfile
+from .orchestrator import AgentOrchestrator
+
+try:  # pragma: no cover - exercised only when FastAPI is installed
+    from fastapi import FastAPI, HTTPException
+    HAS_FASTAPI = True
+except ImportError:  # pragma: no cover
+    FastAPI = None  # type: ignore[assignment,misc]
+    HTTPException = RuntimeError  # type: ignore[assignment,misc]
+    HAS_FASTAPI = False
+
+
+_MISSING = (
+    "FastAPI/uvicorn are not installed. Install the API extra with "
+    "'pip install \"rishu[api]\"', or use the offline CLI: "
+    "python -m rishu.cli demo"
+)
+
+
+def create_app(orchestrator: AgentOrchestrator | None = None) -> Any:
+    """Build the FastAPI app around an orchestrator instance."""
+    if not HAS_FASTAPI:
+        raise RuntimeError(
+            "FastAPI is not installed. Install the API extra with "
+            "'pip install \"rishu[api]\"' (fastapi + uvicorn), or use the "
+            "offline CLI: python -m rishu.cli demo"
+        )
+    agent = orchestrator or AgentOrchestrator(auto_approve_writes=True)
+    app = FastAPI(title="Rishu API", version="0.1.0",
+                  description="Premium personal AI agent platform API.")
+    app.state.agent = agent
+
+    @app.get("/health")
+    def health() -> dict:
+        return {"status": "ok", "service": "rishu",
+                "provider": agent.provider.name}
+
+    @app.post("/chat")
+    def chat(payload: dict) -> dict:
+        message = str(payload.get("message", "")).strip()
+        if not message:
+            raise HTTPException(status_code=422, detail="message is required")
+        response = agent.handle_message(
+            message, session_id=str(payload.get("session_id", "default")))
+        return response.to_dict()
+
+    @app.get("/memories")
+    def list_memories(q: str = "", limit: int = 20) -> list:
+        items = agent.memory.search(q, limit=limit) if q else agent.memory.all()
+        return [m.to_dict() for m in items[:limit]]
+
+    @app.post("/memories")
+    def create_memory(payload: dict) -> dict:
+        content = str(payload.get("content", "")).strip()
+        if not content:
+            raise HTTPException(status_code=422, detail="content is required")
+        item = agent.memory.add(
+            content, tags=payload.get("tags", []),
+            importance=float(payload.get("importance", 0.5)))
+        return item.to_dict()
+
+    @app.delete("/memories/{memory_id}")
+    def delete_memory(memory_id: str) -> dict:
+        if not agent.memory.forget(memory_id):
+            raise HTTPException(status_code=404, detail="memory not found")
+        return {"forgotten": memory_id}
+
+    @app.get("/tasks")
+    def list_tasks() -> list:
+        return [t.to_dict() for t in agent.tasks]
+
+    @app.post("/tasks")
+    def create_task(payload: dict) -> dict:
+        result = agent.execute_tool(
+            "task_create", {"title": payload.get("title", ""),
+                            "description": payload.get("description", "")},
+            approval_callback=lambda request: True)
+        if not result.success:
+            raise HTTPException(status_code=422, detail=result.error)
+        return result.output
+
+    @app.get("/goals")
+    def list_goals() -> list:
+        return [g.to_dict() for g in agent.goals]
+
+    @app.post("/goals")
+    def create_goal(payload: dict) -> dict:
+        title = str(payload.get("title", "")).strip()
+        if not title:
+            raise HTTPException(status_code=422, detail="title is required")
+        goal, plan = agent.create_goal_plan(
+            title, str(payload.get("description", "")))
+        return {"goal": goal.to_dict(), "plan": plan.to_dict()}
+
+    @app.get("/reminders")
+    def list_reminders() -> list:
+        return [r.to_dict() for r in agent.reminders]
+
+    @app.post("/reminders")
+    def create_reminder(payload: dict) -> dict:
+        result = agent.execute_tool(
+            "reminder_create",
+            {"title": payload.get("title", ""),
+             "in_minutes": payload.get("in_minutes", 60),
+             "recurrence": payload.get("recurrence", "none")},
+            approval_callback=lambda request: True)
+        if not result.success:
+            raise HTTPException(status_code=422, detail=result.error)
+        return result.output
+
+    @app.get("/briefing")
+    def briefing() -> dict:
+        return agent.daily_briefing().to_dict()
+
+    @app.get("/approvals")
+    def approvals() -> list:
+        return [a.to_dict() for a in agent.pending_approvals()]
+
+    @app.post("/approvals/{approval_id}/approve")
+    def approve(approval_id: str) -> dict:
+        result = agent.approve(approval_id)
+        if result.status == "error":
+            raise HTTPException(status_code=404, detail=result.error)
+        return result.to_dict()
+
+    @app.post("/approvals/{approval_id}/reject")
+    def reject(approval_id: str) -> dict:
+        result = agent.reject(approval_id)
+        if result.status == "error":
+            raise HTTPException(status_code=404, detail=result.error)
+        return result.to_dict()
+
+    @app.get("/tools")
+    def tools() -> list:
+        return agent.tools.list_tools()
+
+    @app.post("/tools/{tool_name}")
+    def run_tool(tool_name: str, payload: dict | None = None) -> dict:
+        # No auto-approval here: write/external tools park as pending.
+        result = agent.execute_tool(tool_name, payload or {})
+        return result.to_dict()
+
+    @app.get("/profile")
+    def profile() -> dict:
+        return agent.profile.to_dict()
+
+    @app.put("/profile")
+    def update_profile(payload: dict) -> dict:
+        agent.profile = UserProfile.from_dict(
+            {**agent.profile.to_dict(), **payload})
+        return agent.profile.to_dict()
+
+    return app
+
+
+# Convenience instance for `uvicorn rishu.api:app` when FastAPI is present.
+app = create_app() if HAS_FASTAPI else None
+
+
+def main() -> None:
+    """Run the API server: ``python -m rishu.api`` (port via RISHU_PORT)."""
+    import os
+
+    if not HAS_FASTAPI:
+        raise SystemExit(_MISSING)
+    try:
+        import uvicorn
+    except ImportError as exc:  # pragma: no cover - depends on environment
+        raise SystemExit(_MISSING) from exc
+    uvicorn.run(app, host=os.environ.get("RISHU_HOST", "127.0.0.1"),
+                port=int(os.environ.get("RISHU_PORT", "8765")))
+
+
+if __name__ == "__main__":
+    main()
