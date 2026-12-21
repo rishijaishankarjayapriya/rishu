@@ -2,7 +2,8 @@
 /* Rishu parity layer — feed, connectors, vault/approvals, library, spaces,
    ideas, people, background tasks, check-ins, personality, voice notes,
    reactions, options and delegation cards. Original demo implementation;
-   everything is local, connectors/vault are permission-state simulations. */
+   Gmail/Calendar/Drive/GitHub/Spotify connect for real via the owner's
+   free backend (OAuth); other connectors remain honest previews. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -139,6 +140,36 @@
     ["rishu-mail","Rishu Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
     .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
   window.RishuConnectors = CONNECTORS;
+  const REAL_CONNECTORS = ["gmail", "calendar", "drive", "github", "spotify"];
+  let backendUrl = ""; try { backendUrl = localStorage.getItem("rishu-backend-url") || ""; } catch {}
+  let backendStates = {}; /* id -> connected|ready_to_connect|setup_needed */
+  async function refreshBackend() {
+    const pill = $("#backendStatus"), input = $("#backendUrl");
+    if (input && document.activeElement !== input) input.value = backendUrl;
+    if (!backendUrl) { backendStates = {}; if (pill) pill.textContent = "No backend set — previews only"; renderConnectors(); return; }
+    try {
+      const r = await fetch(backendUrl.replace(/\/$/, "") + "/connectors?user_id=default");
+      if (!r.ok) throw new Error("bad status");
+      const list = await r.json();
+      backendStates = {}; list.forEach((c) => { backendStates[c.id] = c.state; });
+      const on = list.filter((c) => c.state === "connected").length;
+      if (pill) pill.textContent = `Backend connected · ${on}/5 accounts linked`;
+    } catch { backendStates = {}; if (pill) pill.textContent = "Backend unreachable — previews only"; }
+    renderConnectors();
+  }
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("#backendSave")) {
+      backendUrl = ($("#backendUrl")?.value || "").trim().replace(/\/$/, "");
+      try { localStorage.setItem("rishu-backend-url", backendUrl); } catch {}
+      toast(backendUrl ? "Backend URL saved, checking…" : "Backend URL cleared");
+      refreshBackend(); return;
+    }
+    const dc = e.target.closest("[data-connector-disconnect]");
+    if (dc && backendUrl) {
+      await fetch(`${backendUrl}/connectors/${dc.dataset.connectorDisconnect}?user_id=default`, { method: "DELETE" }).catch(() => {});
+      toast("Disconnected — token deleted from backend"); refreshBackend();
+    }
+  });
   let connectorQuery = "", pendingConnector = null, connectorTab = "available";
   function renderConnectors() {
     const g = $("#connectorGrid"); if (!g) return;
@@ -152,15 +183,25 @@
     let lastCat = ""; g.innerHTML = shown.length ? shown.map((c) => {
       const head = c.cat !== lastCat ? `<h4 class="conn-cat-head">${esc(lastCat = c.cat)}</h4>` : "";
       const on = !!P.connectors[c.id];
-      return head + `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
+      const real = REAL_CONNECTORS.includes(c.id), st = backendStates[c.id];
+      const pill = real
+        ? (st === "connected" ? '<span class="status-dot-sm"></span> Connected'
+           : st === "ready_to_connect" ? "Ready to connect" : "Setup needed")
+        : (on ? '<span class="status-dot-sm"></span> Preview only' : "Preview");
+      const actionBtn = real
+        ? (st === "connected"
+            ? `<button class="btn ghost small" data-connector-disconnect="${esc(c.id)}">Disconnect</button>`
+            : `<button class="btn primary small" data-connector="${esc(c.id)}">Connect</button>`)
+        : `<button class="btn ${on ? "ghost" : "primary"} small" data-connector="${esc(c.id)}">${on ? "Hide preview" : "Preview"}</button>`;
+      return head + `<article class="card glass connector-card${on || st === "connected" ? " is-on" : ""}" style="--c:${c.color}">
         <div class="connector-head">
           <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
-          <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Preview only' : "Preview"}</span>
+          <span class="pill${on || st === "connected" ? " on" : ""}" style="margin-left:auto">${pill}</span>
         </div>
         <p class="muted">${esc(c.scopes)}</p>
         <div class="row"><button class="btn ghost small" data-connector-view="${esc(c.id)}">View</button>
-        <button class="btn ${on ? "ghost" : "primary"} small" data-connector="${esc(c.id)}">${on ? "Hide preview" : "Preview"}</button>
+        ${actionBtn}
         ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu (demo)</button>` : ""}</div></article>`;
     }).join("")
     : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
@@ -194,23 +235,41 @@
     const m = $("#connectorModal"); if (!m) return;
     $("#connectorModalIcon").innerHTML = RishuIcon(c.icon);
     $("#connectorModalIcon").style.setProperty("--c", c.color);
-    $("#connectorModalTitle").textContent = `${c.name} preview (not connected)`;
-    $("#connectorModalText").textContent =
-      `Preview only: Rishu cannot access ${c.name} in this version and this does not sign you in. A future live connection would be opt-in and approval-gated.`;
+    const real = REAL_CONNECTORS.includes(c.id), st = backendStates[c.id];
+    $("#connectorModalTitle").textContent = real ? `Connect ${c.name}` : `${c.name} preview (not connected)`;
+    $("#connectorModalText").textContent = real
+      ? (st === "ready_to_connect"
+          ? `Real OAuth: you will sign in on ${c.name}'s own secure page. Rishu never sees your password, tokens stay encrypted on your backend, and writes still need your approval.`
+          : `Backend setup needed first: set your free backend URL above and create the free ${c.name} OAuth app (see docs/CONNECTORS.md). Until then this cannot sign you in.`)
+      : `Preview only: Rishu cannot access ${c.name} in this version and this does not sign you in. A future live connection would be opt-in and approval-gated.`;
+    $("#connectorModalConfirm").textContent = real ? "Continue to sign-in" : "Preview";
     $("#connectorModalScopes").innerHTML = c.scopes.split("·").map((sc) =>
       `<li>${esc(sc.trim())}</li>`).join("") +
-      `<li>No account is accessed in this version</li>`;
+      (real ? `<li>Read scopes first · writes approval-gated</li>` : `<li>No account is accessed in this version</li>`);
     m.hidden = false; $("#connectorModalConfirm").focus();
   }
   function closeConnectorModal() { const m = $("#connectorModal"); if (m) m.hidden = true; pendingConnector = null; }
   $("#connectorModalCancel")?.addEventListener("click", closeConnectorModal);
   $("#connectorModal")?.addEventListener("click", (e) => { if (e.target.id === "connectorModal") closeConnectorModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeConnectorModal(); });
-  $("#connectorModalConfirm")?.addEventListener("click", () => {
+  $("#connectorModalConfirm")?.addEventListener("click", async () => {
     if (!pendingConnector) return;
-    P.connectors[pendingConnector.id] = true; save(); renderConnectors();
-    celebrate(); toast(`${pendingConnector.name} preview only — not connected, no sign-in happened`);
+    const c = pendingConnector;
+    if (REAL_CONNECTORS.includes(c.id)) {
+      if (!backendUrl) { toast("Set your free backend URL first — see docs/CONNECTORS.md"); closeConnectorModal(); return; }
+      try {
+        const r = await fetch(`${backendUrl}/connectors/${c.id}/begin`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: "default" }) });
+        const data = await r.json();
+        if (!r.ok || !data.auth_url) throw new Error(data.detail || "begin failed");
+        location.href = data.auth_url; return;
+      } catch (err) { toast(`Cannot connect yet: ${err.message}`); closeConnectorModal(); return; }
+    }
+    P.connectors[c.id] = true; save(); renderConnectors();
+    celebrate(); toast(`${c.name} preview only — not connected, no sign-in happened`);
     closeConnectorModal(); });
+  refreshBackend();
   $("#vaultForm")?.addEventListener("submit", (e) => { e.preventDefault();
     const v = $("#vaultService").value.trim(); if (!v) return;
     P.vault.push({ id: uid(), service: v, label: "Preview label only — no password stored" });
@@ -349,7 +408,7 @@
     else if ((b = on("[data-feed-dismiss]"))) { P.feed = P.feed.filter((x) => x.id !== b.dataset.feedDismiss); if(!P.feed.length)P.feedCleared=true; save(); renderFeed(); }
     else if ((b = on("[data-feed-ask]"))) goChat("Tell me more: " + b.dataset.feedAsk);
     else if ((b = on("[data-connector]"))) { const id = b.dataset.connector;
-      if (P.connectors[id]) { P.connectors[id] = false; save(); renderConnectors(); toast("Disconnected"); }
+      if (P.connectors[id] && !REAL_CONNECTORS.includes(id)) { P.connectors[id] = false; save(); renderConnectors(); toast("Preview hidden"); }
       else { const c = CONNECTORS.find((x) => x.id === id); if (c) openConnectorModal(c); } }
     else if ((b = on("[data-connector-use]"))) goChat(`Use ${b.dataset.connectorUse} to help me today`);
     else if ((b = on("[data-approve-card]")) || (b = on("[data-decline-card]"))) {

@@ -233,7 +233,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
-        <p class="muted">Connector previews — not connected in this version. These screens show how permission-gated connections will work. Rishu cannot access any external account in this version, and tapping Preview does not sign you in. Rishu is not affiliated with any third-party service named in these previews.</p>
+        <p class="muted">Gmail, Calendar, Drive, GitHub and Spotify have a real OAuth backend — connect them after setting your free backend URL below. All other connectors are previews only and do not sign you in. Rishu is not affiliated with any third-party service named here.</p>
+        <div class="inline-form"><label class="sr" for="backendUrl">Rishu backend URL</label>
+          <input id="backendUrl" placeholder="Backend URL (free hosting) — e.g. https://rishu.example.com" autocomplete="off">
+          <button type="button" class="btn ghost small" id="backendSave">Save &amp; check</button>
+          <span class="pill" id="backendStatus" role="status">No backend set</span></div>
         <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
           <input id="connectorSearch" placeholder="Search connector previews…">
           <span class="pill" id="connectorCount" role="status"></span></div>

@@ -33,7 +33,22 @@ _MISSING = (
 )
 
 
-def create_app(orchestrator: AgentOrchestrator | None = None) -> Any:
+def _connector_service() -> Any:
+    """Build the connector service from env config (₹0: owner-hosted)."""
+    import os
+    from pathlib import Path
+
+    from .connectors import ConnectorService, TokenVault
+
+    vault = TokenVault(os.environ.get(
+        "RISHU_TOKEN_VAULT", str(Path.home() / ".rishu" / "tokens.json")))
+    return ConnectorService(
+        vault, os.environ.get("RISHU_PUBLIC_BASE_URL",
+                              "http://127.0.0.1:8765"))
+
+
+def create_app(orchestrator: AgentOrchestrator | None = None,
+               connector_service: Any = None) -> Any:
     """Build the FastAPI app around an orchestrator instance."""
     if not HAS_FASTAPI:
         raise RuntimeError(
@@ -165,6 +180,81 @@ def create_app(orchestrator: AgentOrchestrator | None = None) -> Any:
         agent.profile = UserProfile.from_dict(
             {**agent.profile.to_dict(), **payload})
         return agent.profile.to_dict()
+
+    # -- Connectors: real OAuth backend, honest states ------------------
+    import os
+
+    from .connectors import ApprovalRequired, NotConfigured, OAuthError
+
+    connectors = connector_service or _connector_service()
+    app.state.connectors = connectors
+    try:
+        from fastapi.middleware.cors import CORSMiddleware
+        origins = [o.strip() for o in os.environ.get(
+            "RISHU_CORS_ORIGINS",
+            "https://rishijaishankarjayapriya.github.io").split(",") if o.strip()]
+        app.add_middleware(CORSMiddleware, allow_origins=origins,
+                           allow_methods=["GET", "POST", "DELETE"],
+                           allow_headers=["Content-Type"])
+    except Exception:  # pragma: no cover
+        pass
+
+    def _conn_error(exc: Exception) -> HTTPException:
+        code = 409 if isinstance(exc, (NotConfigured, ApprovalRequired)) else 400
+        if isinstance(exc, KeyError):
+            code = 404
+        return HTTPException(status_code=code, detail=str(exc))
+
+    @app.get("/connectors")
+    def list_connectors(user_id: str = "default") -> list:
+        return connectors.status(user_id)
+
+    @app.post("/connectors/{connector_id}/begin")
+    def begin_connector(connector_id: str, payload: dict | None = None) -> dict:
+        payload = payload or {}
+        try:
+            return connectors.oauth.begin(
+                str(payload.get("user_id", "default")), connector_id,
+                include_write=bool(payload.get("include_write", False)))
+        except (OAuthError, KeyError) as exc:
+            raise _conn_error(exc) from exc
+
+    @app.get("/connectors/{connector_id}/callback")
+    def connector_callback(connector_id: str, code: str = "",
+                           state: str = "") -> dict:
+        try:
+            result = connectors.oauth.complete(state, code)
+        except (OAuthError, KeyError) as exc:
+            raise _conn_error(exc) from exc
+        if result["connector_id"] != connector_id:
+            raise HTTPException(status_code=400,
+                                detail="connector mismatch in callback")
+        return result
+
+    @app.delete("/connectors/{connector_id}")
+    def disconnect_connector(connector_id: str,
+                             user_id: str = "default") -> dict:
+        try:
+            removed = connectors.disconnect(user_id, connector_id)
+        except KeyError as exc:
+            raise _conn_error(exc) from exc
+        return {"connector_id": connector_id, "disconnected": removed}
+
+    @app.post("/connectors/{connector_id}/actions/{action}")
+    def connector_action(connector_id: str, action: str,
+                         payload: dict | None = None) -> dict:
+        payload = payload or {}
+        user_id = str(payload.get("user_id", "default"))
+        params = payload.get("params", {})
+        try:
+            from .connectors import get_spec
+            if action in get_spec(connector_id).write_actions:
+                return connectors.run_write(
+                    user_id, connector_id, action, params,
+                    approved=bool(payload.get("approved", False)))
+            return connectors.run_read(user_id, connector_id, action, params)
+        except (OAuthError, ApprovalRequired, KeyError) as exc:
+            raise _conn_error(exc) from exc
 
     return app
 

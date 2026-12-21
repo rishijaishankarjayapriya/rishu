@@ -9,7 +9,7 @@ No fake claims — if it says demo, nothing leaves the device.
 - Automated DOM QA (jsdom): all **14 views** switch, **342 buttons** clicked with **0 JS errors**, **13 forms** submitted, chat intents (plan/remember/remind/approval/hello/thanks/goal/fallback), approval approve flow, connector search, command palette, plans monthly/yearly + demo upgrade, drawer, XSS input escaped.
 - Language detection sampled in all **16 languages**.
 - Static scan: 171 unique HTML IDs, no duplicates, every JS ID reference resolves.
-- Not tested here: real device, real microphone/speech services, WebGL rendering quality, Play Billing, any live OAuth connector (none connected in the app yet).
+- Not tested here: real device, real microphone/speech services, WebGL rendering quality, Play Billing, any live OAuth connector account (backend tested with mocked providers; none connected yet).
 
 ## Works now (real, on-device)
 | Area | Status |
@@ -34,7 +34,8 @@ No fake claims — if it says demo, nothing leaves the device.
 | Python core (planner, memory ranking, scheduler, tools, permissions, subscriptions logic, language, parity, safety) | Works — unit-tested, offline mock provider |
 
 ## Demo only (simulated, clearly labelled in-app)
-- **36 connectors** (Gmail, Instagram, Zomato, Spotify, …): search/tabs/connect modal/disconnect are permission-state simulation. No OAuth, no real data.
+- **5 real connectors** (Gmail, Calendar, Drive, GitHub, Spotify): OAuth 2.0 + PKCE backend, encrypted token vault, read actions, approval-gated writes — activates when owner creates free OAuth apps + deploys backend (docs/CONNECTORS.md). Not yet connected to any live account.
+- **31 remaining connectors**: honest previews, permission-state simulation only.
 - **26 "Do anything" workflows** (shopping, flights, hotels, food, messaging, calls, email, …): prepare → approval gate → "demo complete". No booking/order/message/charge.
 - **Subscriptions** Free (tight: 30 messages, 50 memories, 10 voice min, 1 proactive task, connector previews only, standard speed) / Plus ₹299 / Pro ₹699, India INR pricing: demo upgrade, no payment in v1. Real money needs Play Billing (UPI in India) after publishing.
 - **Wallet / payments / notifications / quiet hours**: demo rows and toggles.
@@ -45,7 +46,7 @@ No fake claims — if it says demo, nothing leaves the device.
 
 ## Needs backend / OAuth / API before it can be real
 - Real LLM chat (provider API + keys + server), real memory sync across devices.
-- Every connector's OAuth + API integration; sending messages/email; bookings, orders, payments.
+- Owner creating free OAuth client IDs + deploying backend (₹0) to activate the 5 real connectors; remaining 31 connectors' OAuth; bookings/orders/payments.
 - Push notifications + real reminder alarms (Android notification permission + scheduling).
 - Play Billing products, server purchase verification (RTDN), payouts to bank.
 - Account system / login / cloud backup.

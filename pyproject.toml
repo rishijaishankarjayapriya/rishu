@@ -26,4 +26,4 @@ rishu = "rishu.cli:main"
 Homepage = "https://github.com/rishijaishankarjayapriya/rishu"
 
 [tool.setuptools]
-packages = ["rishu"]
+packages = ["rishu", "rishu.connectors"]
