@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rishu"
+version = "0.1.0"
+description = "Rishu — a premium, offline-first personal AI agent platform"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+keywords = ["ai-agent", "personal-assistant", "memory", "planner", "offline-first"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+rishu = "rishu.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rishijaishankarjayapriya/rishu"
+
+[tool.setuptools]
+packages = ["rishu"]
