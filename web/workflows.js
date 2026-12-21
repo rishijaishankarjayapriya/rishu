@@ -45,10 +45,22 @@
   const CAT_COLOR = { commerce:"#e4572e", travel:"#2f7fd0", food:"#d99a2b", create:"#7c5cd6",
     knowledge:"#159a7c", comms:"#e0526e", media:"#c44fd6", life:"#1faa59", agent:"#b07d3c" };
   const quick = $("#quickGrid");
-  if (quick) quick.innerHTML = W.map((w, i) =>
+  const FEATURED = ["email","calendar","shopping","flights","documents","research","image","music"];
+  const tile = (w, i) =>
     `<button type="button" class="tile" data-workflow="${w.kind}" style="--tile-c:${CAT_COLOR[w.cat] || "#e4572e"};animation-delay:${i * 30}ms">
      <span class="tile-ico" aria-hidden="true">${w.icon}</span><strong>${esc(w.name)}</strong>
-     <small>${esc(w.desc)}</small></button>`).join("");
+     <small>${esc(w.desc)}</small></button>`;
+  let quickExpanded = false;
+  function renderQuick() {
+    if (!quick) return;
+    const list = quickExpanded ? W : FEATURED.map((k) => W.find((w) => w.kind === k)).filter(Boolean);
+    quick.innerHTML = list.map(tile).join("");
+    const t = $("#quickToggle");
+    if (t) { t.textContent = quickExpanded ? "Show fewer" : "Show all 26 workflows";
+      t.setAttribute("aria-expanded", String(quickExpanded)); }
+  }
+  renderQuick();
+  $("#quickToggle")?.addEventListener("click", () => { quickExpanded = !quickExpanded; renderQuick(); });
   const grid = $("#workflowGrid"), panel = $("#workflowPanel");
   function render(filter = "") {
     if (!grid) return;
