@@ -48,7 +48,7 @@
   const FEATURED = ["email","calendar","shopping","flights","documents","research","image","music"];
   const tile = (w, i) =>
     `<button type="button" class="tile" data-workflow="${w.kind}" style="--tile-c:${CAT_COLOR[w.cat] || "#e4572e"};animation-delay:${i * 30}ms">
-     <span class="tile-ico" aria-hidden="true">${w.icon}</span><strong>${esc(w.name)}</strong>
+     <span class="tile-ico" aria-hidden="true">${RishuIcon(w.icon)}</span><strong>${esc(w.name)}</strong>
      <small>${esc(w.desc)}</small></button>`;
   let quickExpanded = false;
   function renderQuick() {
@@ -67,7 +67,7 @@
     const q = filter.toLowerCase();
     grid.innerHTML = W.filter((w) => !q || (w.name + w.cat + w.desc).toLowerCase().includes(q))
       .map((w) => `<article class="card glass workflow-card">
-        <p class="eyebrow">${w.icon} ${esc(w.cat)}${w.payment ? " · payment approval" : w.external ? " · approval first" : ""}</p>
+        <p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.cat)}${w.payment ? " · payment approval" : w.external ? " · approval first" : ""}</p>
         <h3>${esc(w.name)}</h3><p class="muted">${esc(w.desc)}</p>
         <div class="row"><button class="btn primary small" data-workflow="${w.kind}">Start</button>
         <span class="muted small">“${esc(w.example)}”</span></div></article>`).join("")
@@ -79,7 +79,7 @@
   function openPanel(w) {
     current = w; alien("happy", 1400);
     panel.hidden = false;
-    panel.innerHTML = `<p class="eyebrow">${w.icon} ${esc(w.name)}</p>
+    panel.innerHTML = `<p class="eyebrow">${RishuIcon(w.icon)} ${esc(w.name)}</p>
       <h3>Enna venum? Sollunga</h3>
       <form class="inline-form wrap" id="workflowForm">
         <input id="workflowRequest" value="${esc(w.example)}" aria-label="Your request">
