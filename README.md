@@ -26,13 +26,13 @@ from scratch for this project.
 [![CI](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml/badge.svg)](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-v0.1%20foundation-orange.svg)](#status)
+[![Status](https://img.shields.io/badge/status-1.0.0--rc.1%20Play%20prep-blue.svg)](#status)
 [![Platform](https://img.shields.io/badge/platform-Web%20PWA%20%C2%B7%20Android%20(Capacitor)-green.svg)](#roadmap-to-google-play)
 
 **[▶ Live demo — try Rishu in your browser](https://rishijaishankarjayapriya.github.io/rishu/)**
 
 [Quickstart](#quickstart) · [Architecture](#architecture) · [Safety & Privacy](#safety--privacy-model) ·
-[Play Store Roadmap](docs/PLAY_STORE_ROADMAP.md) · [Docs](docs/ARCHITECTURE.md) · [Contributing](#contributing)
+[Play Store Roadmap](docs/PLAY_STORE_ROADMAP.md) · [Monetization & Payouts](docs/MONETIZATION_PAYOUTS.md) · [Play Console Answers](docs/PLAY_CONSOLE_ANSWERS.md) · [Privacy](https://rishijaishankarjayapriya.github.io/rishu/web/privacy.html) · [Docs](docs/ARCHITECTURE.md) · [Contributing](#contributing)
 
 </div>
 
