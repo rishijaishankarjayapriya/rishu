@@ -1,9 +1,10 @@
 # Rishu on Android (Capacitor)
 
 Rishu's Android app is a [Capacitor](https://capacitorjs.com/) shell around
-the PWA in `../web/`. The native Android project is **generated locally**,
-not hand-maintained in this repo, so it can be regenerated cleanly. The app
-is **not published**; Google Play launch is a later milestone — see
+the PWA in `../web/`. The native Android project is **committed in this repo** (Capacitor 6,
+compile/target SDK 35, versionCode 1, versionName 1.0.0-rc.1) and built
+signed in CI — see [`../docs/ANDROID_RELEASE.md`](../docs/ANDROID_RELEASE.md).
+The app is **not published yet**; Google Play launch is in progress — see
 [`../docs/PLAY_STORE_ROADMAP.md`](../docs/PLAY_STORE_ROADMAP.md).
 
 Configuration lives in [`../capacitor.config.json`](../capacitor.config.json):
