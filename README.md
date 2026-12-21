@@ -68,6 +68,7 @@ without asking. Rishu is built around the opposite defaults:
 | Web app | ✅ Installable PWA in `web/` | Polished design system |
 | Android app | 🧪 Capacitor-ready (`capacitor.config.json`) | Signed AAB, Play Store release |
 | Accounts / cloud | ❌ Local-only by design | Optional, privacy-reviewed |
+| Subscriptions | ✅ Free/Plus/Pro plans, INR pricing, paywall UI, quota enforcement | Play Billing + server verification |
 
 Legend: ✅ included · 🧪 scaffolded / in progress · ❌ not yet.
 
@@ -261,6 +262,35 @@ Full policy: [PRIVACY.md](PRIVACY.md) · Threat model and reporting:
 - **Original identity.** Rishu's name, character, and artwork are original to
   this project. The product is inspired by the personal-agent category, not
   derived from any existing product's branding or assets.
+
+## Plans & pricing
+
+Premium-agent tiers with India-first INR pricing — enforced in code
+([`rishu/subscriptions.py`](rishu/subscriptions.py)), shown in the app's
+paywall, and mapped to Play Billing products in
+[docs/SUBSCRIPTIONS.md](docs/SUBSCRIPTIONS.md). The demo upgrade flow is
+simulated; no real payment happens yet.
+
+| | Free | Plus ⭐ | Pro |
+| --- | --- | --- | --- |
+| Price | ₹0 | ₹299/mo · ₹2,499/yr (save 30%) | ₹699/mo · ₹5,999/yr (save 28%) |
+| Messages / month | 100 | 2,000 | Unlimited* |
+| Memory | 100 items | 5,000 items | Unlimited |
+| Voice | 30 min/mo | 600 min/mo | Unlimited* |
+| Proactive tasks | 3 | 25 | Unlimited |
+| Integrations | 1 | 10 | All |
+| Priority | Standard | Priority | Highest + early access |
+
+Cancel anytime; access runs to period end and **your memory is never
+deleted on downgrade**.
+
+## Experience
+
+Built to feel effortless: a 3-step onboarding, buttery view/message
+transitions, skeleton loading, delightful character reactions, haptic-style
+micro-interactions, full keyboard/screen-reader accessibility,
+reduced-motion support, and an honest rating prompt that only appears after
+real positive use — no fake ratings, ever.
 
 ## Roadmap to Google Play
 
