@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="Rishu app mockup showing chat, today and voice screens">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1e3a"/><stop offset="1" stop-color="#07111f"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8c987"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+<style>.t{font-family:Inter,system-ui,sans-serif;fill:#f5f1e8}.m{font-family:Inter,system-ui,sans-serif;fill:#b8c2d4}.card{fill:#ffffff;fill-opacity:.08;stroke:#ffffff;stroke-opacity:.16}</style></defs>
+<rect width="1200" height="760" fill="url(#bg)"/><circle cx="1050" cy="90" r="230" fill="#0f766e" opacity=".22"/><circle cx="90" cy="690" r="200" fill="#b45309" opacity=".18"/>
+<text x="600" y="72" text-anchor="middle" class="t" font-size="44" font-weight="800">Rishu</text>
+<text x="600" y="106" text-anchor="middle" class="m" font-size="19">Plan it. Remember it. Follow through.</text>
+<!-- phone template via groups -->
+<g id="phone"><rect width="300" height="560" rx="42" fill="#0a1830" stroke="#ffffff" stroke-opacity=".25" stroke-width="2"/><rect x="105" y="14" width="90" height="20" rx="10" fill="#000" opacity=".55"/></g>
+<g transform="translate(70,150)"><use href="#phone"/><circle cx="150" cy="112" r="52" fill="#12325f" stroke="url(#gold)" stroke-width="4"/><circle cx="150" cy="98" r="26" fill="#c98a5e"/><path d="M124 96c0-26 52-26 52 0-8-14-44-14-52 0Z" fill="#17120f"/><path d="M104 158c6-26 86-26 92 0Z" fill="#1b3a6b"/><path d="M138 136h24l-12 20Z" fill="#f7f3ea"/>
+<text x="150" y="196" text-anchor="middle" class="t" font-size="24" font-weight="750">Vanakkam!</text><text x="150" y="222" text-anchor="middle" class="m" font-size="14">Innaiku enna pannalaam?</text>
+<rect x="28" y="248" width="205" height="62" rx="18" class="card"/><text x="46" y="274" class="t" font-size="14">Plan my day in three</text><text x="46" y="294" class="t" font-size="14">simple steps</text>
+<rect x="72" y="326" width="200" height="76" rx="18" fill="#0f766e"/><text x="90" y="352" class="t" font-size="14">1. Top priority first</text><text x="90" y="374" class="t" font-size="14">2. 25-min focus block</text><text x="90" y="396" class="t" font-size="14">3. Note tomorrow's step</text>
+<rect x="28" y="472" width="244" height="52" rx="26" class="card"/><text x="50" y="504" class="m" font-size="14">Message Rishu…</text><circle cx="242" cy="498" r="17" fill="url(#gold)"/></g>
+<g transform="translate(450,130)"><use href="#phone"/><text x="30" y="72" class="t" font-size="28" font-weight="800">Today</text><text x="30" y="98" class="m" font-size="14">One clear next step</text>
+<g class="t" font-size="15"><rect x="28" y="126" width="244" height="64" rx="18" class="card"/><circle cx="58" cy="158" r="12" fill="none" stroke="#2dd4bf" stroke-width="3"/><text x="82" y="164">Review top priority</text>
+<rect x="28" y="206" width="244" height="64" rx="18" class="card"/><circle cx="58" cy="238" r="12" fill="#2dd4bf"/><path d="M52 238l5 5 9-11" stroke="#07111f" stroke-width="3" fill="none"/><text x="82" y="244">Morning walk</text>
+<rect x="28" y="286" width="244" height="64" rx="18" class="card"/><circle cx="58" cy="318" r="12" fill="none" stroke="#e8c987" stroke-width="3"/><text x="82" y="324">Ship one small thing</text></g>
+<text x="30" y="404" class="m" font-size="13">GOAL PROGRESS</text><rect x="28" y="420" width="244" height="14" rx="7" fill="#fff" opacity=".12"/><rect x="28" y="420" width="170" height="14" rx="7" fill="url(#gold)"/>
+<rect x="28" y="472" width="244" height="52" rx="26" class="card"/><text x="150" y="504" text-anchor="middle" class="t" font-size="14" font-weight="700">☀ Today · 🧠 Memory · 🎯 Goals</text></g>
+<g transform="translate(830,150)"><use href="#phone"/><text x="150" y="76" text-anchor="middle" class="t" font-size="26" font-weight="800">Talk to Rishu</text>
+<circle cx="150" cy="196" r="74" fill="#12325f" stroke="url(#gold)" stroke-width="4" stroke-dasharray="8 10"/><circle cx="150" cy="178" r="36" fill="#c98a5e"/><path d="M114 174c0-36 72-36 72 0-12-20-60-20-72 0Z" fill="#17120f"/><path d="M96 254c8-36 100-36 108 0Z" fill="#1b3a6b"/><path d="M134 224h32l-16 26Z" fill="#f7f3ea"/>
+<g fill="url(#gold)"><rect x="72" y="312" width="9" height="30" rx="5"/><rect x="94" y="296" width="9" height="62" rx="5"/><rect x="116" y="306" width="9" height="42" rx="5"/><rect x="138" y="290" width="9" height="74" rx="5"/><rect x="160" y="306" width="9" height="42" rx="5"/><rect x="182" y="296" width="9" height="62" rx="5"/><rect x="204" y="312" width="9" height="30" rx="5"/></g>
+<circle cx="150" cy="452" r="42" fill="url(#gold)"/><text x="150" y="466" text-anchor="middle" font-size="34">🎙</text>
+<text x="150" y="528" text-anchor="middle" class="m" font-size="13">Approval before external actions</text></g>
+</svg>
