@@ -4,7 +4,7 @@ Honest status: what works now, what is a local demo, what needs a backend.
 No fake claims — if it says demo, nothing leaves the device.
 
 ## How it was tested
-- Python unit tests: **180 pass, 1 skipped** (FastAPI endpoint test; FastAPI not installed here), including 12 Play-hardening policy tests (`tests/test_play_hardening.py`).
+- Python unit tests: **252 pass, 1 skipped** (FastAPI endpoint test; FastAPI not installed here), including 12 Play-hardening policy tests (`tests/test_play_hardening.py`).
 - **1,000,000-iteration stress/fuzz** (`scripts/stress_1m.py`, 2026-12-21): calculator valid+hostile inputs, secret redaction, 16-language detection, safety policy — 0 crashes, 0 secret leaks, 48s.
 - Automated DOM QA (jsdom): all **14 views** switch, **342 buttons** clicked with **0 JS errors**, **13 forms** submitted, chat intents (plan/remember/remind/approval/hello/thanks/goal/fallback), approval approve flow, connector search, command palette, plans monthly/yearly + demo upgrade, drawer, XSS input escaped.
 - Language detection sampled in all **16 languages**.
@@ -81,3 +81,23 @@ No fake claims — if it says demo, nothing leaves the device.
 - Listing/privacy/console answers: Plus/Pro = **preview, not purchasable in v1**, in-app purchases = No until Play Billing ships; CDN (cdnjs) + browser speech-service disclosure added; support email in privacy policy.
 - Service worker no longer registers inside native WebView (stale-shell risk); PWA manifest raster icons 192/512 + maskable added.
 - Still cannot guarantee Google approval: identity review, signed AAB via CI secrets, closed testing (12 testers/14 days), real-device screenshots, and reviewer judgement remain.
+
+## Zero-cost upgrade pass (2026-12-21, third pass)
+- **Free-tier LLM router** (`rishu/free_llm.py`): Gemini/Groq/OpenRouter
+  free models only (allowlist refuses paid ids), CostGuard-gated at ₹0,
+  429 cooldown + fallthrough, local fallback, `GET /llm/status`.
+  No key = local replies, honestly labelled. See `docs/FREE_LLM.md`.
+- **Personality sliders real**: emoji level strips/limits/adds emoji,
+  proactiveness appends next-step nudges, tone reshapes replies,
+  voice-speed slider drives TTS rate.
+- **Reminder notifications**: on-device Notification + service-worker
+  showNotification + vibration while app open/installed; no server.
+- **Library file content**: attachments ≤300KB stored on-device with
+  Open/download; larger files honestly name-only.
+- **Spaces mini-app templates**: habit/budget/study/workout/jobs/content
+  with persisted entries and summaries (streak days, ₹ total, minutes).
+- **Import** pairs with export (validated Rishu JSON, confirm first).
+- **Accessibility**: modal focus trap + Escape close.
+- **Feed** regenerates daily; ideas/feed/library persist on-device.
+- DOM QA: 348 buttons clicked, 0 script load errors (jsdom limits:
+  scrollIntoView/scrollTo not implemented there, fine in browsers).

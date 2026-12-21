@@ -22,7 +22,8 @@ from .models import (AgentResponse, ApprovalRequest, Briefing, Goal,
                      MemoryItem, Priority, Role, Task, ToolCall, ToolResult,
                      UserProfile)
 from .planner import Planner
-from .providers import LLMProvider, MockLLMProvider
+from .free_llm import default_provider
+from .providers import LLMProvider
 from .safety import SafetyPolicy
 from .scheduler import Scheduler
 from .storage import JSONStateStore
@@ -35,7 +36,7 @@ class AgentOrchestrator:
                  safety: SafetyPolicy | None = None,
                  auto_approve_writes: bool = False) -> None:
         self.profile = profile or UserProfile()
-        self.provider = provider or MockLLMProvider()
+        self.provider = provider or default_provider()  # free-tier LLM if key set, else local
         self.safety = safety or SafetyPolicy()
         # When True, the user's own explicit commands (e.g. "add task ...")
         # count as approval for the resulting write tool. Programmatic tool

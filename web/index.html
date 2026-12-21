@@ -337,7 +337,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
             <button class="btn ghost small" data-accessory="sunglasses" aria-pressed="false">🕶️ Sunglasses</button>
             <button class="btn ghost small" data-accessory="cap" aria-pressed="false">🧢 Cap</button>
             <button class="btn ghost small" data-accessory="headphones" aria-pressed="false">🎧 Headphones</button></div>
-          <p class="muted small">Provider status: <strong>Local simulation</strong> — no model or account is connected in this standalone demo.</p></article>
+          <p class="muted small">Provider status: <strong id="llmStatus">Local replies (₹0)</strong> — set your free backend URL in Connectors to enable free-tier Gemini/Groq/OpenRouter chat; no key = local, never paid.</p></article>
         <article class="card glass"><p class="eyebrow">Appearance</p><h3>Warm light or cozy dark</h3>
           <p class="muted">Rishu starts in a cozy dark theme. Switch anytime — your choice is remembered on this device.</p>
           <div class="row"><button type="button" class="btn ghost" data-theme-set="light">☀️ Light</button>
@@ -461,5 +461,6 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
+<script src="upgrade.js" defer></script>
 </body>
 </html>

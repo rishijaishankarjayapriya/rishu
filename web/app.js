@@ -284,18 +284,27 @@ function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return
   if(liveTask)liveTask.step("thinking","Thinking…");
   setTimeout(()=>{if(liveTask)liveTask.step(browse?"browsing":inspect?"inspecting":"working",
     "Working on it…")},380);
-  setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text,lang);setPresence("speaking");
+  const finishChat=(reply)=>{$("#typing").hidden=true;setPresence("speaking");
     const L=langStrings();
     if(reply==="__APPROVAL__"&&!state.settings.approval){addMessage("rishu",L.approved);if(liveTask)liveTask.done("Done ✓")}
     else if(reply==="__APPROVAL__"){addMessage("rishu",L.approval,{approval:true});
       if(liveTask)liveTask.approval("Needs approval")}
-    else{addMessage("rishu",reply);if(lastInputVoice)speakReply(reply,lang);
+    else{const shown=window.RishuPersonality?RishuPersonality.apply(reply):reply;addMessage("rishu",shown);if(lastInputVoice)speakReply(shown,lang);
       if(liveTask)liveTask.done("Done ✓")}
     const talkMs=Math.min(4200,900+String(reply).length*14);
     setTimeout(()=>{if(reply==="__APPROVAL__")return;
       const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
       if(mood&&window.Rishu3D){Rishu3D.setState(mood,2200);setTimeout(()=>setPresence("idle"),2200)}
-      else setPresence("idle")},talkMs)},750)}
+      else setPresence("idle")},talkMs)};
+  const backend=(localStorage.getItem("rishu-backend-url")||"").replace(/\/$/,"");
+  if(backend&&window.fetch){
+    const ctrl=new AbortController();const killer=setTimeout(()=>ctrl.abort(),20000);
+    fetch(backend+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:text,session_id:"web"}),signal:ctrl.signal})
+      .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(d=>{clearTimeout(killer);finishChat(String(d.text||d.reply||d.message||replyFor(text,lang)))})
+      .catch(()=>{clearTimeout(killer);finishChat(replyFor(text,lang))});
+  }else setTimeout(()=>finishChat(replyFor(text,lang)),750)}
 $("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");sendMessage(i.value);i.value=""});
 $("#messages").addEventListener("click",e=>{
   const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
@@ -347,6 +356,7 @@ function speakReply(text,lang){try{
   const L=window.RishuLang?RishuLang.strings(lang||currentLang()):langStrings();
   const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g," "));
   u.lang=L.bcp47||"en-IN";
+  try{const sp=JSON.parse(localStorage.getItem("rishu-parity-v1")||"{}").personality?.speed;if(sp)u.rate=Math.max(.5,Math.min(2,Number(sp)||1))}catch{}
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
   if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 /* Voice */

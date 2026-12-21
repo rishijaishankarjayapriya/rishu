@@ -362,7 +362,7 @@
   }
   $("#delegateBtn")?.addEventListener("click", () =>
     delegate("Prepare today's follow-ups"));
-  window.RishuParity = { delegate, state: P };
+  window.RishuParity = { delegate, state: P, save, genFeed, renderFeed, renderLibrary, renderSpaces, renderIdeas };
 
   /* ---------------- Mood check-in ---------------- */
   const MOOD_REPLY = { great: ["Super! Andha energy-oda innaiku oru periya win edukalaam 🔥", "celebrate"],
