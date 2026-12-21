@@ -1,0 +1,210 @@
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY="rishu-demo-v1";
+const uid=()=>Math.random().toString(36).slice(2,9);
+const seed=()=>({
+  settings:{language:"tanglish",tone:"Friendly & focused",approval:true,memory:true,voice:true},
+  tasks:[{id:uid(),text:"Sample: Review today's top priority",done:false,sample:true},{id:uid(),text:"Sample: Take a 10-minute walk",done:true,sample:true}],
+  memories:[{id:uid(),text:"Sample: Prefers short, clear plans in the morning.",sample:true},{id:uid(),text:"Sample: Likes Tanglish with English subtitles.",sample:true}],
+  goals:[{id:uid(),title:"Sample: Build a consistent morning routine",progress:45,sample:true},{id:uid(),title:"Sample: Ship one small project this month",progress:70,sample:true}],
+  reminders:[{id:uid(),text:"Sample: Plan tomorrow",time:"21:30",sample:true}],
+  messages:[{from:"rishu",sample:true,text:"Vanakkam! Naan Rishu. Indha demo full-aa unga browser-laye run aagum. Try a quick prompt, or ask me to plan, remember, or remind."}]
+});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch{state=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+function setPresence(mode){$("#presenceState").textContent=mode;$("#mobilePresence").textContent=mode==="idle"?"Here with you":mode==="thinking"?"Thinking…":"Speaking…";
+  ["#heroAvatar","#voiceAvatar"].forEach(s=>{const el=$(s);if(el)el.className=el.className.replace(/\b(thinking|speaking)\b/g,"").trim()+(mode!=="idle"?" "+mode:"")});}
+
+/* Tabs */
+const VIEWS=[["chat","💬","Chat"],["today","☀️","Today"],["memory","🧠","Memory"],["goals","🎯","Goals"],["schedule","⏰","Schedule"],["voice","🎙️","Voice"],["plans","👑","Plans"],["settings","⚙️","Settings"]];
+function buildNav(el){el.innerHTML=VIEWS.map(([id,icon,label])=>`<button role="tab" id="tab-${id}" data-view="${id}" aria-selected="${id==="chat"}" aria-controls="view-${id}"><span aria-hidden="true">${icon}</span>${label}</button>`).join("")}
+buildNav($("#nav"));buildNav($("#bottomNav"));
+function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
+  $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
+  window.scrollTo({top:0,behavior:"smooth"})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
+  const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
+
+/* Header / language */
+function applyLanguage(){const tanglish=state.settings.language==="tanglish";
+  $("#greeting").textContent=tanglish?"Vanakkam. Innaiku enna pannalaam?":"Hello. What shall we do today?";
+  $("#heroTitle").textContent=tanglish?"Plan pannu. Nyabagam vai. Follow through pannu.":"Plan it. Remember it. Follow through.";
+  $("#languageSelect").value=state.settings.language;
+  const prompts=tanglish?["Plan my day","Remember: I like morning focus","Remind me at 7:30 pm","Send a message for me"]:["Plan my day","Remember: I like morning focus","Remind me at 7:30 pm","Prepare an external action"];
+  $("#quickPrompts").innerHTML=prompts.map(p=>`<button type="button" data-prompt="${esc(p)}">${esc(p)}</button>`).join("");}
+$("#dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+
+/* Chat */
+function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
+  if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${m.id}">Approve demo action</button><button class="btn ghost" data-decline="${m.id}">Not now</button></div></div>`;
+  return `<div class="msg ${m.from}${m.sample?" sample":""}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
+  const box=$("#messages");box.scrollTop=box.scrollHeight}
+function addMessage(from,text,extra={}){state.messages.push({id:uid(),from,text,...extra});state.messages=state.messages.slice(-60);save();renderMessages()}
+function replyFor(text){
+  const t=text.toLowerCase(), tanglish=state.settings.language==="tanglish";
+  if(/remember|nyabagam/.test(t)){const fact=text.replace(/.*remember[:\s]*/i,"").trim()||text;
+    if(state.settings.memory){state.memories.unshift({id:uid(),text:fact});save();renderMemories();return (tanglish?"Seri, remember panniten: ":"Got it, I'll remember: ")+fact}
+    return "Memory saving is off in Settings, so I didn't store that."}
+  if(/remind|reminder/.test(t)){const m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);let time="19:30";
+    if(m){let h=+m[1];if(m[3]==="pm"&&h<12)h+=12;if(m[3]==="am"&&h===12)h=0;time=String(h).padStart(2,"0")+":"+(m[2]||"00")}
+    state.reminders.unshift({id:uid(),text:"Follow up: "+text,time});save();renderReminders();
+    return (tanglish?"Done daa — reminder set panniten for ":"Done — reminder set for ")+time+". You can edit it in Schedule."}
+  if(/plan|day|today|innaiku/.test(t)){const open=state.tasks.filter(x=>!x.done).map(x=>x.text.replace(/^Sample:\s*/,""));
+    return (tanglish?"Simple plan:\n1. ":"Here's a simple plan:\n1. ")+(open[0]||"Pick one top priority")+"\n2. One focused 25-minute block, phone away.\n3. Close the day by noting tomorrow's first step."}
+  if(/goal/.test(t))return "Your goals are in the Goals tab — tap +10% as you make progress. Small steps, daily. Naan follow-up panna ready.";
+  if(/send|message|email|book|buy|external|action/.test(t))return "__APPROVAL__";
+  if(/hello|hi|vanakkam|hey/.test(t))return tanglish?"Vanakkam! Sollu, innaiku enna help venum — plan, memory, reminder, illa goal?":"Hello! What would help today — a plan, a memory, a reminder, or a goal check-in?";
+  if(/thank|nandri/.test(t))return tanglish?"Eppo venumnaalum. Namma rendu perum serndhu mudikkalaam.":"Anytime. We'll get it done together.";
+  return tanglish?"Puriyudhu. Adha oru clear next step-aa maathalaam — venumna naan task add panna, reminder set panna, illa remember panna mudiyum. Edhu venum?":"Understood. I can turn that into a task, a reminder, or a memory — which would help most?";}
+function sendMessage(text){text=String(text||"").trim();if(!text)return;addMessage("user",text);
+  setPresence("thinking");$("#typing").hidden=false;
+  setTimeout(()=>{$("#typing").hidden=true;const reply=replyFor(text);setPresence("speaking");
+    if(reply==="__APPROVAL__"){addMessage("rishu",state.settings.approval
+      ?"I can prepare that external action, but I won't do anything outside this demo without you. This approval card is a simulation — approving sends nothing."
+      :"Approval prompts are off in Settings, but this demo still never performs external actions. Here's the simulated card:",
+      {approval:true})}
+    else addMessage("rishu",reply);
+    setTimeout(()=>setPresence("idle"),1600)},750)}
+$("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");sendMessage(i.value);i.value=""});
+$("#messages").addEventListener("click",e=>{
+  const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
+  const id=(a||d).dataset.approve||(a||d).dataset.decline;
+  state.messages=state.messages.filter(m=>m.id!==id);save();renderMessages();
+  addMessage("rishu",a?"Approved in the demo. Nothing was sent anywhere — in a connected version, this is where the real action would run.":"Seri, cancelled. Nothing happened, and I won't ask again unless you do.");toast(a?"Demo action approved — nothing sent":"Demo action cancelled")});
+
+/* Lists */
+function empty(text){return `<li><span class="muted">${text}</span></li>`}
+function renderTasks(){const list=$("#taskList");
+  list.innerHTML=state.tasks.length?state.tasks.map(t=>`<li class="${t.done?"done":""}"><input class="check" type="checkbox" data-task="${t.id}" ${t.done?"checked":""} aria-label="Complete ${esc(t.text)}"><span>${esc(t.text)}</span>${t.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-task="${t.id}" aria-label="Delete task">✕</button></li>`).join(""):empty("No tasks yet. Add your first one above.");
+  const done=state.tasks.filter(t=>t.done).length,total=state.tasks.length;
+  $("#taskCount").textContent=total?`${done}/${total} done`:"No tasks";
+  const pct=total?Math.round(done/total*100):0;$("#dayProgress").style.width=pct+"%";
+  $("#dayProgressText").textContent=total?`${pct}% of today's tasks complete.`:"Add a task to start the day.";
+  const next=state.tasks.find(t=>!t.done);$("#focusText").textContent=next?"Next up: "+next.text.replace(/^Sample:\s*/,""):"All clear. Enjoy the calm, or add one meaningful next step."}
+function renderMemories(){const q=($("#memorySearch").value||"").toLowerCase();
+  const items=state.memories.filter(m=>m.text.toLowerCase().includes(q));
+  $("#memoryList").innerHTML=items.length?items.map(m=>`<li><span>${esc(m.text)}</span>${m.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-forget="${m.id}">Forget</button></li>`).join(""):empty(q?"No memories match that search.":"Nothing remembered yet.")}
+function renderGoals(){$("#goalGrid").innerHTML=state.goals.length?state.goals.map(g=>`<article class="card glass"><p class="eyebrow">Goal ${g.sample?"· sample":""}</p><h3>${esc(g.title.replace(/^Sample:\s*/,""))}</h3><div class="progress"><span style="width:${g.progress}%"></span></div><p class="muted">${g.progress}% there${g.progress>=100?" — mudinjiduchu, well done!":" — keep going, one step at a time."}</p><div class="goal-actions"><button class="btn ghost small" data-goal="${g.id}" data-delta="10">+10%</button><button class="btn ghost small" data-goal="${g.id}" data-delta="-10">−10%</button><button class="icon-btn" data-del-goal="${g.id}" aria-label="Delete goal">✕</button></div></article>`).join(""):`<article class="card glass"><h3>No goals yet</h3><p class="muted">Add one below.</p></article>`}
+function renderReminders(){$("#reminderList").innerHTML=state.reminders.length?[...state.reminders].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`<li><span class="tag">${esc(r.time)}</span><span>${esc(r.text)}</span>${r.sample?'<span class="tag">Sample</span>':""}<button class="icon-btn" data-del-reminder="${r.id}" aria-label="Delete reminder">✕</button></li>`).join(""):empty("No reminders yet.")}
+const renderAll=()=>{renderMessages();renderTasks();renderMemories();renderGoals();renderReminders()};
+
+$$("[data-add]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();const input=form.querySelector("input"),value=input.value.trim();if(!value)return;
+  const kind=form.dataset.add;
+  if(kind==="tasks")state.tasks.unshift({id:uid(),text:value,done:false});
+  if(kind==="memories"){if(!state.settings.memory){toast("Memory saving is off in Settings");return}state.memories.unshift({id:uid(),text:value})}
+  if(kind==="goals")state.goals.unshift({id:uid(),title:value,progress:0});
+  input.value="";save();renderAll();toast("Saved on this device")}));
+$("#reminderForm").addEventListener("submit",e=>{e.preventDefault();const text=$("#reminderInput").value.trim();if(!text)return;
+  state.reminders.unshift({id:uid(),text,time:$("#reminderTime").value||"19:30"});$("#reminderInput").value="";save();renderReminders();toast("Reminder saved")});
+$("#memorySearch").addEventListener("input",renderMemories);
+document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){const t=state.tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;save();renderTasks()}});
+document.addEventListener("click",e=>{
+  const del=(sel,key)=>{const b=e.target.closest(sel);if(b){state[key]=state[key].filter(x=>x.id!==b.dataset[Object.keys(b.dataset)[0]]);save();renderAll();toast("Removed")}return b};
+  if(del("[data-del-task]","tasks")||del("[data-forget]","memories")||del("[data-del-goal]","goals")||del("[data-del-reminder]","reminders"))return;
+  const g=e.target.closest("[data-goal]");if(g){const goal=state.goals.find(x=>x.id===g.dataset.goal);if(goal)goal.progress=Math.min(100,Math.max(0,goal.progress+ +g.dataset.delta));save();renderGoals()}});
+
+/* Voice */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
+function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#wave").classList.toggle("live",on);setPresence(on?"speaking":"idle")}
+$("#micBtn").addEventListener("click",()=>{
+  if(!state.settings.voice){$("#voiceStatus").textContent="Voice input is off in Settings. You can type below instead.";return}
+  if(!SR){$("#voiceStatus").textContent="Speech recognition isn't available in this browser — no problem, type below and Rishu will take it from there.";$("#voiceInput").focus();return}
+  if(listening){recognition&&recognition.stop();return}
+  recognition=new SR();recognition.lang=state.settings.language==="tanglish"?"ta-IN":"en-IN";recognition.interimResults=true;
+  recognition.onresult=ev=>{const text=[...ev.results].map(r=>r[0].transcript).join(" ");$("#transcript").textContent="“"+text+"”";
+    if(ev.results[ev.results.length-1].isFinal){setListening(false);showView("chat");sendMessage(text)}};
+  recognition.onerror=()=>{setListening(false);$("#voiceStatus").textContent="I couldn't hear that clearly. Try again, or type below."};
+  recognition.onend=()=>setListening(false);
+  try{recognition.start();setListening(true);$("#voiceStatus").textContent="Listening… pesunga, naan kekuren."}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
+$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;$("#voiceInput").value="";showView("chat");sendMessage(v)});
+
+/* Settings */
+function applySettings(){$("#toneSelect").value=state.settings.tone;$("#approvalToggle").checked=state.settings.approval;
+  $("#memoryToggle").checked=state.settings.memory;$("#voiceToggle").checked=state.settings.voice;applyLanguage()}
+$("#languageSelect").addEventListener("change",e=>{state.settings.language=e.target.value;save();applyLanguage();toast("Language style saved")});
+$("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
+[["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
+  $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
+$("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-demo-data.json";a.click();URL.revokeObjectURL(a.href);toast("Your demo data was exported")});
+$("#resetBtn").addEventListener("click",()=>{if(!confirm("Reset all Rishu demo data on this device?"))return;
+  state=seed();save();applySettings();renderAll();toast("Demo data reset to sample data")});
+
+/* PWA */
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
+$("#installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+
+
+/* Plans / paywall (demo — mirrors rishu/subscriptions.py, no real payment) */
+const PLANS=[
+ {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["100 messages / month","100 memories","30 voice minutes / month","3 proactive tasks","1 integration","Standard priority"]},
+ {id:"plus",name:"Plus",tagline:"Your daily companion",monthly:299,yearly:2499,popular:true,feats:["2,000 messages / month","5,000 memories","600 voice minutes / month","25 proactive tasks","10 integrations","Advanced models · Priority"]},
+ {id:"pro",name:"Pro",tagline:"Full power, no ceilings",monthly:699,yearly:5999,feats:["Unlimited messages*","Unlimited memory","Unlimited voice*","Unlimited proactive tasks","All integrations","Advanced models · Highest priority · Early access"]}];
+let billingPeriod="monthly";
+if(!state.plan)state.plan="free";
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+function renderPlans(){
+  $("#currentPlan").textContent=PLANS.find(p=>p.id===state.plan).name;
+  const side=$("#sidePlan");if(side)side.textContent=PLANS.find(p=>p.id===state.plan).name;
+  $("#plansGrid").innerHTML=PLANS.map(p=>{
+    const price=billingPeriod==="monthly"?p.monthly:p.yearly;
+    const per=p.monthly===0?"forever":billingPeriod==="monthly"?"/ month":"/ year · "+inr(Math.round(p.yearly/12))+"/mo";
+    const current=state.plan===p.id;
+    return `<article class="card glass plan-card${p.popular?" popular":""}${current?" current":""}">
+      ${p.popular?'<span class="plan-badge">Most popular</span>':""}
+      <p class="eyebrow">${p.name}</p><h3>${p.tagline}</h3>
+      <p class="plan-price">${inr(price)} <small>${per}</small></p>
+      ${billingPeriod==="yearly"&&p.monthly?`<p class="muted small">Save ${Math.round((p.monthly*12-p.yearly)/(p.monthly*12)*100)}% vs monthly</p>`:""}
+      <ul class="plan-feats">${p.feats.map(f=>`<li>${f}</li>`).join("")}</ul>
+      <button class="btn ${p.popular?"primary":"ghost"}" data-upgrade="${p.id}" ${current?"disabled":""}>${current?"Current plan":p.id==="free"?"Switch to Free":"Upgrade to "+p.name+" (demo)"}</button>
+    </article>`}).join("")}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-period]");
+  if(t){billingPeriod=t.dataset.period;$$("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));renderPlans();return}
+  const u=e.target.closest("[data-upgrade]");
+  if(u){const p=PLANS.find(x=>x.id===u.dataset.upgrade);
+    if(p.id!=="free"&&!confirm(`Demo upgrade to Rishu ${p.name} (${billingPeriod}) — no real payment will happen. Continue?`))return;
+    state.plan=p.id;save();renderPlans();
+    toast(p.id==="free"?"Switched to Free (demo)":`Welcome to Rishu ${p.name} 👑 Demo active — Play Billing connects at launch`);
+    addMessage("rishu",p.id==="free"?"Free plan-ku vandhuteenga. Memory ellame safe dhaan, delete aagaadhu.":`Super! Rishu ${p.name} demo active 👑 Ippo adhigam messages, memory, voice, proactive tasks ellame unlock.`);
+    return}
+  if(e.target.id==="restoreBtn")toast(state.plan==="free"?"No previous purchase found (demo)":"Purchase restored: "+state.plan+" (demo)")});
+renderPlans();
+
+
+/* Premium UX: skeleton, onboarding, character reactions, honest rating */
+setTimeout(()=>{const sk=$("#skeleton");if(sk){sk.classList.add("done");setTimeout(()=>sk.remove(),500)}},650);
+function celebrate(){const h=$("#heroAvatar");if(!h)return;h.classList.remove("celebrate");void h.offsetWidth;h.classList.add("celebrate");
+  if(navigator.vibrate)navigator.vibrate(12);setTimeout(()=>h.classList.remove("celebrate"),750)}
+const OB=[
+ ["Vanakkam, naan Rishu 👋","Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device."],
+ ["Memory + proactive help 🧠","Tell me what to remember, set reminders, track goals. External actions always wait for your approval — neenga dhaan boss."],
+ ["Free, Plus, Pro 👑","Start free. Upgrade anytime for more messages, memory, voice and proactive tasks. Cancel anytime — your data is never deleted."]];
+let obIndex=0;
+function showOb(){const o=$("#onboarding");o.hidden=false;
+  $("#obStep").textContent=`Step ${obIndex+1} of 3`;$("#obTitle").textContent=OB[obIndex][0];$("#obText").textContent=OB[obIndex][1];
+  $$("#obDots span").forEach((d,i)=>d.classList.toggle("on",i===obIndex));
+  $("#obNext").textContent=obIndex===2?"Start pannalam 🔥":"Next";$("#obNext").focus()}
+function endOb(){state.onboarded=true;save();$("#onboarding").hidden=true;celebrate();toast("Welcome! Sollunga, enna help venum?")}
+$("#obNext").addEventListener("click",()=>{if(obIndex<2){obIndex++;showOb()}else endOb()});
+$("#obSkip").addEventListener("click",endOb);
+if(!state.onboarded)setTimeout(showOb,800);
+/* Honest rating prompt: only after real positive use, never fake stars */
+state.positiveActions=state.positiveActions||0;
+function notePositive(){state.positiveActions++;save();
+  if(state.positiveActions===5&&!state.ratingAsked){state.ratingAsked=true;save();
+    setTimeout(()=>{$("#ratingPrompt").hidden=false;$("#rateNow").focus()},600)}}
+$("#rateLater").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;toast("Seri, later paakalaam")});
+$("#rateNow").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
+  toast("Thanks daa! Play Store launch-la rating link varum ★");celebrate()});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");
+  if(c&&c.checked){celebrate();notePositive();toast("Mudinjiduchu! Super 🔥")}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-upgrade]")){celebrate();notePositive()}});
+
+applySettings();renderAll();save();
