@@ -650,3 +650,57 @@ body.drawer-open{overflow:hidden}
   .tile{min-height:100px}
   footer{display:none}
 }
+
+/* Live-work presence: laptop character, status pill, task cards, activity */
+.presence-avatar{position:relative;display:inline-grid;place-items:center;flex:none}
+.presence-avatar img{border-radius:50%;object-fit:cover}
+.rishu-laptop{position:absolute;right:-7px;bottom:-3px;width:26px;height:20px;opacity:0;
+  transform:translateY(4px) scale(.8);transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.presence-avatar.typing .rishu-laptop,.stage-laptop.typing .rishu-laptop{opacity:1;transform:none}
+.lap-screen{position:absolute;left:3px;top:0;width:20px;height:14px;border-radius:3px;
+  background:#1c2433;border:1.5px solid #8fa3bf;padding:2px 3px;display:grid;gap:2px;align-content:start}
+.lap-screen i{display:block;height:2px;border-radius:2px;background:#5ee0ba}
+.lap-screen i:nth-child(2){width:70%;background:#7cc4ff}
+.lap-screen i:nth-child(3){width:50%;background:#ffd9a0}
+.presence-avatar.typing .lap-screen i,.stage-laptop.typing .lap-screen i{animation:lap-type .5s ease-in-out infinite alternate}
+.presence-avatar.typing .lap-screen i:nth-child(2){animation-delay:.15s}
+.presence-avatar.typing .lap-screen i:nth-child(3){animation-delay:.3s}
+@keyframes lap-type{from{opacity:.35}to{opacity:1}}
+.lap-caret{position:absolute;right:3px;bottom:2px;width:2px;height:5px;background:#fff;animation:blink 1s infinite}
+.lap-base{position:absolute;left:0;bottom:1px;width:26px;height:4px;border-radius:2px;background:#8fa3bf}
+.lap-keys{position:absolute;left:6px;bottom:5px;display:flex;gap:2px}
+.lap-keys i{width:4px;height:2px;border-radius:1px;background:#c7d3e6}
+.stage-laptop{position:absolute;right:14px;bottom:12px;z-index:3;width:44px;height:34px}
+.stage-laptop .rishu-laptop{width:44px;height:34px;right:0;bottom:0}
+.stage-laptop .lap-screen{width:34px;height:24px;left:5px}
+.stage-laptop .lap-base{width:44px;height:6px}
+.status-pill{--pill-c:#35c48d}
+.status-pill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--pill-c);margin-right:5px;vertical-align:1px}
+.status-pill.pill-live::before{animation:pill-pulse 1s ease-in-out infinite}
+@keyframes pill-pulse{50%{transform:scale(1.55);opacity:.55}}
+body[data-rishu-state="approval"] .status-pill{background:#e4572e;color:#fff}
+.live-work{margin:0 0 14px}
+.task-card{padding:16px 18px;border-radius:22px;animation:task-in .35s cubic-bezier(.34,1.4,.64,1)}
+@keyframes task-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.task-card header{display:flex;align-items:center;gap:12px}
+.task-card header div{flex:1;display:grid}
+.task-card header small{color:var(--muted)}
+.task-pct{font-weight:850;font-size:13px}
+.presence-avatar.mini img{width:34px;height:34px}
+.presence-avatar.mini .rishu-laptop{width:22px;height:17px;right:-6px}
+.task-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.task-steps li{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.step-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-size:11px}
+.task-steps li.active{color:var(--text);font-weight:700}
+.task-steps li.active .step-dot{border-color:#159a7c;animation:pill-pulse 1s infinite}
+.task-steps li.done{color:var(--muted)}
+.task-steps li.done .step-dot{background:#35c48d;border-color:#35c48d;color:#fff}
+.task-steps li.done .step-dot::after{content:"✓"}
+.activity-feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.activity-feed li{display:flex;align-items:center;gap:10px;font-size:14px}
+.activity-feed li span:nth-child(2){flex:1}
+.activity-feed small{color:var(--muted)}
+.act-dot{width:9px;height:9px;border-radius:50%;flex:none}
+@media(prefers-reduced-motion:reduce){.lap-screen i,.status-pill.pill-live::before,
+ .task-steps li.active .step-dot{animation:none}}
