@@ -19,6 +19,8 @@ from scratch for this project.
 [![Status](https://img.shields.io/badge/status-v0.1%20foundation-orange.svg)](#status)
 [![Platform](https://img.shields.io/badge/platform-Web%20PWA%20%C2%B7%20Android%20(Capacitor)-green.svg)](#roadmap-to-google-play)
 
+**[▶ Live demo — try Rishu in your browser](https://rishijaishankarjayapriya.github.io/rishu/)**
+
 [Quickstart](#quickstart) · [Architecture](#architecture) · [Safety & Privacy](#safety--privacy-model) ·
 [Play Store Roadmap](docs/PLAY_STORE_ROADMAP.md) · [Docs](docs/ARCHITECTURE.md) · [Contributing](#contributing)
 
