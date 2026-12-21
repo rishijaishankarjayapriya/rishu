@@ -50,7 +50,9 @@ Count and trim in Play Console; keep it truthful to the shipped build.
 > Rishu remind you about what you scheduled — only what you scheduled.
 >
 > **A character of its own**
-> Rishu has an original design and a consistent, professional personality,
+> Rishu is an original ultra-cute cream-mint plush alien with a gold star
+> antenna, huge purple-brown eyes, pink blush and a pastel lavender-pink
+> hoodie, with a consistent, friendly personality,
 > built to feel like a capable companion rather than a blank text box.
 >
 > **Private by design**
@@ -100,8 +102,9 @@ policy, and keep all three consistent.
 5. Tasks/reminders list with a recurring briefing.
 6. Voice input state (only if voice ships in that build).
 7. Settings / privacy screen showing local-first controls.
-8. Feature graphic: character art (`assets/character.svg` as source) on a
-   clean background with the app name — no store badges or claims baked in.
+8. Feature graphic: character art (`assets/character.svg` as source —
+   cream-mint alien, gold star antenna, pastel hoodie) on a warm pastel
+   background with the app name — no store badges or claims baked in.
 
 Capture at Play's required sizes at submission time; do not submit mockups as
 screenshots. `assets/app-mockup.svg` is a design reference, not a screenshot.
