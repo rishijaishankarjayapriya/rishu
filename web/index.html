@@ -160,6 +160,30 @@
       <div class="grid two" id="feedGrid"></div>
     </section>
 
+    <!-- DO ANYTHING: A-Z WORKFLOWS -->
+    <section class="view" id="view-do" aria-labelledby="tab-do">
+      <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
+        <p class="muted">Shopping, travel, food, documents, research, media, messaging and more.
+        Rishu prepares everything, pauses for your approval before anything external or paid,
+        and never fakes a booking, order, send or charge. Demo flows run locally;
+        real integrations connect at launch.</p>
+        <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
+          <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
+      <article class="card glass" id="workflowPanel" hidden></article>
+      <div class="grid two" id="workflowGrid"></div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Wallet</p><h3>Payments, approval-first</h3>
+          <p class="muted">Demo wallet. Rishu never charges without your explicit approval card.</p>
+          <ul class="list" id="walletList"></ul>
+          <div class="row"><button class="btn ghost small" id="walletAdd">Add payment method (demo)</button>
+          <button class="btn ghost small" id="walletLimit">Spending limit: ₹2,000/day</button></div></article>
+        <article class="card glass"><p class="eyebrow">Notifications</p><h3>Only what matters</h3>
+          <ul class="list" id="notifList"></ul>
+          <label class="switch-row"><span>Proactive notifications</span><input type="checkbox" id="notifToggle" checked></label>
+          <label class="switch-row"><span>Quiet hours 10pm–7am</span><input type="checkbox" id="quietToggle" checked></label></article>
+      </div>
+    </section>
+
     <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
@@ -281,5 +305,6 @@
 <script src="character-img.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
+<script src="workflows.js" defer></script>
 </body>
 </html>
