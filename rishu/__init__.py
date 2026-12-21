@@ -15,6 +15,11 @@ from .models import (AgentResponse, ApprovalRequest, ApprovalStatus,
                      Schedule, Task, TaskStatus, ToolCall, ToolResult,
                      UserProfile)
 from .orchestrator import AgentOrchestrator
+from .parity import (ApprovalCard, BackgroundTask, Connector, ConnectorHub,
+                     ConnectorStatus, Feed, FeedUnit, Ideas, Library,
+                     OptionsWidget, ParityHub, PeopleGraph, Personality,
+                     Reaction, SecureVault, Spaces, TaskBoard, TaskPhase,
+                     VoiceNote)
 from .planner import Planner, classify_risk
 from .providers import (LLMProvider, MockLLMProvider,
                         OpenAICompatibleProvider, ProviderConfig)
@@ -31,7 +36,10 @@ from .tools import (Tool, ToolContext, ToolRegistry, register_builtin_tools,
 __version__ = "0.1.0"
 
 __all__ = [
-    "AgentOrchestrator", "AgentResponse", "ApprovalRequest", "ApprovalStatus",
+    "AgentOrchestrator", "ApprovalCard", "BackgroundTask", "Connector",
+    "ConnectorHub", "ConnectorStatus", "Feed", "FeedUnit", "Ideas", "Library",
+    "OptionsWidget", "ParityHub", "PeopleGraph", "Personality", "Reaction",
+    "SecureVault", "Spaces", "TaskBoard", "TaskPhase", "VoiceNote", "AgentResponse", "ApprovalRequest", "ApprovalStatus",
     "AuditEntry", "Briefing", "BriefingGenerator", "ConversationManager",
     "Goal", "GoalStatus", "JSONStateStore", "LLMProvider", "MemoryItem",
     "MemoryScope", "MemoryStore", "Message", "MockLLMProvider",
