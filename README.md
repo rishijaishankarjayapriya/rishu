@@ -10,7 +10,8 @@
 [Rishi Jaishankar Jayapriya](https://github.com/rishijaishankarjayapriya).
 It remembers what matters, plans multi-step work, uses tools only behind
 permission gates, runs proactive scheduled tasks, and speaks with a
-consistent character — a professional, Rishi-inspired companion designed
+consistent character — **Rishu, an original mint plush alien companion**
+(gold antenna orbs, huge glossy eyes, pink blush, navy zip jacket) designed
 from scratch for this project.
 
 [![CI](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml/badge.svg)](https://github.com/rishijaishankarjayapriya/rishu/actions/workflows/ci.yml)
@@ -50,8 +51,10 @@ without asking. Rishu is built around the opposite defaults:
   explicit approval step.
 - **Proactive, not just reactive** — a planner and scheduler turn goals into
   steps and recurring briefings, so Rishu can prepare work before you ask.
-- **A character, not a text box** — Rishu has an original visual identity and
-  a consistent, professional persona across web, CLI, and (later) Android.
+- **A character, not a text box** — Rishu is a living 3D mint plush alien:
+  blinking, breathing, head-tracking, talking, thinking, listening,
+  celebrating and waving, with outfits and accessories, across web and
+  (later) Android.
 - **Offline-first foundation** — the whole loop is testable without a network
   or a paid model, which keeps development honest and CI fast.
 
@@ -71,12 +74,16 @@ without asking. Rishu is built around the opposite defaults:
 | Android app | 🧪 Capacitor-ready (`capacitor.config.json`) | Signed AAB, Play Store release |
 | Accounts / cloud | ❌ Local-only by design | Optional, privacy-reviewed |
 | Subscriptions | ✅ Free/Plus/Pro plans, INR pricing, paywall UI, quota enforcement | Play Billing + server verification |
+| 3D character | ✅ Animated alien (Three.js): moods, gestures, lip-sync, outfits, accessories | Native rigged model + AR |
+| Companion parity | ✅ Feed, connectors hub, vault/approvals, library, spaces, ideas, people, background tasks, voice notes, reactions, options | Real account connections (see [docs/PARITY.md](docs/PARITY.md)) |
 
 Legend: ✅ included · 🧪 scaffolded / in progress · ❌ not yet.
 
 ## Screenshots & artwork
 
-Original artwork created for this project (no third-party branding):
+Original artwork created for this project (no third-party branding). The
+mint alien design is used everywhere Rishu appears — icon, avatar,
+onboarding, chat, paywall, feed and store assets:
 
 | Character | App mockup | Architecture |
 | --- | --- | --- |
@@ -288,11 +295,22 @@ deleted on downgrade**.
 
 ## Experience
 
-Built to feel effortless: a 3-step onboarding, buttery view/message
-transitions, skeleton loading, delightful character reactions, haptic-style
-micro-interactions, full keyboard/screen-reader accessibility,
-reduced-motion support, and an honest rating prompt that only appears after
-real positive use — no fake ratings, ever.
+Built to feel effortless: a living 3D alien companion (idle breathing and
+blinking, pointer head-tracking, talking lip movement, thinking/listening/
+celebrate/wave gestures, happy/sad expressions, floating orb and particles,
+plan-matched outfits and accessories), a 3-step onboarding, buttery
+transitions, skeleton loading, haptic-style micro-interactions, full
+keyboard/screen-reader accessibility, reduced-motion + SVG fallbacks,
+adaptive quality for smooth mobile frame rates, and an honest rating prompt
+that only appears after real positive use — no fake ratings, ever.
+
+The full companion experience is in the demo: proactive **Feed** and morning
+briefings, daily check-ins, a **Connectors** hub (mail, calendar, social,
+music, dev) with permission states, **Secure Vault** labels and approval
+cards, **Library** files, **Spaces** mini-apps, **Ideas**, people/relationship
+memory, background task delegation with live status, voice notes,
+attachments, message reactions and one-tap options. Honest demo-vs-roadmap
+status for every surface: [docs/PARITY.md](docs/PARITY.md).
 
 ## Roadmap to Google Play
 
