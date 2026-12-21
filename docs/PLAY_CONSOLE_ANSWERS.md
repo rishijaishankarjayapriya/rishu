@@ -156,8 +156,12 @@ Google adjusts it.)
 ## 8. Subscription products (Monetize → Products → Subscriptions)
 
 Create four subscription products mirroring `docs/SUBSCRIPTIONS.md` exactly.
-Prices are India-first; set other regions from the INR base and review
-PPP-sensitive markets manually.
+India is the anchor (Plus Rs299 / Pro Rs699). Set other regions from
+the purchasing-power table in `docs/GLOBAL_PRICING.md` (US Plus
+USD 7.99/mo, UK GBP 6.99, EU EUR 7.99, Gulf AED 29.99, Pakistan
+PKR 799, Bangladesh BDT 399, etc.) — do not accept Play's automatic
+conversion of the INR price. Play may round to its price points and
+handle tax per market; exact shelf price is Play's localized price.
 
 | Product ID | Name | Billing period | Price (IN) | Notes |
 | --- | --- | --- | --- | --- |
@@ -173,7 +177,8 @@ Setup steps per product:
 2. Add name + description (truthful limits from SUBSCRIPTIONS.md; mention
    fair use for "unlimited", cancel anytime in Google Play).
 3. Add a **base plan**: auto-renewing, correct period, price ₹299 / ₹2,499 /
-   ₹699 / ₹5,999 for India; let Play convert other regions, then review.
+   ₹699 / ₹5,999 for India; enter other regions from
+   docs/GLOBAL_PRICING.md country by country.
 4. Yearly plans: add a **7-day free trial offer** (new subscribers only,
    one per user). Monthly plans: no trial initially.
 5. Enable **grace period 7–14 days** and account hold; entitlements stay

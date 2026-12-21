@@ -52,7 +52,7 @@ PRIVATE BY DESIGN
 Local-first storage, no Rishu account, no ads, no analytics, and your data is never sold. Microphone permission is opt-in and requested only when you use voice input. Delete a single memory in the app, or clear app storage / uninstall to remove everything.
 
 FREE TO USE, PLANS PREVIEW
-This version is free, with a small monthly free allowance (30 messages, hard cap, no overage charge). The in-app Plus (planned ₹299/month) and Pro (planned ₹699/month) screens are a preview of planned India subscriptions in INR and cannot be purchased yet; no payment is taken in this version. When subscriptions launch, payment will be through Google Play Billing (UPI and other Play payment methods in India), Google Play will show the exact price before any purchase is possible, and cancelling will never delete your memory or data.
+This version is free, with a small monthly free allowance (30 messages, hard cap, no overage charge). The in-app Plus (planned ₹299/month in India) and Pro (planned ₹699/month in India) screens are a preview of planned subscriptions — prices vary by country by purchasing power — and cannot be purchased yet; no payment is taken in this version. When subscriptions launch, payment will be through Google Play Billing (UPI and other Play payment methods in India), Google Play will show the exact price before any purchase is possible, and cancelling will never delete your memory or data.
 
 HONEST AND IN ACTIVE DEVELOPMENT
 Rishu is an early, actively developed app. Features marked demo or preview in the app are exactly that, and the core experience runs on your device. New capabilities are added carefully, with the same rule throughout: useful first, honest always, and your permission before Rishu acts.

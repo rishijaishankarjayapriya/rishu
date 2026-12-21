@@ -8,7 +8,15 @@ it activates once the Play developer identity verification completes and
 the products are created in Play Console. On web the paywall is an honest
 preview — no purchase and no demo upgrade.
 
-## Plans (INR, India-first pricing)
+## Plans (India anchor + global purchasing-power pricing)
+
+India: Plus Rs299 / Pro Rs699. Other countries are priced by
+purchasing power (developed markets higher, e.g. US Plus USD 7.99/mo,
+UK GBP 6.99, Gulf AED 29.99; neighbours lower, e.g. Pakistan
+PKR 799, Bangladesh BDT 399) — full table and Play Console regional
+price guidance in [GLOBAL_PRICING.md](GLOBAL_PRICING.md), code in
+`rishu/pricing.py`. Play may round/add tax/re-convert; the localized
+price Play returns is always what the user sees and pays.
 
 | | **Free** | **Plus** ⭐ | **Pro** |
 | --- | --- | --- | --- |
@@ -78,7 +86,8 @@ Code that already exists (all Rs0, no billing SaaS):
    | `rishu_plus` | `yearly` | Yearly | Rs2,499 |
    | `rishu_pro` | `monthly` | Monthly | Rs699 |
    | `rishu_pro` | `yearly` | Yearly | Rs5,999 |
-   Set per-region prices from the INR base; review PPP markets manually.
+   Then set per-region prices from docs/GLOBAL_PRICING.md (do not
+   accept Play's auto-conversion of the INR price).
 2. Offers: 7-day free trial on yearly base plans (one per user).
    Grace period 7-14 days on; account hold after grace.
 3. Payments profile: add the owner's own bank account (name must match

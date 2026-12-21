@@ -436,7 +436,7 @@ function renderPlans(){
   const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
   const note=$("#billingNote");
   if(note)note.textContent=billingState==="preview"
-    ?"Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No payment is taken here, and there is no demo upgrade."
+    ?"Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). Prices shown are India prices; other countries have purchasing-power prices and Play shows your exact local price before you pay. No payment is taken here, and there is no demo upgrade."
     :billingState==="ready"
     ?"Subscribe through Google Play Billing. Play shows your exact local price, trial and renewal terms before you pay. Cancel anytime in Google Play."
     :"Connecting to Google Play Billing…";
