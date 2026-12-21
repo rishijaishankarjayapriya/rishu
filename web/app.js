@@ -9,6 +9,7 @@ const seed=()=>({
   memories:[{id:uid(),text:"Sample: Prefers short, clear plans in the morning.",sample:true},{id:uid(),text:"Sample: Likes Tanglish with English subtitles.",sample:true}],
   goals:[{id:uid(),title:"Sample: Build a consistent morning routine",progress:45,sample:true},{id:uid(),title:"Sample: Ship one small project this month",progress:70,sample:true}],
   reminders:[{id:uid(),text:"Sample: Plan tomorrow",time:"21:30",sample:true}],
+  usage:{month:"",messages:0,day:"",dayMessages:0,lastSend:0},
   messages:[{from:"rishu",sample:true,text:"Vanakkam! Naan Rishu. Indha demo full-aa unga browser-laye run aagum. Try a quick prompt, or ask me to plan, remember, or remind."}]
 });
 /* Crash-safe state load: corrupt/partial/legacy storage can never blank
@@ -29,6 +30,10 @@ function normalizeState(raw){
   out.messages=out.messages.filter(m=>m&&typeof m==="object"&&typeof m.text==="string")
     .map(m=>({id:sid(m.id),from:m.from==="user"?"user":"rishu",text:txt(m.text,2000),sample:!!m.sample,approval:!!m.approval}));
   if(!out.messages.length)out.messages=base.messages;
+  const u=(st.usage&&typeof st.usage==="object")?st.usage:{};
+  out.usage={month:txt(u.month,7),messages:Math.max(0,Math.floor(Number(u.messages)||0)),
+    day:txt(u.day,10),dayMessages:Math.max(0,Math.floor(Number(u.dayMessages)||0)),
+    lastSend:Math.max(0,Number(u.lastSend)||0)};
   return out}
 let state=normalizeState(R?R.readJSON(KEY,null)
   :(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}})());
@@ -247,7 +252,27 @@ function replyFor(text,lang){
   if(/thank|nandri|நன்றி|धन्यवाद|dhanyavaad|ధన్యవాద|നന്ദി|ಧನ್ಯವಾದ|ধন্যবাদ|धन्यवाद|આભાર|ਧੰਨਵਾਦ|شکریہ|gracias|merci|شكرا/.test(t))return L.thanks;
   return L.fallback}
 let lastInputVoice=false;
-function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return;lastInputVoice=!!viaVoice;const lang=observeLanguage(text);addMessage("user",text);
+/* Hard cap, no overage: at the plan limit chat stops (no API call, no
+   charge to owner or user) and shows upgrade / wait-for-reset. Free also
+   gets abuse limits: max 10 messages/day, short cooldown. Mirrors
+   rishu/cost_guard.py + subscriptions.py. */
+const PLAN_CAPS={free:30,plus:2000,pro:null};
+function usageGate(){
+  const now=new Date(),month=now.toISOString().slice(0,7),day=now.toISOString().slice(0,10);
+  if(state.usage.month!==month){state.usage.month=month;state.usage.messages=0}
+  if(state.usage.day!==day){state.usage.day=day;state.usage.dayMessages=0}
+  const cap=PLAN_CAPS[state.plan||"free"];
+  if(cap!==null&&cap!==undefined&&state.usage.messages>=cap){
+    const reset=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString("en-IN",{day:"numeric",month:"long"});
+    return `Indha month free limit mudinjiduchu (${cap} messages). Overage charge edhuvum illa, bayapada venaam. Plus-ku upgrade pannunga, illa ${reset} reset varai wait pannunga.`}
+  if((state.plan||"free")==="free"&&state.usage.dayMessages>=10)
+    return "Innaiku free limit mudinjiduchu (10 messages/day). Charge edhuvum illa. Naalaikku continue pannalam, illa Plus upgrade pannunga.";
+  if(Date.now()-state.usage.lastSend<800)return "Konjam slow-aa anuppunga da, oru second.";
+  return null}
+function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return;
+  const blocked=usageGate();
+  if(blocked){addMessage("user",text);addMessage("rishu",blocked);toast("Limit reached — no charge");return}
+  state.usage.messages++;state.usage.dayMessages++;state.usage.lastSend=Date.now();save();lastInputVoice=!!viaVoice;const lang=observeLanguage(text);addMessage("user",text);
   const browse=/search|find|browse|news|price|flight|hotel|shop|buy|book|தேட|खोज|buscar|chercher/i.test(text);
   const inspect=/file|document|resume|email|inbox|calendar|கோப்பு|फ़ाइल|archivo|fichier/i.test(text);
   if(window.RishuPresence)liveTask=RishuPresence.task(
@@ -371,7 +396,7 @@ if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePl
 
 /* Plans / paywall (demo — mirrors rishu/subscriptions.py, no real payment) */
 const PLANS=[
- {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["30 messages / month","50 memories","10 voice minutes / month","1 proactive task","Connector previews only","Standard speed"]},
+ {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["30 messages / month (hard cap)","No overage charge, ever","50 memories","10 voice minutes / month","1 proactive task","Connector previews only","Standard speed"]},
  {id:"plus",name:"Plus",tagline:"Your daily companion",monthly:299,yearly:2499,popular:true,feats:["2,000 messages / month","5,000 memories","600 voice minutes / month","25 proactive tasks","10 integrations","Advanced models · Priority"]},
  {id:"pro",name:"Pro",tagline:"Full power, no ceilings",monthly:699,yearly:5999,feats:["Unlimited messages*","Unlimited memory","Unlimited voice*","Unlimited proactive tasks","All integrations","Advanced models · Highest priority · Early access"]}];
 let billingPeriod="monthly";
@@ -382,9 +407,9 @@ function renderPlans(){
   $("#currentPlan").textContent=cur.name;
   const side=$("#sidePlan");if(side)side.textContent=cur.name;
   const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
-  const used=state.messages.filter(m=>m.from==="user").length;
+  usageGate();const used=state.usage.messages;
   const cap=cur.id==="free"?30:cur.id==="plus"?2000:null;
-  const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used on this device (demo)`:"Unlimited messages (demo)";
+  const ut=$("#usageText");if(ut)ut.textContent=cap?`${used} of ${cap.toLocaleString("en-IN")} messages used this month · hard cap, no overage charge`:"Unlimited messages (demo)";
   const ub=$("#usageBar");if(ub)ub.style.width=(cap?Math.min(100,Math.round(used/cap*100)):4)+"%";
   $("#plansGrid").innerHTML=PLANS.map(p=>{
     const price=billingPeriod==="monthly"?p.monthly:p.yearly;

@@ -42,7 +42,7 @@ class QuotaExceeded(Exception):
         self.feature, self.limit, self.plan = feature, limit, plan
         super().__init__(
             f"{feature} limit reached on {plan.value} plan ({limit}). "
-            "Upgrade to continue.")
+            "Hard cap: no overage charge. Upgrade or wait for reset.")
 
 
 class FeatureNotAvailable(Exception):
@@ -65,6 +65,8 @@ class PlanSpec:
     advanced_models: bool
     early_access: bool
     support: str
+    hard_cap: bool = True        # at the limit usage stops, never bills
+    overage_allowed: bool = False  # no overage/auto-charge on any plan
 
     @property
     def yearly_per_month_inr(self) -> int:

@@ -35,6 +35,13 @@ which supports UPI and other Play payment methods in India. In this
 version Plus/Pro are a preview only — nothing can be purchased and no
 payment is taken.
 
+**No-surprise-bill hard cap:** at 30 free messages/month chat stops
+with an upgrade / wait-for-reset message. No overage, no auto-charge
+to user or owner, ever. A global daily/monthly API budget kill-switch
+(default ₹0 = paid API off, local fallback) plus abuse rate limits
+and cheapest-model/cache routing are enforced in
+`rishu/cost_guard.py` — see [COST_GUARD.md](COST_GUARD.md).
+
 **Downgrade promise:** cancelling or expiring never deletes memory or data —
 entitlements fall back to Free, everything stays readable/exportable.
 
