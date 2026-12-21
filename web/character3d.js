@@ -180,10 +180,10 @@
     mesh(sphere(0.04, 10, 8), mat(0xf3c6e8, { emissive: 0xf3c6e8, emissiveIntensity: 0.9 }), 0.09, -0.16, 0.12, g);
     const lash = mesh(new THREE.BoxGeometry(0.16, 0.035, 0.04), hairMat, s * 0.22, 0.3, 0.08, g);
     lash.rotation.z = s * 0.55;
-    const lid = mesh(sphere(0.28, 28, 20), skin, 0, 0.32, 0.01, g);
-    lid.scale.set(0.95, 0.25, 0.55);
-    const brow = mesh(new THREE.BoxGeometry(0.24, 0.035, 0.05), hairMat, s * 0.37, 0.48, 0.8, head);
-    brow.rotation.z = -s * 0.08;
+    const lid = mesh(sphere(0.28, 28, 20), skin, 0, 0.46, 0.01, g);
+    lid.scale.set(0.95, 0.14, 0.55);
+    const brow = mesh(new THREE.BoxGeometry(0.22, 0.028, 0.05), hairMat, s * 0.37, 0.54, 0.8, head);
+    brow.rotation.z = s * 0.05;
     eyes.push({ g, lid, brow, side: s });
   });
 
@@ -333,7 +333,7 @@
     if (stateUntil && performance.now() > stateUntil) { state = "idle"; stateUntil = 0; stage.dataset.state = "idle"; }
     pointerX = lerp(pointerX, targetPX, 0.06); pointerY = lerp(pointerY, targetPY, 0.06);
     const breathe = Math.sin(t * 1.7) * 0.02;
-    let jump = 0, lean = 0, headTilt = 0, mouthOpen = 0.12, browLift = 0, browAngle = 0.1;
+    let jump = 0, lean = 0, headTilt = 0, mouthOpen = 0.34, browLift = 0.03, browAngle = -0.05;
     let armLZ = 0.16, armRZ = -0.16, armLX = 0, armRX = 0, elbL = -0.18, elbR = -0.18, eyeScaleY = 1;
 
     if (state === "idle") {
@@ -388,10 +388,10 @@
     if (blinkPhase > 0) blinkPhase = Math.max(0, blinkPhase - dt * 7);
     const blink = Math.sin(clamp01(blinkPhase) * Math.PI);
     eyes.forEach((e) => {
-      e.lid.position.y = 0.32 - blink * 0.34;
-      e.lid.scale.y = 0.25 + blink * 0.95;
+      e.lid.position.y = 0.46 - blink * 0.46;
+      e.lid.scale.y = 0.14 + blink * 1.05;
       e.g.scale.y = eyeScaleY;
-      e.brow.position.y = 0.48 + browLift;
+      e.brow.position.y = 0.54 + browLift;
       e.brow.rotation.z = -e.side * browAngle;
     });
 
@@ -402,6 +402,7 @@
     mouth.scale.x = state === "sad" ? 0.85 : 1 + (state === "happy" || state === "celebrate" ? 0.18 : 0);
     mouth.rotation.z = state === "sad" ? 0.06 : 0;
     teeth.visible = mouthOpen > 0.55;
+    lipTop.visible = mouthOpen > 0.5; /* idle = clean smile arc, no frown oval */
 
     /* Orb, halo, particles, parallax camera */
     const orbA = t * (state === "thinking" ? 2.6 : 1.15);
