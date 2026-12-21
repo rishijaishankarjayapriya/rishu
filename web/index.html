@@ -30,8 +30,8 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
     </div>
     <div class="side-tools">
-      <button type="button" class="search-btn" data-open-palette aria-label="Search or jump to anything (Ctrl K)">🔎 <span>Search Rishu</span><kbd>Ctrl K</kbd></button>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode">🌙</button>
+      <button type="button" class="search-btn" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span>Search Rishu</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
     </div>
     <nav class="nav" id="nav" aria-label="All sections"></nav>
     <div class="side-card">
@@ -46,8 +46,8 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
       <div class="mobile-brand"><img data-rishu-img src="character.svg" alt="" width="44" height="44"><div><strong>Rishu</strong><small id="mobilePresence">Here with you</small></div></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
-        <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)">🔎 <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode">🌙</button>
+        <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
         <span class="pill"><span class="pulse"></span> On-device demo</span>
       </div>
     </header>
@@ -65,15 +65,16 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
             <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
             <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
             <button type="button" data-outfit="charcoal" aria-pressed="false" title="Lilac hoodie"><span class="sw" style="--c:#d8d3e6"></span>Lilac</button>
-            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal 👑</button>
-            <button type="button" id="waveBtn">👋 Wave</button>
+            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal</button>
+            <button type="button" id="waveBtn"><span data-icon="hand"></span> Wave</button>
           </div>
         </div>
-        <div>
+        <div class="hero-copy">
+          <img class="hero-art" data-rishu-img src="character.svg" alt="Rishu, ultra-cute cream-mint plush alien with a gold star antenna" width="150" height="150">
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
           <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <div class="hero-chips" aria-label="Rishu highlights"><span>🧠 Memory</span><span>🎙️ Voice</span><span>✅ Approval-first</span><span>🔌 27 connectors</span></div>
+          <div class="hero-chips" aria-label="Rishu highlights"><span>Memory</span><span>Voice</span><span>Approval-first</span><span>27 connectors</span></div>
           <div class="quick" id="quickPrompts"></div>
         </div>
       </div>
@@ -83,8 +84,8 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
           <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
-          <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note">🎙</button>
-          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach">📎</button>
+          <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
+          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="clip"></span></button>
           <input type="file" id="attachInput" hidden>
           <button class="btn primary" type="submit">Send</button>
         </form>
@@ -161,7 +162,7 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
         <div class="stage-slot" id="voiceStageSlot"><img data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
         <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
         <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input">🎙</button>
+        <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input"><span data-icon="mic"></span></button>
         <p class="transcript" id="transcript" aria-live="polite"></p>
         <form class="inline-form" id="voiceForm"><label class="sr" for="voiceInput">Type instead</label><input id="voiceInput" placeholder="Or type here…"><button class="btn primary">Send to chat</button></form>
       </article>
@@ -340,7 +341,7 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 </div>
 <div class="overlay palette-overlay" id="commandPalette" hidden role="dialog" aria-modal="true" aria-label="Search Rishu">
   <div class="palette glass">
-    <div class="palette-input"><span aria-hidden="true">🔎</span>
+    <div class="palette-input"><span data-icon="search" aria-hidden="true"></span>
       <label class="sr" for="paletteInput">Search sections, workflows and connectors</label>
       <input id="paletteInput" placeholder="Search sections, workflows, connectors…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletteList">
       <kbd>Esc</kbd></div>
@@ -375,6 +376,7 @@ try{var t=localStorage.getItem("rishu-theme");if(t==="dark"||t==="light")documen
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="character3d.js" defer></script>
 <script src="character-img.js" defer></script>
+<script src="icons.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
