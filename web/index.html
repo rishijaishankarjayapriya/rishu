@@ -22,7 +22,7 @@
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img src="character.svg" alt="Rishu, original illustrated AI companion in a navy blazer" width="84" height="84">
+        <img data-rishu-img src="character.svg" alt="Rishu, original mint plush alien AI companion with antennae" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -37,7 +37,7 @@
 
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
-      <div class="mobile-brand"><img src="character.svg" alt="" width="44" height="44"><div><strong>Rishu</strong><small id="mobilePresence">Here with you</small></div></div>
+      <div class="mobile-brand"><img data-rishu-img src="character.svg" alt="" width="44" height="44"><div><strong>Rishu</strong><small id="mobilePresence">Here with you</small></div></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <span class="pill"><span class="pulse"></span> On-device demo</span>
     </header>
@@ -45,7 +45,20 @@
     <!-- CHAT -->
     <section class="view active" id="view-chat" aria-labelledby="tab-chat">
       <div class="hero glass">
-        <div class="hero-avatar" id="heroAvatar"><img src="character.svg" alt="Rishu character illustration" width="150" height="150"><span class="ring"></span></div>
+        <div class="stage-wrap">
+          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D mint plush alien companion with glowing antennae. Tap Rishu and it waves.">
+            <img class="stage-fallback" src="character.svg" alt="Rishu character illustration" width="220" height="220">
+            <span class="stage-badge">3D · LIVE</span>
+          </div>
+          <div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
+            <button type="button" data-outfit="navy" aria-pressed="true" title="Navy outfit (Free)"><span class="sw" style="--c:#16294d"></span>Navy</button>
+            <button type="button" data-outfit="teal" aria-pressed="false" title="Teal outfit (Plus)"><span class="sw" style="--c:#0b4f4a"></span>Teal</button>
+            <button type="button" data-outfit="maroon" aria-pressed="false" title="Maroon outfit"><span class="sw" style="--c:#5b1f2e"></span>Maroon</button>
+            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Charcoal outfit"><span class="sw" style="--c:#23262e"></span>Charcoal</button>
+            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal violet (Pro)"><span class="sw" style="--c:#2a1a5e"></span>Royal 👑</button>
+            <button type="button" id="waveBtn">👋 Wave</button>
+          </div>
+        </div>
         <div>
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
@@ -59,6 +72,9 @@
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
           <input id="chatInput" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note">🎙</button>
+          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach">📎</button>
+          <input type="file" id="attachInput" hidden>
           <button class="btn primary" type="submit">Send</button>
         </form>
       </div>
@@ -74,6 +90,18 @@
           <div class="progress"><span id="dayProgress"></span></div><p class="muted small" id="dayProgressText"></p>
           <button class="btn ghost" data-prompt="Plan my day in three simple steps">Ask Rishu to plan my day</button></article>
       </div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Daily check-in</p><h3>Epdi irukkeenga?</h3>
+          <div class="row" id="moodRow">
+            <button class="btn ghost" data-mood="great">😄 Great</button>
+            <button class="btn ghost" data-mood="okay">🙂 Okay</button>
+            <button class="btn ghost" data-mood="tired">😮‍💨 Tired</button>
+            <button class="btn ghost" data-mood="stressed">😖 Stressed</button></div>
+          <p class="muted small" id="moodNote">Rishu checks in once a day — only if you want.</p></article>
+        <article class="card glass"><p class="eyebrow">Background tasks</p><h3>Working while you live</h3>
+          <ul class="list" id="bgTaskList"></ul>
+          <button class="btn ghost" id="delegateBtn">Delegate a task to Rishu</button></article>
+      </div>
     </section>
 
     <!-- MEMORY -->
@@ -82,6 +110,14 @@
         <div class="inline-form"><label class="sr" for="memorySearch">Search memory</label><input id="memorySearch" placeholder="Search memories…"></div>
         <form class="inline-form" data-add="memories"><label class="sr" for="memoryInput">New memory</label><input id="memoryInput" placeholder="Remember that…"><button class="btn primary">Remember</button></form>
         <ul class="list" id="memoryList"></ul></article>
+      <article class="card glass"><p class="eyebrow">People</p><h3>Relationships Rishu remembers</h3>
+        <p class="muted">Family, friends, mentors — with the little details that matter.</p>
+        <form class="inline-form wrap" id="personForm">
+          <input id="personName" placeholder="Name" aria-label="Person name">
+          <input id="personRelation" placeholder="Relation — e.g. amma, mentor" aria-label="Relation">
+          <input id="personNote" placeholder="Note — e.g. call Sundays" aria-label="Note">
+          <button class="btn primary">Remember person</button></form>
+        <ul class="list" id="peopleList"></ul></article>
     </section>
 
     <!-- GOALS -->
@@ -101,7 +137,7 @@
     <!-- VOICE -->
     <section class="view" id="view-voice" aria-labelledby="tab-voice">
       <article class="card glass voice-card">
-        <div class="hero-avatar large" id="voiceAvatar"><img src="character.svg" alt="Rishu character illustration" width="170" height="170"><span class="ring"></span></div>
+        <div class="stage-slot" id="voiceStageSlot"><img data-rishu-img src="character.svg" alt="Rishu character illustration" width="170" height="170"></div>
         <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus">Tap the microphone and speak. If speech recognition is unavailable, type instead — nothing leaves this page in the demo.</p>
         <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input">🎙</button>
@@ -110,9 +146,69 @@
       </article>
     </section>
 
+
+    <!-- FEED / PROACTIVE BRIEFINGS -->
+    <section class="view" id="view-feed" aria-labelledby="tab-feed">
+      <article class="card glass"><img data-rishu-img src="character.svg" alt="" width="72" height="90" class="feed-img">
+        <p class="eyebrow">Your Feed</p><h3>Proactive briefings, made for you</h3>
+        <p class="muted">Rishu prepares a personal feed from your goals, tasks and interests. Demo units are generated locally.</p>
+        <form class="inline-form" id="feedPromptForm"><label class="sr" for="feedPrompt">Feed focus</label>
+          <input id="feedPrompt" placeholder="Feed focus — e.g. AI jobs, health, one idea a day">
+          <button class="btn primary">Update feed</button></form>
+        <div class="row"><button class="btn ghost" id="briefingBtn">☀️ Morning briefing</button>
+        <button class="btn ghost" id="checkinBtn">💚 Daily check-in</button></div></article>
+      <div class="grid two" id="feedGrid"></div>
+    </section>
+
+    <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
+    <section class="view" id="view-connect" aria-labelledby="tab-connect">
+      <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
+        <p class="muted">Connect accounts so Rishu can help across mail, calendar, social and music. Demo toggles only — no real account is contacted, and external actions always need your approval.</p></article>
+      <div class="grid two" id="connectorGrid"></div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Secure Vault</p><h3>Logins stay protected</h3>
+          <p class="muted">Passwords are entered only on a secure capture page — never in chat, never shown back. Rishu uses them only for the task you approved.</p>
+          <ul class="list" id="vaultList"></ul>
+          <form class="inline-form" id="vaultForm"><label class="sr" for="vaultService">Service</label>
+            <input id="vaultService" placeholder="Add a login label — e.g. GitHub"><button class="btn ghost">Add label</button></form></article>
+        <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
+          <p class="muted">Sends, posts, purchases and other external actions pause here first.</p>
+          <ul class="list" id="approvalList"></ul></article>
+      </div>
+    </section>
+
+    <!-- LIBRARY / FILES -->
+    <section class="view" id="view-library" aria-labelledby="tab-library">
+      <article class="card glass"><p class="eyebrow">Library</p><h3>Files &amp; creations</h3>
+        <p class="muted">Documents, voice notes, images and spaces Rishu made with you — stored on this device in the demo.</p>
+        <form class="inline-form" id="libraryForm"><label class="sr" for="libraryInput">New item</label>
+          <input id="libraryInput" placeholder="Add a note or file name…"><button class="btn primary">Add</button></form>
+        <ul class="list" id="libraryList"></ul></article>
+    </section>
+
+    <!-- SPACES / MINI-APPS -->
+    <section class="view" id="view-spaces" aria-labelledby="tab-spaces">
+      <article class="card glass"><p class="eyebrow">Spaces</p><h3>Mini-apps Rishu builds for you</h3>
+        <p class="muted">Trackers, planners and dashboards — describe one and Rishu drafts it.</p>
+        <form class="inline-form" id="spaceForm"><label class="sr" for="spaceInput">New space</label>
+          <input id="spaceInput" placeholder="e.g. Wedding budget tracker"><button class="btn primary">Create space</button></form></article>
+      <div class="grid two" id="spacesGrid"></div>
+      <article class="card glass" id="spaceDetail" hidden></article>
+    </section>
+
+    <!-- IDEAS -->
+    <section class="view" id="view-ideas" aria-labelledby="tab-ideas">
+      <article class="card glass"><p class="eyebrow">Ideas</p><h3>Things Rishu can do for you</h3>
+        <p class="muted">Tap “Try it” and Rishu starts in chat. Save your own ideas too.</p>
+        <form class="inline-form" id="ideaForm"><label class="sr" for="ideaInput">Your idea</label>
+          <input id="ideaInput" placeholder="Your idea for Rishu…"><button class="btn primary">Save idea</button></form></article>
+      <div class="grid two" id="ideasGrid"></div>
+    </section>
+
     <!-- PLANS / PAYWALL -->
     <section class="view" id="view-plans" aria-labelledby="tab-plans">
       <article class="card glass paywall-head">
+        <img data-rishu-img src="character.svg" alt="Rishu mint alien" width="120" height="150" class="paywall-img">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
         <p class="muted">Demo pricing in INR. No real payment happens in this demo — upgrade simulates the flow. On Android, billing runs through Google Play.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
@@ -133,6 +229,19 @@
             <select id="languageSelect"><option value="tanglish">Tanglish + English</option><option value="english">English</option></select></label>
           <label class="field">Tone
             <select id="toneSelect"><option>Friendly &amp; focused</option><option>Calm &amp; concise</option><option>Energetic coach</option></select></label>
+          <label class="field">Emoji level <span id="emojiVal"></span>
+            <input type="range" id="emojiRange" min="0" max="3" step="1"></label>
+          <label class="field">Proactiveness <span id="proVal"></span>
+            <input type="range" id="proRange" min="0" max="3" step="1"></label>
+          <label class="field">Voice speed <span id="speedVal"></span>
+            <input type="range" id="speedRange" min="0.5" max="2" step="0.1"></label>
+          <label class="switch-row"><span>Daily check-in</span><input type="checkbox" id="checkinToggle" checked></label>
+          <p class="eyebrow" style="margin-top:18px">Rishu accessories</p>
+          <div class="row" id="accessoryRow">
+            <button class="btn ghost small" data-accessory="glasses" aria-pressed="false">👓 Glasses</button>
+            <button class="btn ghost small" data-accessory="sunglasses" aria-pressed="false">🕶️ Sunglasses</button>
+            <button class="btn ghost small" data-accessory="cap" aria-pressed="false">🧢 Cap</button>
+            <button class="btn ghost small" data-accessory="headphones" aria-pressed="false">🎧 Headphones</button></div>
           <p class="muted small">Provider status: <strong>Local simulation</strong> — no model or account is connected in this standalone demo.</p></article>
         <article class="card glass"><p class="eyebrow">Privacy</p><h3>Your controls</h3>
           <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
@@ -148,10 +257,10 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="skeleton" id="skeleton" aria-hidden="true"><div class="sk sk-hero"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><img data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
 <div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="sheet glass">
-    <img src="character.svg" alt="Rishu character" width="110" height="110">
+    <div class="stage-slot onboarding-slot" id="obStageSlot"><img data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>
     <p class="eyebrow" id="obStep">Step 1 of 3</p>
     <h3 id="obTitle">Vanakkam, naan Rishu 👋</h3>
     <p class="muted" id="obText">Your personal AI companion — I remember what matters, plan your day, and follow through. Everything in this demo stays on your device.</p>
@@ -161,12 +270,16 @@
 </div>
 <div class="overlay" id="ratingPrompt" hidden role="dialog" aria-modal="true" aria-labelledby="rateTitle">
   <div class="sheet glass">
-    <img src="character.svg" alt="" width="84" height="84">
+    <img data-rishu-img src="character.svg" alt="" width="84" height="84">
     <h3 id="rateTitle">Rishu useful-ah irundhaana?</h3>
     <p class="muted">If Rishu genuinely helped, a rating on Google Play helps others find us. Honest feedback only — no pressure, ever.</p>
     <div class="row center-row"><button class="btn ghost" id="rateLater">Later</button><button class="btn primary" id="rateNow">Rate Rishu ★</button></div>
   </div>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
+<script src="character3d.js" defer></script>
+<script src="character-img.js" defer></script>
 <script src="app.js" defer></script>
+<script src="parity.js" defer></script>
 </body>
 </html>
