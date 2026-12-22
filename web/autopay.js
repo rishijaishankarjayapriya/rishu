@@ -98,6 +98,8 @@
   function init() {
     var payBtn = $("autopayPay"); if (!payBtn) return;
     renderStatus();
+    function prefill(){var u=window.rishuUser;if(u&&u.email){if($("autopayEmail"))$("autopayEmail").value=u.email;if($("autopayCodeEmail"))$("autopayCodeEmail").value=u.email;}}
+    prefill();document.addEventListener("rishu-login",prefill);
 
     payBtn.addEventListener("click", function () {
       var email = ($("autopayEmail").value || "").trim().toLowerCase();
@@ -130,7 +132,7 @@
         '<label style="display:block;margin-top:12px">UTR / transaction ID (12-digit)' +
         '<input id="autopayUtr" inputmode="numeric" placeholder="12-digit UTR"></label>' +
         '<button type="button" class="btn primary small" id="autopaySubmitUtr" style="margin-top:8px">' +
-        "Submit UTR for verification</button>" +
+        "✅ Paid — UTR submit, verify pannunga</button>" +
         '<p class="muted small">⏳ UTR submit panna Pending Verification dhaan — access innum unlock aagaadhu.</p>';
       var cp = $("autopayCopyUpi");
       if (cp) cp.addEventListener("click", function () {
@@ -153,9 +155,13 @@
         order.utr = utr; order.status = "pending";
         orders.unshift(order); saveOrders(orders);
         out.innerHTML =
+          '<style>@keyframes pvspin{to{transform:rotate(360deg)}}.pv-spin{width:44px;height:44px;margin:6px auto;border-radius:50%;border:5px solid #0003;border-top-color:#7c5cff;animation:pvspin .9s linear infinite}</style><div class="pv-spin" aria-hidden="true"></div>' +
+          "<h3 style='margin:8px 0;text-align:center'>Wait few minutes, we are verifying your payment</h3>" +
           "⏳ <strong>Pending Verification</strong> — Plus/Pro innum unlock aagala.<br>" +
-          "<strong>Email order record (required)</strong> anuppunga. FamApp alert-la ₹" + payable +
-          " + UTR exact match aana access code <strong>" + esc(email) + "</strong>-ku email varum (~5 min check).<br>" +
+          "1) <strong>Email order record (required)</strong> tap panni send pannunga.<br>" +
+          "2) FamApp alert-la ₹" + payable +
+          " + UTR exact match aana access code <strong>" + esc(email) + "</strong>-ku email varum (2 min-ku oru check, inbox/spam paarunga).<br>" +
+          "3) Code vandha keezha box-la paste pannunga — appove unlock.<br>" +
           '<a class="btn primary small" href="mailto:' + VERIFY_EMAIL +
           "?subject=" + encodeURIComponent("PAYVERIFY " + order.orderId) +
           "&body=" + encodeURIComponent(pendingOrderText(order)) +
