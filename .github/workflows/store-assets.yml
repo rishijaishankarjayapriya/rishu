@@ -20,11 +20,50 @@ jobs:
           sudo apt-get install -y fonts-noto-core
           pip install Pillow
       - name: Generate store assets
-        run: python store-assets/generate_store_assets.py
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os
+          os.makedirs('store-assets', exist_ok=True)
+          B='/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf'
+          R='/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf'
+          def font(p,s):
+              return ImageFont.truetype(p,s)
+          def canvas(w,h):
+              im=Image.new('RGB',(w,h),(8,47,46)); d=ImageDraw.Draw(im)
+              for y in range(h):
+                  d.line([(0,y),(w,y)],fill=(8+int(30*y/h),47+int(90*y/h),46+int(80*y/h)))
+              return im,d
+          def center(d,w,y,text,f,fill=(255,255,255)):
+              d.text((w/2,y),text,font=f,fill=fill,anchor='ma',align='center')
+          im,d=canvas(512,512)
+          d.ellipse([96,70,416,390],fill=(255,213,79))
+          center(d,512,150,'R',font(B,180),fill=(8,47,46))
+          center(d,512,400,'Rishu',font(B,64))
+          im.save('store-assets/play-icon-512.png')
+          im,d=canvas(1024,500)
+          d.ellipse([70,90,390,410],fill=(255,213,79))
+          d.text((230,170),'R',font=font(B,170),fill=(8,47,46),anchor='ma')
+          d.text((440,130),'Rishu',font=font(B,110),fill=(255,255,255))
+          d.text((445,270),'Your AI companion,',font=font(R,44),fill=(220,245,240))
+          d.text((445,330),'on your phone',font=font(R,44),fill=(220,245,240))
+          im.save('store-assets/feature-graphic-1024x500.png')
+          shots=[('Meet Rishu','A friendly AI companion\nthat lives on your phone'),('Chat naturally','Ask questions, plan your day,\nand get things done'),('Private by design','Your conversations stay\non your device')]
+          for i,(t,s) in enumerate(shots,1):
+              im,d=canvas(1080,1920)
+              d.ellipse([290,260,790,760],fill=(255,213,79))
+              d.text((540,390),'R',font=font(B,280),fill=(8,47,46),anchor='ma')
+              center(d,1080,900,t,font(B,92))
+              center(d,1080,1080,s,font(R,54),fill=(220,245,240))
+              d.rounded_rectangle([140,1450,940,1620],radius=60,fill=(255,255,255))
+              center(d,1080,1495,'Rishu: AI Companion',font(B,52),fill=(8,47,46))
+              im.save(f'store-assets/phone-screenshot-{i}.png')
+          print('generated')
+          PY
       - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add store-assets/*.png
+          git add -f store-assets/*.png
           git diff --cached --quiet || git commit -m "Add generated Play store assets [skip ci]"
           git push origin HEAD:main
