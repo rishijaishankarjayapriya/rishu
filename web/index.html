@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
-<meta name="version" content="1.0.0-rc.2">
+<meta name="version" content="1.0.0-rc.3">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="resilience.js"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
@@ -25,6 +25,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload, daa.</p></noscript>
 <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
 <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -45,6 +46,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <div class="side-card">
       <p class="eyebrow">Local demo</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
       <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
     </div>
   </aside>
@@ -94,7 +96,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
-          <input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <input id="chatInput" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Message Rishu… try “remind me at 7pm”">
           <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
           <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
           <input type="file" id="attachInput" hidden>
@@ -300,6 +302,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
+        <p class="muted small">Google Play subscription: Preview only on web — web-la UPI route dhaan (keezha). Android app-la Play Billing.</p>
         <p class="muted" id="billingNote">Web-la UPI pay pannalam (FamApp email auto-verification); Android app-la Google Play Billing. Prices shown are India prices.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
@@ -321,66 +324,19 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <button type="button" id="rishuGuest" style="padding:9px 16px;border-radius:99px;border:2px dashed #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Guest / Demo →</button>
 </div>
 <form data-aform="login">
-<label style="display:block;font-weight:800;margin:8px 0 4px">Email<input name="id" type="email" required placeholder="you@example.com" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
-<label style="display:block;font-weight:800;margin:8px 0 4px">Password<input name="pw" type="password" required placeholder="Password" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Email or phone<input name="id" type="text" inputmode="email" autocomplete="username" required placeholder="you@example.com / 9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Password<input name="pw" type="password" autocomplete="current-password" required placeholder="Password" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
 <button style="margin-top:12px;padding:13px 22px;border:0;border-radius:99px;background:#ffd98a;color:#2a2350;font-weight:950;cursor:pointer">Login →</button>
 </form>
 <form data-aform="signup" style="display:none">
-<label style="display:block;font-weight:800;margin:8px 0 4px">Name<input name="name" required placeholder="Unga peru" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
-<label style="display:block;font-weight:800;margin:8px 0 4px">Phone (Indian mobile)<input name="phone" required inputmode="tel" placeholder="9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
-<label style="display:block;font-weight:800;margin:8px 0 4px">Email<input name="email" type="email" required placeholder="you@example.com" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
-<label style="display:block;font-weight:800;margin:8px 0 4px">Password (min 6)<input name="pw" type="password" required minlength="6" placeholder="Password create pannunga" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Name<input name="name" autocomplete="name" maxlength="80" required placeholder="Unga peru" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Phone (Indian mobile)<input name="phone" autocomplete="tel" required inputmode="tel" maxlength="13" placeholder="9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Password (min 6)<input name="pw" type="password" autocomplete="new-password" required minlength="6" placeholder="Password create pannunga" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
 <button style="margin-top:12px;padding:13px 22px;border:0;border-radius:99px;background:#ffd98a;color:#2a2350;font-weight:950;cursor:pointer">Signup →</button>
 </form>
-<p id="rishuAuthMsg" style="font-weight:800;margin-top:12px"></p>
+<p id="rishuAuthMsg" role="status" aria-live="polite" style="font-weight:800;margin-top:12px"></p>
 </div></div>
-<script>
-(function(){
-var APP="rishu",UK=APP+"-users",SK=APP+"-session";
-var root=document.getElementById(APP+"Auth");if(!root)return;
-var $=function(id){return document.getElementById(id)};
-var msg=function(t){$ (APP+"AuthMsg").textContent=t};
-function users(){try{return JSON.parse(localStorage.getItem(UK)||"[]")}catch(e){return[]}}
-function saveUsers(u){localStorage.setItem(UK,JSON.stringify(u))}
-function session(){try{return JSON.parse(localStorage.getItem(SK)||"null")}catch(e){return null}}
-function setSession(u){localStorage.setItem(SK,JSON.stringify(u));window[APP+"User"]=u;draw();document.dispatchEvent(new CustomEvent(APP+"-login",{detail:u}))}
-async function sha(x){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(x)));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}
-function normPhone(p){p=String(p||"").replace(/\D/g,"");if(p.length===12&&p.indexOf("91")===0)p=p.slice(2);return p}
-function validPhone(p){return /^[6-9][0-9]{9}$/.test(normPhone(p))}
-function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||"").trim())}
-function draw(){
- var s=session(),st=$(APP+"AuthStatus");
- if(s&&s.email){st.innerHTML="✅ Logged in: <b>"+s.name+"</b> · "+s.email+" · "+s.phone+' <button type="button" id="'+APP+'Logout" style="margin-left:8px;padding:7px 14px;border-radius:99px;border:2px solid #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Logout</button>';
-  $(APP+"AuthForms").style.display="none";
-  $(APP+"Logout").onclick=function(){localStorage.removeItem(SK);window[APP+"User"]=null;draw();msg("Logged out. Guest/demo continue pannalam.")};
- }else{st.textContent=s&&s.guest?"🧪 Guest / Demo mode — signup panna payment + certificate unga email-ku tied aagum.":"Login / Signup pannunga — payment, access code, certificate unga registered email-ku dhaan pogum.";
-  $(APP+"AuthForms").style.display="";}
-}
-window[APP+"User"]=session();
-root.querySelectorAll("[data-atab]").forEach(function(b){b.onclick=function(){
- root.querySelectorAll("[data-aform]").forEach(function(f){f.style.display=f.getAttribute("data-aform")===b.getAttribute("data-atab")?"":"none"});
- root.querySelectorAll("[data-atab]").forEach(function(x){x.style.background="transparent";x.style.color="#f4f1ff"});
- b.style.background="#ffd98a";b.style.color="#2a2350";}});
-$(APP+"Guest").onclick=function(){setSession({guest:true,name:"Guest"});msg("🧪 Guest/demo entry — ellame try pannalam.")};
-root.querySelector('[data-aform="login"]').onsubmit=async function(e){e.preventDefault();
- var f=new FormData(e.target),id=String(f.get("id")).trim().toLowerCase(),pw=String(f.get("pw"));
- var u=users().find(function(x){return x.email===id});
- if(!u)return msg("⚠️ Account kandupudikala — signup pannunga.");
- if(u.pwHash!==await sha(u.email+"|"+pw))return msg("⚠️ Password thappu.");
- setSession({name:u.name,phone:u.phone,email:u.email});msg("✅ Welcome "+u.name+"!")};
-root.querySelector('[data-aform="signup"]').onsubmit=async function(e){e.preventDefault();
- var f=new FormData(e.target),name=String(f.get("name")).trim(),phone=normPhone(f.get("phone")),email=String(f.get("email")).trim().toLowerCase(),pw=String(f.get("pw"));
- if(name.length<2)return msg("⚠️ Name correct-aa podunga.");
- if(!validPhone(phone))return msg("⚠️ Correct Indian mobile number podunga (10-digit, 6-9 start).");
- if(!validEmail(email))return msg("⚠️ Correct email podunga.");
- if(pw.length<6)return msg("⚠️ Password min 6 characters.");
- var us=users();
- if(us.some(function(x){return x.email===email||x.phone===phone}))return msg("⚠️ Indha email/phone already registered — login pannunga.");
- us.push({name:name,phone:phone,email:email,pwHash:await sha(email+"|"+pw),at:Date.now()});saveUsers(us);
- setSession({name:name,phone:phone,email:email});msg("✅ Signup done — welcome "+name+"!")};
-draw();
-})();
-</script>
 
       <article class="card glass autopay" id="autopayCard">
         <p class="eyebrow">Automatic payment confirmation → access</p>
@@ -400,11 +356,11 @@ draw();
         <p class="muted small" id="autopayResult" role="status" aria-live="polite"></p>
         <div class="autopay-form">
           <label>Email ID<input id="autopayCodeEmail" type="email" placeholder="Registered email" autocomplete="email"></label>
-          <label>Access code<input id="autopayCode" placeholder="Paste emailed access code" autocomplete="off"></label>
+          <label>Access code<input id="autopayCode" placeholder="Paste emailed access code" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
           <button type="button" class="btn ghost" id="autopayUnlock">Code potta access unlock</button>
         </div>
         <p class="muted small" id="autopayCodeResult" role="status" aria-live="polite"></p>
-        <p class="muted small">Honest note: web UPI payment FamApp email alert vechu automatic-aa verify aagum — Email order record anuppina dhaan check nadakkum (WhatsApp backup mattum). Screenshot proof accept illa. Android app-la Google Play Billing dhaan.</p>
+        <p class="muted small">Yearly plan web UPI-la innum illa — monthly dhaan; yearly Android Play Billing-la. Honest note: web UPI payment FamApp email alert vechu automatic-aa verify aagum — Email order record anuppina dhaan check nadakkum (WhatsApp backup mattum). Screenshot proof accept illa. Android app-la Google Play Billing dhaan.</p>
       </article>
       <p class="muted small center">Auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features · Free hard cap, no overage charge ever</p>
     </section>
@@ -459,11 +415,11 @@ draw();
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
           <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
-          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.2</span> · <a href="privacy.html">Privacy</a></p></article>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.3</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.2</span></p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.3</span></p></footer>
   </main>
 </div>
 
@@ -482,6 +438,7 @@ draw();
     <button type="button" data-view="do"><span class="nav-ico" data-icon="wand"></span>Do anything</button>
     <button type="button" data-view="memory"><span class="nav-ico" data-icon="brain"></span>Memory</button>
     <button type="button" data-view="plans"><span class="nav-ico" data-icon="crown"></span>Plans</button>
+    <button type="button" data-account><span class="nav-ico" data-icon="sparkles"></span>Account / Login</button>
   </nav>
   <p class="drawer-group">Side chats</p>
   <nav class="drawer-nav" id="sideChats">
@@ -563,6 +520,7 @@ draw();
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
 <script src="upgrade.js" defer></script>
+<script src="auth.js" defer></script>
 <script src="autopay.js" defer></script>
 </body>
 </html>

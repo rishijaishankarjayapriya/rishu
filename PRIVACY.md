@@ -1,6 +1,6 @@
 # Rishu Privacy Policy
 
-_Last updated: 2026-12-21 · Applies to: Rishu 1.0.0-rc.1 (web PWA, CLI, local API, Android app). Canonical policy: web/privacy.html — this file mirrors it._
+_Last updated: 2026-12-22 · Applies to: Rishu 1.0.0-rc.3 (web PWA, CLI, local API, Android app). Canonical policy: web/privacy.html — this file mirrors it._
 
 Rishu is a personal AI agent by Rishi Jaishankar Jayapriya. This policy
 explains what data Rishu handles, where it lives, and the control you have.
@@ -9,9 +9,10 @@ this policy changes first or in the same release.
 
 ## Summary
 
-- **Local-first.** In v0.1, your memory entries, tasks, and settings are
-  stored on your own device/machine. There is no Rishu account and no Rishu
-  cloud service.
+- **Local-first.** Your memory entries, tasks, and settings are stored on
+  your own device/machine. The optional account (name, phone, email, salted
+  password hash) is stored only in this browser; there is no Rishu cloud
+  account service.
 - **No telemetry, no ads, no tracking.** Rishu does not collect analytics,
   does not show advertising, and does not sell or share personal data.
 - **Offline core.** The bundled provider runs on-device. The optional 3D library may load from cdnjs (standard web request only, no Rishu data); browser speech recognition may use the browser vendor's speech service. Plus/Pro plans are a preview — nothing is purchasable in this version. Intended for adults 18+.
@@ -32,10 +33,9 @@ Deleting a memory entry removes it from the local store. Uninstalling the app
 
 ## Data Rishu does not collect
 
-- No account credentials (there are no accounts in v0.1).
-- No contacts, location, photos, or files, unless a future feature you
-  explicitly enable requires them — which would be disclosed here first and
-  gated behind a permission prompt.
+- No plain-text passwords (optional local account stores a salted hash only, on-device).
+- No contacts or location. Files/photos are stored only if you attach them
+  yourself, on this device.
 - No advertising identifiers, analytics events, or crash telemetry in v0.1.
 
 ## Microphone and notifications (Android, when released)

@@ -6,7 +6,7 @@
    (Three.js CDN + character3d.js) so first paint never waits on WebGL.
    Nothing here sends data anywhere: the log stays in localStorage. */
 (function () {
-  var VERSION = "1.0.0-rc.2";
+  var VERSION = "1.0.0-rc.3";
   var LOG_KEY = "rishu-error-log-v1";
   var LOG_MAX = 20;
   var TOAST_GAP_MS = 8000;

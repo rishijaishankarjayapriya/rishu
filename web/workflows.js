@@ -100,11 +100,12 @@
   function renderHistory() {
     const box = $("#workflowHistory"); if (!box) return;
     const h = history();
-    box.innerHTML = h.length ? `<ul class="list">${h.slice(0, 8).map((r) =>
+    const rows = h.filter((r) => r && typeof r === "object");
+    box.innerHTML = rows.length ? `<ul class="list">${rows.slice(0, 8).map((r) =>
       `<li><span>${r.status === "completed" ? "✅" : r.status === "prepared"
         ? "📝" : r.status === "unavailable" ? "🔌" : r.status === "failed"
-        ? "⚠️" : "○"} <strong>${esc(r.kind)}</strong> — ${esc(r.request)}</span>
-       <span class="tag">${esc(r.status)}</span></li>`).join("")}</ul>`
+        ? "⚠️" : "○"} <strong>${esc(r.kind || "workflow")}</strong> — ${esc(r.request || "")}</span>
+       <span class="tag">${esc(r.status || "done")}</span></li>`).join("")}</ul>`
       : `<p class="muted">No workflow runs yet. Start one above — history stays on this device.</p>`;
   }
 
@@ -112,20 +113,35 @@
   function mainState() { const s = readJSON("rishu-demo-v1", {});
     return s && typeof s === "object" ? s : {}; }
   function saveMain(s) { writeJSON("rishu-demo-v1", s); }
-  function addTask(text) { const s = mainState();
+  /* Prefer the app's live state bridge: writing localStorage directly
+     was overwritten by app.js's next save, silently losing tasks. */
+  function addTask(text) {
+    if (window.RishuState) { RishuState.addTask(text); return; }
+    const s = mainState();
     s.tasks = Array.isArray(s.tasks) ? s.tasks : [];
     s.tasks.unshift({ id: uid(), text: text.slice(0, 200), done: false });
     saveMain(s); }
-  function addReminder(text, time) { const s = mainState();
+  function addReminder(text, time) {
+    if (window.RishuState) { RishuState.addReminder(text, time); return; }
+    const s = mainState();
     s.reminders = Array.isArray(s.reminders) ? s.reminders : [];
     s.reminders.unshift({ id: uid(), text: text.slice(0, 200),
       time: time || "09:00" }); saveMain(s); }
   function saveLibrary(name) { if (window.RishuParity?.addLibrary)
     RishuParity.addLibrary(name.slice(0, 70), "document"); }
-  const amount = (t) => { const m = String(t).match(
-    /(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|crore)?/i);
-    if (!m) return null; const v = parseFloat(m[1].replace(/,/g, ""));
-    return v * ({ k: 1e3, lakh: 1e5, crore: 1e7 }[(m[2] || "").toLowerCase()] || 1); };
+  /* Budget only when money is actually marked (₹ / Rs / INR / k / lakh /
+     crore) — "2 nights" and "table for 4" are not budgets. Plain large
+     numbers count only for the finance workflow. */
+  const amount = (t, plain) => { const m = String(t || "").match(
+    /(₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|crore)?/i) ||
+    String(t || "").match(/([\d,]+(?:\.\d+)?)\s*(k|lakh|crore)\b/i);
+    if (m) { const num = m[2] !== undefined && m[1] && /[₹a-z]/i.test(m[1]) ? m[2] : m[1];
+      const suf = (m[3] || m[2] || "").toLowerCase();
+      const v = parseFloat(String(num).replace(/,/g, ""));
+      return v * ({ k: 1e3, lakh: 1e5, crore: 1e7 }[suf] || 1); }
+    if (plain) { const pm = String(t || "").match(/([\d,]{4,}(?:\.\d+)?)/);
+      if (pm) return parseFloat(pm[1].replace(/,/g, "")); }
+    return null; };
 
   /* ---------------- local executors (real results) ---------------- */
   function runLocal(w, request, extra) {
@@ -144,7 +160,7 @@
       case "research": {
         const words = request.toLowerCase().split(/\W+/).filter((x) => x.length > 2);
         const hits = (Array.isArray(s.memories) ? s.memories : [])
-          .filter((m) => words.some((x) => String(m.text).toLowerCase().includes(x)));
+          .filter((m) => m && words.some((x) => String(m.text || "").toLowerCase().includes(x)));
         saveLibrary(`Research: ${request}`);
         return { status: "completed", text:
           `Research-lite plan saved (no live web / paid API): define criteria → ` +
@@ -160,7 +176,7 @@
           `${days} daily study tasks created in Today. Day 1 starts now da 💪` };
       }
       case "finance": {
-        const amt = amount(extra) || amount(request);
+        const amt = amount(extra, true) || amount(request, true);
         if (!amt) return { status: "completed", text:
           "Monthly amount sollunga (e.g. ₹30,000) — split locally pannuren. No bank connected." };
         const f = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -260,8 +276,8 @@
     panel.scrollIntoView({ behavior: "smooth" });
     $("#workflowForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      run(w, $("#workflowRequest").value.trim() || w.example,
-          $("#workflowBudget").value.trim());
+      run(w, ($("#workflowRequest").value.trim() || w.example).slice(0, 300),
+          $("#workflowBudget").value.trim().slice(0, 80));
     });
   }
 
@@ -303,21 +319,32 @@
     .map(([i, n, t]) => `<li><span>${i} <strong>${n}</strong></span><span class="tag">${t}</span></li>`).join("");
   $("#walletAdd")?.addEventListener("click", () =>
     toast("Payment methods are added on a secure page — never in chat 👛"));
-  $("#walletLimit")?.addEventListener("click", (e) => {
-    const limits = ["₹500/day", "₹2,000/day", "₹10,000/day", "Ask every time"];
-    const cur = limits.findIndex((l) => e.target.textContent.includes(l));
-    e.target.textContent = "Spending limit: " + limits[(cur + 1) % limits.length];
-    toast("Spending limit updated 👛"); });
+  const walletLimitBtn = $("#walletLimit");
+  if (walletLimitBtn) {
+    const savedLimit = (() => { try { return localStorage.getItem("rishu-wallet-limit"); } catch { return null; } })();
+    if (savedLimit) walletLimitBtn.textContent = "Spending limit: " + savedLimit;
+    walletLimitBtn.addEventListener("click", (e) => {
+      const limits = ["₹500/day", "₹2,000/day", "₹10,000/day", "Ask every time"];
+      const cur = limits.findIndex((l) => e.target.textContent.includes(l));
+      const next = limits[(cur + 1) % limits.length];
+      e.target.textContent = "Spending limit: " + next;
+      try { localStorage.setItem("rishu-wallet-limit", next); } catch {}
+      toast("Spending limit updated 👛"); });
+  }
   const notif = $("#notifList");
   if (notif) notif.innerHTML = [
     ["☀️", "Morning briefing ready", "Feed"],
     ["⏰", "Reminder: plan tomorrow 9:30pm", "Schedule"],
     ["✅", "Background task finished", "Tasks"]]
-    .map(([i, n, t]) => `<li><span>${i} ${n}</span><span class="tag">${t}</span></li>`).join("");
-  $("#notifToggle")?.addEventListener("change", (e) =>
-    toast("Proactive notifications " + (e.target.checked ? "on 🔔" : "off")));
-  $("#quietToggle")?.addEventListener("change", (e) =>
-    toast("Quiet hours " + (e.target.checked ? "10pm–7am 🌙" : "off")));
+    .map(([i, n, t]) => `<li><span>${i} ${n}</span><span class="tag">Sample · ${t}</span></li>`).join("");
+  [["#notifToggle", "rishu-notif-proactive", "Proactive notifications "],
+   ["#quietToggle", "rishu-notif-quiet", "Quiet hours "]].forEach(([sel, key, label]) => {
+    const el = $(sel); if (!el) return;
+    try { const v = localStorage.getItem(key); if (v !== null) el.checked = v === "1"; } catch {}
+    el.addEventListener("change", (e) => {
+      try { localStorage.setItem(key, e.target.checked ? "1" : "0"); } catch {}
+      toast(label + (e.target.checked ? "on 🔔" : "off")); });
+  });
 
   render();
   renderHistory();

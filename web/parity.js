@@ -50,6 +50,20 @@
     if (!Array.isArray(P[k])) P[k] = seedShape[k];
   for (const k of ["connectors", "personality", "accessories", "reactions"])
     if (!P[k] || typeof P[k] !== "object" || Array.isArray(P[k])) P[k] = seedShape[k];
+  /* Entry-level guard: one malformed row must never crash every render. */
+  const objArr = (k) => { P[k] = P[k].filter((x) => x && typeof x === "object" && !Array.isArray(x)); };
+  ["feed", "vault", "approvals", "library", "spaces", "ideas", "people", "bgTasks"].forEach(objArr);
+  P.personality = Object.assign({ emoji: 2, pro: 2, speed: 1, checkin: true }, P.personality);
+  P.personality.speed = Math.max(0.5, Math.min(2, Number(P.personality.speed) || 1));
+  P.personality.emoji = Math.max(0, Math.min(3, Number(P.personality.emoji) || 0));
+  P.personality.pro = Math.max(0, Math.min(3, Number(P.personality.pro) || 0));
+  if (typeof P.feedPrompt !== "string" || !P.feedPrompt) P.feedPrompt = seedShape.feedPrompt;
+  P.spaces.forEach((x) => { x.name = String(x.name || "Space"); x.desc = String(x.desc || "");
+    x.count = Math.max(0, Number(x.count) || 0); x.id = String(x.id || uid()); });
+  P.library.forEach((x) => { x.name = String(x.name || "Item"); x.id = String(x.id || uid()); });
+  P.ideas.forEach((x) => { x.title = String(x.title || "Idea"); x.detail = String(x.detail || ""); x.id = String(x.id || uid()); });
+  P.people.forEach((x) => { x.name = String(x.name || "Person"); x.id = String(x.id || uid()); });
+  P.bgTasks = P.bgTasks.filter((x) => Array.isArray(x.steps) && x.steps.length).slice(0, 20);
   const save = () => { if (R) R.writeJSON(KEY, P);
     else try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const toast = (m) => { const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("show");
@@ -72,7 +86,7 @@
       { id: uid(), kind: "☀️ Briefing", title: "Your day at a glance",
         body: `${open} open task(s), ${goals.length} goal(s) in motion. Focus: ${P.feedPrompt}.` },
       { id: uid(), kind: "🎯 Insight", title: "Goal momentum",
-        body: goals[0] ? `“${String(goals[0].title).replace(/^Sample:\s*/, "")}” is ${goals[0].progress}% there — one 25-minute block today.` : "Add a goal and Rishu will track momentum here." },
+        body: goals[0] ? `“${String(goals[0].title || "Goal").replace(/^Sample:\s*/, "")}” is ${Math.max(0, Math.min(100, Number(goals[0].progress) || 0))}% there — one 25-minute block today.` : "Add a goal and Rishu will track momentum here." },
       { id: uid(), kind: "💡 Idea", title: "One useful idea",
         body: "Turn one repeated task into a template Rishu runs for you every time." },
       { id: uid(), kind: "🧠 Memory", title: "Working for you",
@@ -160,6 +174,11 @@
   document.addEventListener("click", async (e) => {
     if (e.target.closest("#backendSave")) {
       backendUrl = ($("#backendUrl")?.value || "").trim().replace(/\/$/, "");
+      if (backendUrl && !/^https:\/\//i.test(backendUrl) &&
+          !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(backendUrl)) {
+        toast("Backend URL HTTPS dhaan venum (localhost thavira) — save pannala");
+        return;
+      }
       try { localStorage.setItem("rishu-backend-url", backendUrl); } catch {}
       toast(backendUrl ? "Backend URL saved, checking…" : "Backend URL cleared");
       refreshBackend(); return;
@@ -262,7 +281,8 @@
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ user_id: "default" }) });
         const data = await r.json();
-        if (!r.ok || !data.auth_url) throw new Error(data.detail || "begin failed");
+        if (!r.ok || !data.auth_url || !/^https:\/\//i.test(data.auth_url))
+          throw new Error(data.detail || "begin failed");
         location.href = data.auth_url; return;
       } catch (err) { toast(`Cannot connect yet: ${err.message}`); closeConnectorModal(); return; }
     }
@@ -350,9 +370,21 @@
       : `<li><span class="muted">No background tasks. Delegate one — Rishu works while you live.</span></li>`;
   }
   function delegate(title) {
-    const task = { id: uid(), title, phase: "running", step: 0,
+    let plan = "free";
+    try { const ent = JSON.parse(localStorage.getItem("rishu-entitlement") || "null");
+      if (ent && Date.now() < Date.parse(ent.expiry_time) &&
+          (ent.plan === "plus" || ent.plan === "pro")) plan = ent.plan; } catch {}
+    const cap = plan === "pro" ? Infinity : plan === "plus" ? 25 : 1;
+    if (P.bgTasks.filter((t) => t.phase === "running").length >= cap) {
+      toast(plan === "free"
+        ? "Free-la oru proactive task dhaan — mudinja apram delegate pannunga, illa Plus upgrade"
+        : "Proactive task limit mudinjiduchu");
+      return null;
+    }
+    const task = { id: uid(), title: String(title).slice(0, 80), phase: "running", step: 0,
       steps: ["Understand request", "Gather context", "Prepare result", "Verify before reporting"] };
-    P.bgTasks.unshift(task); save(); renderBgTasks(); alien("thinking");
+    P.bgTasks.unshift(task); P.bgTasks = P.bgTasks.slice(0, 20);
+    save(); renderBgTasks(); alien("thinking");
     const tick = () => { task.step++;
       if (task.step >= task.steps.length) { task.phase = "done"; save(); renderBgTasks();
         celebrate(); toast(`Done: ${title} ✅ (demo — no external action)`); return; }
@@ -447,11 +479,12 @@
     if (!messagesEl) return;
     $$(".msg.rishu", messagesEl).forEach((msg, idx) => {
       if (msg.querySelector(".reactions")) return;
+      const key = msg.dataset.mid || ("i" + idx);
       const bar = document.createElement("div");
       bar.className = "reactions";
       bar.innerHTML = ["❤️", "🔥", "👍", "😂"].map((em) =>
-        `<button type="button" data-react="${em}" data-msg="${idx}" aria-label="React ${em}">${em}</button>`).join("") +
-        (P.reactions[idx] ? `<span class="reacted">${P.reactions[idx]}</span>` : "");
+        `<button type="button" data-react="${em}" data-msg="${esc(key)}" aria-label="React ${em}">${em}</button>`).join("") +
+        (P.reactions[key] ? `<span class="reacted">${esc(P.reactions[key])}</span>` : "");
       msg.appendChild(bar);
     });
     const last = $$(".msg.rishu", messagesEl).pop();
@@ -492,19 +525,22 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recorder = new MediaRecorder(stream); chunks = []; recStart = Date.now();
-      btn.textContent = "⏹"; btn.classList.add("recording"); toast("Recording voice note… tap ⏹ to send");
+      btn.textContent = "⏹"; btn.classList.add("recording");
+      btn.setAttribute("aria-label", "Stop and send voice note");
+      toast("Recording voice note… tap ⏹ to send");
       recorder.ondataavailable = (ev) => chunks.push(ev.data);
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        btn.textContent = "🎙"; btn.classList.remove("recording");
+        btn.innerHTML = window.RishuIcon ? RishuIcon("mic") : "🎙";
+        btn.classList.remove("recording"); btn.setAttribute("aria-label", "Send a voice note");
         const secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
         const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
         addVoiceNote(url, secs);
       };
       recorder.start();
     } catch {
-      btn.textContent = "🎙";
-      toast("Mic unavailable — sending a demo voice note 🎙");
+      btn.innerHTML = window.RishuIcon ? RishuIcon("mic") : "🎙";
+      toast("Mic unavailable — demo voice note mattum (real recording illa) 🎙");
       setTimeout(() => addVoiceNote(null, 4), 900);
     }
   });
@@ -519,7 +555,7 @@
       <span class="vn-bars">${bars}</span><span>${secs}s</span></div>
       ${url ? `<audio src="${url}" preload="metadata"></audio>` : "<small class='muted'>demo note</small>"}`;
     messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight;
-    P.library.unshift({ id: uid(), name: `Voice note (${secs}s)`, kind: "audio" });
+    P.library.unshift({ id: uid(), name: `Voice note (${secs}s)${url ? "" : " — demo"}`, kind: "audio", sample: !url });
     save(); renderLibrary(); alien("talking", 1800);
     div.querySelector(".vn-play").addEventListener("click", () => {
       const audio = div.querySelector("audio");

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-VERSION = "1.0.0-rc.2"
+VERSION = "1.0.0-rc.3"
 
 
 def read(name):

@@ -27,7 +27,7 @@
       if (p.emoji === 0) out = out.replace(EMOJI_RE, "").replace(/\s{2,}/g, " ").trim();
       else if (p.emoji === 1) { let seen = false;
         out = out.replace(EMOJI_RE, (m) => { if (seen) return ""; seen = true; return m; }); }
-      else if (p.emoji === 3 && !EMOJI_RE.test(out)) out += " ✨";
+      else if (p.emoji === 3 && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(out)) out += " ✨";
       if (/Calm/i.test(p.tone)) out = out.split("\n").slice(0, 4).join("\n");
       if (/Energetic/i.test(p.tone) && !/^(Super|Vaa|Let's go)/i.test(out))
         out = "Vaa daa, " + out.charAt(0).toLowerCase() + out.slice(1);
@@ -65,11 +65,13 @@
     const st = readJSON("rishu-demo-v1", {}) || {};
     const now = new Date();
     const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    const today = now.toISOString().slice(0, 10);
+    const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") +
+      "-" + String(now.getDate()).padStart(2, "0");
     const fired = readJSON(firedKey, {});
+    Object.keys(fired).forEach((k) => { if (k.slice(0, 10) < today) delete fired[k]; });
     let changed = false;
-    (st.reminders || []).forEach((r) => {
-      if (r.sample || r.time !== hhmm) return;
+    (Array.isArray(st.reminders) ? st.reminders : []).forEach((r) => {
+      if (!r || r.sample || r.time !== hhmm) return;
       const key = today + "|" + r.id;
       if (fired[key]) return;
       fired[key] = 1; changed = true;
@@ -112,7 +114,7 @@
   $("#attachInput")?.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
     const P = window.RishuParity?.state; if (!P) return;
-    const item = P.library.find((i) => i.name === file.name);
+    const item = P.library.find((i) => i && i.name === file.name && !i.content);
     if (!item) return;
     if (file.size > MAX_CONTENT) { item.note = "Name only — file too large to store on device"; }
     else {
@@ -194,7 +196,9 @@
       const input = $("#spaceEntryInput");
       const value = input?.value.trim(); if (!space || !value) return;
       space.entries = space.entries || [];
-      space.entries.unshift({ text: value, at: new Date().toISOString().slice(0, 10) });
+      const _d = new Date();
+      space.entries.unshift({ text: value, at: _d.getFullYear() + "-" +
+        String(_d.getMonth() + 1).padStart(2, "0") + "-" + String(_d.getDate()).padStart(2, "0") });
       space.count = space.entries.length;
       window.RishuParity.save(); window.RishuParity.renderSpaces();
       renderSpaceDetail(space); toast("Saved in " + space.name + " ✅");
@@ -209,7 +213,8 @@
   function renderSpaceDetail(space) {
     const d = $("#spaceDetail"); if (!d) return;
     const tpl = TEMPLATES.find((x) => x[0] === space.template);
-    const entries = space.entries || [];
+    const entries = (Array.isArray(space.entries) ? space.entries : [])
+      .filter((en) => en && typeof en === "object");
     let summary = entries.length + " entries";
     if (space.template === "budget") {
       const total = entries.reduce((sum, en) => sum + (parseFloat(String(en.text).replace(/[^0-9.]/g, "")) || 0), 0);
@@ -226,7 +231,7 @@
       <p class="muted">${esc(space.desc || "")}</p><p><strong>${esc(summary)}</strong></p>
       <div class="row"><input id="spaceEntryInput" placeholder="${esc(tpl ? tpl[3] : "Add entry")}" aria-label="Space entry">
       <button class="btn primary small" data-space-entry-add="${esc(space.id)}">Add</button></div>
-      <ul>${entries.slice(0, 12).map((en) => `<li>${esc(en.text)} <span class="muted small">${esc(en.at || "")}</span></li>`).join("") || '<li class="muted">No entries yet.</li>'}</ul>`;
+      <ul>${entries.slice(0, 12).map((en) => `<li>${esc(en.text || "")} <span class="muted small">${esc(en.at || "")}</span></li>`).join("") || '<li class="muted">No entries yet.</li>'}</ul>`;
   }
 
   /* ---------- Import my data (pair with export) ---------------------- */
@@ -241,12 +246,15 @@
     input.addEventListener("change", async () => {
       const file = input.files && input.files[0]; if (!file) return;
       try {
+        if (file.size > 2 * 1024 * 1024) throw new Error("too large");
         const data = JSON.parse(await file.text());
-        if (!data || typeof data !== "object" || (!data.app && !data.parity))
+        const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
+        if (!plain(data) || (!plain(data.app) && !plain(data.parity)))
           throw new Error("not a Rishu export");
         if (!confirm("Import panna current device data replace aagum. Continue?")) return;
-        if (data.app) localStorage.setItem("rishu-demo-v1", JSON.stringify(data.app));
-        if (data.parity) localStorage.setItem("rishu-parity-v1", JSON.stringify(data.parity));
+        const plain2 = (v) => v && typeof v === "object" && !Array.isArray(v);
+        if (plain2(data.app)) localStorage.setItem("rishu-demo-v1", JSON.stringify(data.app));
+        if (plain2(data.parity)) localStorage.setItem("rishu-parity-v1", JSON.stringify(data.parity));
         toast("Import mudinjiduchu ✅ Reload aagudhu…");
         setTimeout(() => location.reload(), 700);
       } catch { toast("Import file sari illa — Rishu export JSON dhaan venum"); }
@@ -255,7 +263,9 @@
   }
 
   /* ---------- Daily feed refresh + free-LLM status ------------------- */
-  const today = new Date().toISOString().slice(0, 10);
+  const _now = new Date();
+  const today = _now.getFullYear() + "-" + String(_now.getMonth() + 1).padStart(2, "0") +
+    "-" + String(_now.getDate()).padStart(2, "0");
   const P = window.RishuParity?.state;
   if (P && P.feedDate !== today && !P.feedCleared) {
     P.feedDate = today;
@@ -267,7 +277,7 @@
   if (llmEl && backend && window.fetch) {
     fetch(backend + "/llm/status").then((r) => r.json()).then((d) => {
       llmEl.textContent = d.any_configured
-        ? "Free-tier LLM ready (" + d.providers.filter((p) => p.configured).map((p) => p.id).join(", ") + ", ₹0)"
+        ? "Free-tier LLM ready (" + (Array.isArray(d.providers) ? d.providers : []).filter((p) => p && p.configured).map((p) => p.id).join(", ") + ", ₹0)"
         : "Backend connected, free LLM key innum illa — local replies (₹0)";
     }).catch(() => { llmEl.textContent = "Backend reach aagala — local replies (₹0)"; });
   }

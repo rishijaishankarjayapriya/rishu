@@ -30,10 +30,16 @@ function normalizeState(raw){
   out.messages=out.messages.filter(m=>m&&typeof m==="object"&&typeof m.text==="string")
     .map(m=>({id:sid(m.id),from:m.from==="user"?"user":"rishu",text:txt(m.text,2000),sample:!!m.sample,approval:!!m.approval}));
   if(!out.messages.length)out.messages=base.messages;
+  if(!["free","plus","pro"].includes(out.plan))out.plan="free";
+  if(!["navy","teal","maroon","charcoal","royal"].includes(out.outfit))out.outfit="navy";
+  out.onboarded=!!out.onboarded;out.feedAck=!!out.feedAck;
+  out.positiveActions=Math.max(0,Math.floor(Number(out.positiveActions)||0));
+  out.messages=out.messages.slice(-60);
   const u=(st.usage&&typeof st.usage==="object")?st.usage:{};
   out.usage={month:txt(u.month,7),messages:Math.max(0,Math.floor(Number(u.messages)||0)),
     day:txt(u.day,10),dayMessages:Math.max(0,Math.floor(Number(u.dayMessages)||0)),
-    lastSend:Math.max(0,Number(u.lastSend)||0)};
+    lastSend:Math.max(0,Number(u.lastSend)||0),
+    voiceSeconds:Math.max(0,Math.floor(Number(u.voiceSeconds)||0))};
   return out}
 let state=normalizeState(R?R.readJSON(KEY,null)
   :(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}})());
@@ -182,11 +188,14 @@ function moveStage(slot){const st=$("#stage3d");if(!st)return;
   if(slot){slot.innerHTML="";slot.appendChild(st);st.classList.add("in-slot")}
   else if(stageHome){stageHome.prepend(st);st.classList.remove("in-slot")}
   window.dispatchEvent(new Event("resize"))}
-function showView(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
+function showView(id){if(!VIEWS.some(v=>v[0]===id))id="chat";
+  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));
   moveStage(id==="voice"?$("#voiceStageSlot"):null);
-  $$("[data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
-
+  $$("#nav [data-view],#bottomNav [data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===id)));
+  try{history.replaceState(null,"","#"+id)}catch{}
   window.scrollTo({top:0,behavior:"auto"})}
+window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);
+  if(VIEWS.some(v=>v[0]===id))showView(id)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);
   const p=e.target.closest("[data-prompt]");if(p){showView("chat");sendMessage(p.dataset.prompt)}});
 
@@ -229,18 +238,25 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
 /* Chat */
 function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
   if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${esc(m.id)}">Approve demo action</button><button class="btn ghost" data-decline="${esc(m.id)}">Not now</button></div></div>`;
-  return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
+  return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}" data-mid="${esc(m.id||"")}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
   const box=$("#messages");box.scrollTop=box.scrollHeight}
 function addMessage(from,text,extra={}){state.messages.push({id:uid(),from,text,...extra});state.messages=state.messages.slice(-60);save();renderMessages()}
+const MEMORY_CAPS={free:50,plus:5000,pro:null};
+function memoryCapReached(){const cap=MEMORY_CAPS[state.plan||"free"];
+  return cap!==null&&cap!==undefined&&state.memories.length>=cap}
 function replyFor(text,lang){
   const t=text.toLowerCase(),L=window.RishuLang?RishuLang.strings(lang||currentLang()):langStrings();
   if(/remember|nyabagam|நினைவ|याद रख|yaad rakho|గుర్తు|ഓർക്ക|ನೆನಪ|মনে রাখ|लक्षात|યાદ રાખ|ਯਾਦ ਰੱਖ|یاد رکھ|recuerda|recuerda|souviens/.test(t)){
-    const fact=text.replace(/.*(remember|nyabagam|yaad rakho|recuerda|souviens)[:\s]*/i,"").trim()||text;
-    if(state.settings.memory){state.memories.unshift({id:uid(),text:fact});save();renderMemories();return L.remember+fact}
+    const fact=text.replace(/^.*?(remember( that)?|nyabagam( vai| vechuko| vechukkonga)?|yaad rakho|recuerda|souviens( que)?)[:\s]*/i,"").trim()||text;
+    if(state.settings.memory&&memoryCapReached())
+      return "Memory limit mudinjiduchu ("+MEMORY_CAPS[state.plan||"free"]+" memories, "+(state.plan||"free")+" plan). Pazhaya memory forget pannunga, illa Plus upgrade pannunga — charge edhuvum illa.";
+    if(state.settings.memory){state.memories.unshift({id:uid(),text:fact.slice(0,300)});save();renderMemories();return L.remember+fact}
     return L.memoryOff}
   if(/remind|reminder|நினைவூட்ட|याद दिला|yaad dila|గుర్తుచే|ഓർമ്മിപ്പ|ನೆನಪಿಸ|মনে করিয়ে|आठवण|યાદ અપાવ|ਯਾਦ ਦਿਵਾ|یاد دلاؤ|recuérdame|recuerdame|rappelle|ذكّرني/.test(t)){
-    const m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);let time="19:30";
-    if(m){let h=+m[1];if(m[3]==="pm"&&h<12)h+=12;if(m[3]==="am"&&h===12)h=0;time=String(h).padStart(2,"0")+":"+(m[2]||"00")}
+    const m=t.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/);let time="19:30";
+    if(m){let h=+m[1];const min=Math.min(59,+(m[2]||0));
+      if(m[3]==="pm"&&h<12)h+=12;if(m[3]==="am"&&h===12)h=0;
+      if(h<=23)time=String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")}
     state.reminders.unshift({id:uid(),text:"Follow up: "+text,time});save();renderReminders();
     return L.remind+time+L.remindTail}
   if(/\bplan\b|\btoday\b|innaiku|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
@@ -259,21 +275,25 @@ let lastInputVoice=false;
    spend <= 10% of trailing revenue (Rs100 revenue -> max Rs10 spend,
    Rs0 before revenue); this web build makes no paid API calls. */
 const PLAN_CAPS={free:30,plus:2000,pro:null};
+function localDay(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function usageGate(){
-  const now=new Date(),month=now.toISOString().slice(0,7),day=now.toISOString().slice(0,10);
-  if(state.usage.month!==month){state.usage.month=month;state.usage.messages=0}
+  const now=new Date(),day=localDay(now),month=day.slice(0,7);
+  if(state.usage.month!==month){state.usage.month=month;state.usage.messages=0;state.usage.voiceSeconds=0}
   if(state.usage.day!==day){state.usage.day=day;state.usage.dayMessages=0}
-  const cap=PLAN_CAPS[state.plan||"free"];
+  const cap=PLAN_CAPS[state.plan]===undefined?PLAN_CAPS.free:PLAN_CAPS[state.plan];
   if(cap!==null&&cap!==undefined&&state.usage.messages>=cap){
     const reset=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString("en-IN",{day:"numeric",month:"long"});
     return `Indha month free limit mudinjiduchu (${cap} messages). Overage charge edhuvum illa, bayapada venaam. Plus-ku upgrade pannunga, illa ${reset} reset varai wait pannunga.`}
-  if((state.plan||"free")==="free"&&state.usage.dayMessages>=10)
+  if(!["plus","pro"].includes(state.plan)&&state.usage.dayMessages>=10)
     return "Innaiku free limit mudinjiduchu (10 messages/day). Charge edhuvum illa. Naalaikku continue pannalam, illa Plus upgrade pannunga.";
   if(Date.now()-state.usage.lastSend<800)return "Konjam slow-aa anuppunga da, oru second.";
   return null}
-function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return;
+function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if(!text)return false;
   const blocked=usageGate();
-  if(blocked){addMessage("user",text);addMessage("rishu",blocked);toast("Limit reached — no charge");return}
+  if(blocked){toast(blocked);
+    const last=state.messages[state.messages.length-1];
+    if(!last||last.text!==blocked){addMessage("user",text);addMessage("rishu",blocked)}
+    return false}
   state.usage.messages++;state.usage.dayMessages++;state.usage.lastSend=Date.now();save();lastInputVoice=!!viaVoice;const lang=observeLanguage(text);addMessage("user",text);
   const browse=/search|find|browse|news|price|flight|hotel|shop|buy|book|தேட|खोज|buscar|chercher/i.test(text);
   const inspect=/file|document|resume|email|inbox|calendar|கோப்பு|फ़ाइल|archivo|fichier/i.test(text);
@@ -296,7 +316,8 @@ function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return
       const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
       if(mood&&window.Rishu3D){Rishu3D.setState(mood,2200);setTimeout(()=>setPresence("idle"),2200)}
       else setPresence("idle")},talkMs)};
-  const backend=(localStorage.getItem("rishu-backend-url")||"").replace(/\/$/,"");
+  let backend=(localStorage.getItem("rishu-backend-url")||"").replace(/\/$/,"");
+  if(backend&&!/^https:\/\//i.test(backend)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(backend))backend="";
   if(backend&&window.fetch){
     const ctrl=new AbortController();const killer=setTimeout(()=>ctrl.abort(),20000);
     fetch(backend+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -304,8 +325,9 @@ function sendMessage(text,viaVoice){text=String(text||"").trim();if(!text)return
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
       .then(d=>{clearTimeout(killer);finishChat(String(d.text||d.reply||d.message||replyFor(text,lang)))})
       .catch(()=>{clearTimeout(killer);finishChat(replyFor(text,lang))});
-  }else setTimeout(()=>finishChat(replyFor(text,lang)),750)}
-$("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");sendMessage(i.value);i.value=""});
+  }else setTimeout(()=>finishChat(replyFor(text,lang)),750);
+  return true}
+$("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");if(sendMessage(i.value))i.value=""});
 $("#messages").addEventListener("click",e=>{
   const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
   const id=(a||d).dataset.approve||(a||d).dataset.decline;
@@ -338,7 +360,9 @@ const renderAll=()=>{renderMessages();renderTasks();renderMemories();renderGoals
 $$("[data-add]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();const input=form.querySelector("input"),value=input.value.trim();if(!value)return;
   const kind=form.dataset.add;
   if(kind==="tasks")state.tasks.unshift({id:uid(),text:value,done:false});
-  if(kind==="memories"){if(!state.settings.memory){toast("Memory saving is off in Settings");return}state.memories.unshift({id:uid(),text:value})}
+  if(kind==="memories"){if(!state.settings.memory){toast("Memory saving is off in Settings");return}
+    if(memoryCapReached()){toast("Memory limit mudinjiduchu — forget pazhasu, illa Plus upgrade");return}
+    state.memories.unshift({id:uid(),text:value.slice(0,300)})}
   if(kind==="goals")state.goals.unshift({id:uid(),title:value,progress:0});
   input.value="";save();renderAll();toast("Saved on this device")}));
 $("#reminderForm").addEventListener("submit",e=>{e.preventDefault();const text=$("#reminderInput").value.trim();if(!text)return;
@@ -360,22 +384,29 @@ function speakReply(text,lang){try{
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
   if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 /* Voice */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false,voiceStartedAt=0,voiceSent=false;
+const VOICE_CAPS={free:600,plus:36000,pro:null};
+function voiceCapReached(){usageGate();const cap=VOICE_CAPS[state.plan]===undefined?VOICE_CAPS.free:VOICE_CAPS[state.plan];
+  return cap!==null&&cap!==undefined&&(state.usage.voiceSeconds||0)>=cap}
 function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#micBtn").setAttribute("aria-label",on?"Stop listening":"Start voice input");$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
 $("#micBtn").addEventListener("click",()=>{
   if(!state.settings.voice){$("#voiceStatus").textContent=langStrings().voiceOff;return}
+  if(!listening&&voiceCapReached()){$("#voiceStatus").textContent="Indha month voice limit mudinjiduchu (Free: 10 minutes). Charge illa — type pannalam, illa Plus upgrade pannunga.";return}
   if(!SR){$("#voiceStatus").textContent=langStrings().voiceNA;$("#voiceInput").focus();return}
   if(listening){recognition&&recognition.stop();return}
   recognition=new SR();recognition.lang=langStrings().bcp47||"en-IN";recognition.interimResults=true;
+  voiceSent=false;
   recognition.onresult=ev=>{const text=[...ev.results].map(r=>r[0].transcript).join(" ");$("#transcript").textContent="“"+text+"”";
-    observeLanguage(text);if(ev.results[ev.results.length-1].isFinal){setListening(false);showView("chat");sendMessage(text,true)}};
+    if(!voiceSent&&ev.results[ev.results.length-1].isFinal){voiceSent=true;setListening(false);showView("chat");sendMessage(text,true)}};
   recognition.onerror=()=>{setListening(false);$("#voiceStatus").textContent="I couldn't hear that clearly. Try again, or type below."};
-  recognition.onend=()=>setListening(false);
-  try{recognition.start();setListening(true);$("#voiceStatus").textContent=langStrings().listening}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
-$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;$("#voiceInput").value="";showView("chat");sendMessage(v,true)});
+  recognition.onend=()=>{if(voiceStartedAt){state.usage.voiceSeconds=(state.usage.voiceSeconds||0)+Math.round((Date.now()-voiceStartedAt)/1000);voiceStartedAt=0;save()}
+    setListening(false)};
+  try{recognition.start();voiceStartedAt=Date.now();setListening(true);$("#voiceStatus").textContent=langStrings().listening}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
+$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;showView("chat");if(sendMessage(v,true))$("#voiceInput").value=""});
 
 /* Settings */
-function applySettings(){$("#toneSelect").value=state.settings.tone;$("#approvalToggle").checked=state.settings.approval;
+function applySettings(){const tone=$("#toneSelect");
+  tone.value=[...tone.options].some(o=>o.value===state.settings.tone)?state.settings.tone:tone.options[0].value;$("#approvalToggle").checked=state.settings.approval;
   $("#memoryToggle").checked=state.settings.memory;$("#voiceToggle").checked=state.settings.voice;applyLanguage()}
 fillLanguageSelect($("#languageSelect"),true);
 fillLanguageSelect($("#obLanguageSelect"),false);
@@ -391,12 +422,16 @@ $("#obLanguageSelect")?.addEventListener("change",e=>{
 $("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
   $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
-$("#exportBtn").addEventListener("click",()=>{let parity=null;try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
-  const blob=new Blob([JSON.stringify({app:state,parity},null,2)],{type:"application/json"});
+$("#exportBtn").addEventListener("click",()=>{let parity=null,account=null,payments=null,entitlement=null;
+  try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
+  try{const u=JSON.parse(localStorage.getItem("rishu-session"));if(u&&u.email)account={name:u.name,email:u.email,phone:u.phone}}catch{}
+  try{payments=JSON.parse(localStorage.getItem("rishu-payments"))}catch{}
+  try{entitlement=JSON.parse(localStorage.getItem("rishu-entitlement"))}catch{}
+  const blob=new Blob([JSON.stringify({app:state,parity,account,payments,entitlement},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-data.json";a.click();URL.revokeObjectURL(a.href);toast("Exported — this file contains your memories and notes, keep it private")});
 $("#resetBtn").addEventListener("click",async()=>{if(!confirm("Delete ALL Rishu data on this device? This cannot be undone."))return;
   try{Object.keys(localStorage).filter(k=>k.startsWith("rishu-")).forEach(k=>localStorage.removeItem(k))}catch{}
-  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch{}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith("rishu-")).map(k=>caches.delete(k)))}}catch{}
   alert("All Rishu data on this device has been deleted.");location.reload()});
 
 /* PWA */
@@ -406,8 +441,9 @@ $("#installBtn").addEventListener("click",async()=>{if(!installPrompt)return;ins
 if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 
 
-/* Plans / paywall — real Play Billing on Android, honest preview on web.
-   Mirrors rishu/subscriptions.py + rishu/billing.py. No demo upgrade:
+/* Plans / paywall — real Play Billing on Android, UPI + FamApp email
+   verification on web. Mirrors rishu/subscriptions.py + rishu/billing.py.
+   There is no demo upgrade:
    state.plan only changes from a verified Play entitlement. */
 const PLANS=[
  {id:"free",name:"Free",tagline:"Meet Rishu",monthly:0,yearly:0,feats:["30 messages / month (hard cap)","No overage charge, ever","50 memories","10 voice minutes / month","1 proactive task","Connector previews only","Standard speed"]},
@@ -451,7 +487,7 @@ function renderPlans(){
     const current=state.plan===p.id;
     const label=current?"Current plan"
       :p.id==="free"?"Free plan"
-      :billingState==="preview"?"Android app-la subscribe pannunga"
+      :billingState==="preview"?"UPI-la pay pannunga →"
       :billingState==="ready"?"Subscribe with Google Play"
       :"Play Billing loading…";
     return `<article class="card glass plan-card${p.popular?" popular":""}${current?" current":""}">
@@ -468,6 +504,15 @@ document.addEventListener("click",async e=>{
   const u=e.target.closest("[data-upgrade]");
   if(u&&u.dataset.upgrade!=="free"){
     const p=PLANS.find(x=>x.id===u.dataset.upgrade);
+    if(billingState==="preview"){
+      const sel=$("#autopayPlan");if(sel)sel.value=p.id;
+      const card=$("#autopayCard");
+      if(card){card.scrollIntoView({behavior:"smooth",block:"start"});
+        setTimeout(()=>$("#autopayEmail")?.focus(),450)}
+      toast(billingPeriod==="yearly"
+        ?"Web UPI monthly dhaan (₹"+p.monthly+".xx) — yearly Play Billing-la"
+        :"Exact amount QR keezha irukku — pay panni UTR submit pannunga");
+      return}
     u.disabled=true;u.textContent="Google Play open aagudhu…";
     try{
       const result=await RishuBilling.purchase(p.id,billingPeriod);
@@ -479,6 +524,12 @@ document.addEventListener("click",async e=>{
     }catch(err){toast("Play Billing error: "+String(err&&err.message||err))}
     renderPlans();return}
   if(e.target.id==="restoreBtn"){
+    if(billingState==="preview"){
+      const code=$("#autopayCode");
+      $("#autopayCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+      setTimeout(()=>code?.focus(),450);
+      toast("Web-la emailed access code paste panna restore aagum");
+      return}
     e.target.disabled=true;
     try{
       const result=await RishuBilling.restore();
@@ -513,7 +564,7 @@ function showOb(){const o=$("#onboarding");o.hidden=false;moveStage($("#obStageS
 function endOb(){state.onboarded=true;save();$("#onboarding").hidden=true;moveStage(null);celebrate();toast("Welcome! Sollunga, enna help venum?")}
 $("#obNext").addEventListener("click",()=>{if(obIndex<2){obIndex++;showOb()}else endOb()});
 $("#obSkip").addEventListener("click",endOb);
-if(!state.onboarded)setTimeout(showOb,800);
+if(!state.onboarded&&!VIEWS.some(v=>v[0]===location.hash.slice(1)))setTimeout(showOb,800);
 /* Honest rating prompt: only after real positive use, never fake stars */
 state.positiveActions=state.positiveActions||0;
 function notePositive(){state.positiveActions++;save();
@@ -524,7 +575,6 @@ $("#rateNow").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
   toast("Thanks daa! Play Store launch-la rating link varum ★");celebrate()});
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");
   if(c&&c.checked){celebrate();notePositive();toast("Mudinjiduchu! Super 🔥")}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-upgrade]"))celebrate()});
 
 /* 3D outfit / accessories */
 const PLAN_RANK={free:0,plus:1,pro:2}, OUTFIT_RANK={navy:0,maroon:0,charcoal:0,teal:1,royal:2};
@@ -544,6 +594,15 @@ document.addEventListener("rishu:3d-ready",()=>{
   if(window.Rishu3D){Rishu3D.setOutfit(state.outfit||"navy");syncOutfitButtons()}});
 
 applySettings();renderAll();save();
+/* Bridge for workflows.js: mutate live state instead of writing
+   localStorage behind the app's back (which the next save overwrote). */
+window.RishuState={
+  addTask(text){state.tasks.unshift({id:uid(),text:String(text).slice(0,200),done:false});save();renderTasks()},
+  addReminder(text,time){state.reminders.unshift({id:uid(),text:String(text).slice(0,200),time:time||"09:00"});save();renderReminders()},
+  plan:()=>state.plan||"free",
+  showView,sendMessage};
+/* Deep link: #plans, #feed, ... (skip-link #main is not a view) */
+{const id=location.hash.slice(1);if(VIEWS.some(v=>v[0]===id)&&id!=="chat")showView(id)}
 
 /* Settings hub rows */
 (function(){const rows=[["Connectors","connect","plug"],["Wallet","do","wallet"],

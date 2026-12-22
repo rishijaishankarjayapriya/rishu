@@ -302,12 +302,14 @@ const HI=["है","मुझे","कल","कैसे","करो","नही
 const UR=["ہے","مجھے","کل","کیسے","نہیں","میرا","میری","چاہیے","شکریہ","یاد","کرو"];
 const AR=["مرحبا","شكرا","أريد","غدا","اليوم","كيف","من فضلك","ذكّرني","خطة"];
 const LATIN={
- tanglish:["daa","epdi","eppadi","iruku","irukku","enna","venum","pannu","pannuren","seri","illa","naalaikku","nalaiku","innaiku","inniki","sollu","paaru","romba","nalla","vanakkam","nandri","mudiyum","mudiyala","konjam","aprom","apro","ippo","idhu","adhu","unakku","enakku","namakku","ketten","paathen","iruka","iruken","aagum","veikkuren","maathuren","pudikala","pudichirukku","spr","super da"],
+ tanglish:["daa","epdi","eppadi","iruku","irukku","enna","venum","pannu","pannuren","seri","illa","naalaikku","nalaiku","innaiku","inniki","sollu","paaru","romba","nalla","vanakkam","nandri","mudiyum","mudiyala","konjam","aprom","apro","ippo","idhu","adhu","unakku","enakku","namakku","ketten","paathen","iruka","iruken","aagum","veikkuren","maathuren","pudikala","pudichirukku","spr","super da","pannunga","sollunga","venuma","irukeenga","paakalaam","mudinjudhu","aayiduchu","kudunga","paarunga"],
  hinglish:["kya","nahi","mera","meri","mujhe","chahiye","karo","karna","bhai","aaj","abhi","kaise","kyun","acha","accha","theek","bolo","batao","karunga","yaar","matlab","phir","lekin","kal"],
  es:["hola","gracias","quiero","por favor","mañana","hoy","planifica","recuerda","qué","cómo","buenos","recuérdame"],
- fr:["bonjour","merci","je veux","s'il vous plaît","demain","aujourd'hui","rappelle","planifie","comment","souviens"]};
+ fr:["bonjour","merci","je veux","s'il vous plaît","demain","aujourd'hui","rappelle","planifie","comment","souviens"],
+ en:["hello","hi","hey","thank","thanks","please","plan","remind","remember","today","tomorrow","help","what","how","good morning","good night"]};
 function countWords(text,words){const t=" "+text.toLowerCase().replace(/[\s.,!?;:()"“”]+/gu," ")+" ";
- return words.reduce((n,w)=>n+(t.includes(" "+w+" ")||t.includes(" "+w)?1:0),0)}
+ /* Whole-word/phrase match only: "seri" must not fire inside "serious". */
+ return words.reduce((n,w)=>n+(t.includes(" "+w+" ")?1:0),0)}
 function detect(text){
  text=String(text||"").trim();if(!text)return{code:"en",confidence:0,script:"latin"};
  let best=null,bestN=0;

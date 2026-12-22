@@ -48,8 +48,9 @@ function renderActivity(){
      <span>${escP(a.text)}</span><small>${escP(a.time)}</small></li>`).join("")
     :`<li class="muted">Nothing running. Ask Rishu for something and watch here.</li>`}
 function log(text,state){
-  activity.unshift({text,color:(STATES[state]||STATES.idle).color,
+  activity.unshift({text:String(text).slice(0,120),color:(STATES[state]||STATES.idle).color,
     time:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})});
+  activity.length=Math.min(activity.length,30);
   renderActivity()}
 function set(state,label){
   current=STATES[state]?state:"idle";customLabel=label||null;
@@ -80,7 +81,7 @@ function task(title,steps){
       <div><strong>${escP(title)}</strong><small class="task-status">Starting…</small></div>
       <span class="task-pct">0%</span></header>
       <div class="progress slim"><span style="width:0%"></span></div>
-      <ol class="task-steps">${steps.map(s=>`<li><span class="step-dot"></span>${s}</li>`).join("")}</ol>
+      <ol class="task-steps">${steps.map(s=>`<li><span class="step-dot"></span>${escP(s)}</li>`).join("")}</ol>
       </article>`;
   }
   log(title+" — started","working");

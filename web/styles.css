@@ -767,3 +767,35 @@ html[data-theme="dark"] a{color:#8ab4ff}
 .autopay-form label{display:grid;gap:6px;font-size:.9rem}
 .autopay-form input,.autopay-form select{min-height:48px;font-size:16px;padding:10px 12px;border-radius:12px}
 .autopay-form .btn{min-height:48px}
+
+/* ---------- v8 audit fixes: 320-430px, auth, payment ---------- */
+.list li>span{min-width:0;overflow-wrap:anywhere}
+.connector-head{flex-wrap:wrap}
+.connector-head .pill{max-width:100%;white-space:normal}
+.autopay-form{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.autopay img{max-width:100%;height:auto}
+.autopay-steps li{overflow-wrap:anywhere}
+#rishuAuth input{font-size:16px;min-height:48px;color:#2a2350;background:#fff}
+#rishuAuth button{min-height:44px}
+#rishuAuth{overflow-wrap:anywhere}
+.billing-toggle{flex-wrap:wrap;justify-content:center;max-width:100%}
+.composer input{min-width:0}
+.bottom-nav button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg-tabs{overflow-x:auto;scrollbar-width:none}
+.seg-tabs button{flex:none}
+.settings-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:430px){
+  .plan-price{font-size:36px}
+  .card h3{overflow-wrap:anywhere}
+  .inline-form .btn{flex:1 1 auto}
+  .autopay .btn{margin-bottom:8px}
+}
+@media(max-width:360px){
+  .mobile-brand small{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+  .top-actions .icon-circle{width:40px;height:40px}
+  .msg{max-width:96%}
+  .tile-grid{gap:9px}
+  #exploreGrid .tile strong{font-size:12px}
+  .sheet{padding:24px 16px}
+  .billing-toggle button{padding:9px 13px;font-size:14px}
+}

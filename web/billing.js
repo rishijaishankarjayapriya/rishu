@@ -8,8 +8,9 @@
  * Without a backend the purchase is acknowledged on-device and marked
  * "verification pending" until the backend confirms it.
  *
- * Web/PWA: honest preview only. No purchase, no demo upgrade, no fake
- * success — Plus/Pro unlock only through the Android app + Play.
+ * Web/PWA: Play Billing is preview only here; Plus/Pro unlock through
+ * the UPI + FamApp email-verification flow in autopay.js (signed access
+ * code). No demo upgrade, no fake success anywhere.
  */
 (function () {
   "use strict";
@@ -36,10 +37,18 @@
   function entitlement() {
     try {
       var raw = localStorage.getItem(ENTITLEMENT_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        var ent = JSON.parse(raw);
+        if (ent && typeof ent === "object" && !Array.isArray(ent)) return ent;
+      }
     } catch (e) {}
     return { plan: "free", effective_plan: "free", status: "active",
              period: "monthly", source: "free" };
+  }
+  function isFamappActive(ent) {
+    return ent && ent.source === "famapp_email_verified" &&
+      (ent.plan === "plus" || ent.plan === "pro") &&
+      Date.now() < Date.parse(ent.expiry_time);
   }
   function saveEntitlement(ent) {
     try { localStorage.setItem(ENTITLEMENT_KEY, JSON.stringify(ent)); }
@@ -52,8 +61,9 @@
     var ent = entitlement();
     if (ent.status === "hold" || ent.status === "expired") return "free";
     if (ent.expiry_time && ent.status !== "grace" &&
-        Date.now() > Date.parse(ent.expiry_time)) return "free";
-    return ent.effective_plan || ent.plan || "free";
+        !(Date.now() < Date.parse(ent.expiry_time))) return "free";
+    var plan = ent.effective_plan || ent.plan || "free";
+    return (plan === "plus" || plan === "pro") ? plan : "free";
   }
 
   function recurringPrice(offer) {
@@ -137,9 +147,9 @@
                message: "Web-la purchase panna mudiyadhu. Android app-la " +
                         "Google Play vazhiya subscribe pannunga." };
     }
-    await getProducts();
     var productId = PRODUCTS[plan];
     if (!productId) return { state: "error", message: "Unknown plan." };
+    await getProducts();
     return new Promise(function (resolve) {
       pendingPurchase = { plan: plan, period: period, resolve: resolve };
       nativePlugin().purchase({ productId: productId, basePlanId: period })
@@ -186,9 +196,11 @@
       return p.purchaseState === 1;
     });
     if (!purchases.length) {
-      saveEntitlement({ plan: "free", effective_plan: "free",
-                        status: "active", period: "monthly",
-                        source: "free" });
+      if (!isFamappActive(entitlement())) {
+        saveEntitlement({ plan: "free", effective_plan: "free",
+                          status: "active", period: "monthly",
+                          source: "free" });
+      }
       return { state: "none",
                message: "Indha Play account-la subscription edhuvum illa." };
     }
@@ -218,7 +230,13 @@
     if (base) {
       try {
         var resp = await fetch(base + "/billing/entitlement?user_id=default");
-        if (resp.ok) return saveEntitlement(await resp.json());
+        if (resp.ok) {
+          var fresh = await resp.json();
+          var freshPlan = fresh && (fresh.effective_plan || fresh.plan);
+          if (freshPlan !== "plus" && freshPlan !== "pro" &&
+              isFamappActive(entitlement())) return entitlement();
+          return saveEntitlement(fresh);
+        }
       } catch (e) { /* offline: keep last known entitlement */ }
     }
     if (isNative()) {
