@@ -759,3 +759,11 @@ img[data-rishu-img]{aspect-ratio:auto}
 .save{color:#0f766e!important}
 html[data-theme="dark"] a{color:#8ab4ff}
 .icon-btn{min-width:44px;min-height:44px}
+
+/* Auto payment confirmation -> access */
+.autopay{margin-bottom:18px}
+.autopay-steps{margin:10px 0;padding-left:22px;display:grid;gap:6px}
+.autopay-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin:12px 0}
+.autopay-form label{display:grid;gap:6px;font-size:.9rem}
+.autopay-form input,.autopay-form select{min-height:48px;font-size:16px;padding:10px 12px;border-radius:12px}
+.autopay-form .btn{min-height:48px}

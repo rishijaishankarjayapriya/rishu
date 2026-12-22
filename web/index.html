@@ -297,7 +297,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted" id="billingNote">Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No payment is taken here, and there is no demo upgrade.</p>
+        <p class="muted" id="billingNote">Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No real payment is taken here; below is a clearly-labelled demo of the automatic payment-confirmation access flow.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
@@ -305,6 +305,31 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
       </article>
       <div class="plans-grid" id="plansGrid"></div>
+      <article class="card glass autopay" id="autopayCard">
+        <p class="eyebrow">Automatic payment confirmation → access</p>
+        <h3>Pay pannunga, Plus/Pro automatic-aa unlock aagum</h3>
+        <ol class="autopay-steps">
+          <li><strong>Free</strong> — 30 messages/month hard cap, no overage charge ever.</li>
+          <li><strong>Payment</strong> — Plus ₹299 / Pro ₹699 (India; Play shows exact local price worldwide).</li>
+          <li><strong>Confirmation automatic</strong> — payment confirm aana udane access code registered email / WhatsApp number-ku pogum.</li>
+          <li><strong>Access automatic</strong> — code potta, illa same device-na direct-aa, Plus/Pro unlock. Owner thoongunaalum work aagum.</li>
+        </ol>
+        <p class="muted small" id="autopayStatus" role="status" aria-live="polite"></p>
+        <div class="autopay-form">
+          <label>Registered email ID<input id="autopayEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <label>Plan<select id="autopayPlan"><option value="plus">Plus — ₹299/month</option><option value="pro">Pro — ₹699/month</option></select></label>
+          <label>Payment method<select id="autopayMethod"><option>Google Play Billing (UPI/GPay)</option><option>Razorpay (UPI/GPay/FamPay)</option><option>Stripe (worldwide cards)</option></select></label>
+          <button type="button" class="btn primary" id="autopayPay">Pay &amp; auto-unlock (demo)</button>
+        </div>
+        <p class="muted small" id="autopayResult" role="status" aria-live="polite"></p>
+        <div class="autopay-form">
+          <label>Email ID<input id="autopayCodeEmail" type="email" placeholder="Registered email" autocomplete="email"></label>
+          <label>Access code<input id="autopayCode" placeholder="RISHU-PLUS-XXXXXX-XXXXXX" autocomplete="off"></label>
+          <button type="button" class="btn ghost" id="autopayUnlock">Code potta access unlock</button>
+        </div>
+        <p class="muted small" id="autopayCodeResult" role="status" aria-live="polite"></p>
+        <p class="muted small">Honest note: web-la idhu demo flow — real amount cut aagaadhu. Real automatic confirmation Android app-la Google Play Billing + server verification/RTDN webhook vazhiya varum; worldwide web-ku Razorpay/Stripe webhook connect panna dhaan true auto email/code pogum.</p>
+      </article>
       <p class="muted small center">Auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features · Free hard cap, no overage charge ever</p>
     </section>
 
@@ -462,5 +487,6 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
 <script src="upgrade.js" defer></script>
+<script src="autopay.js" defer></script>
 </body>
 </html>
