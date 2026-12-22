@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Generate Rishu Play Store graphics with PIL from the character art.
 
-Source art: assets/media-generation-create-an-ultra-cute-original-0-*.webp
-(ultra-cute cream-mint alien). Screenshots produced here are UI *mockups*
+Source art: assets/rishu-unique-logo.webp (unique logo: cream-mint plush
+alien in a pink hoodie, gold star antenna, deep navy + gold orbit) for the
+icon / adaptive foreground / feature graphic / splash; character art
+assets/media-generation-create-an-ultra-cute-original-0-*.webp for the
+screenshot mockups. Screenshots produced here are UI *mockups*
 for layout/listing preparation — replace them with real device captures
 of the shipped build before submitting to Google Play (see
 docs/PLAY_STORE_LISTING.md).
@@ -15,6 +18,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "store-assets"
 SRC = ROOT / "assets/media-generation-create-an-ultra-cute-original-0-5be160f4-36bd-4fc2-8b44-de6fc44a428c.webp"
+LOGO_SRC = ROOT / "assets/rishu-unique-logo.webp"
+NAVY = (19, 20, 70)
 
 INK = (43, 36, 64)
 MUTED = (107, 100, 128)
@@ -146,14 +151,15 @@ def star(draw, cx, cy, r, fill=GOLD):
 
 # ---------------------------------------------------------------- crops
 art = Image.open(SRC).convert("RGB")            # 1408 x 1760
-ICON_CROP = art.crop((140, 40, 1260, 1160))     # star + face + hoodie top
+logo = Image.open(LOGO_SRC).convert("RGB")      # 1600 x 1600 unique logo
+ICON_CROP = logo                                 # full-bleed logo badge
 FACE_CROP = art.crop((300, 330, 1100, 1130))    # face close-up (avatar)
 FULL_CROP = art.crop((170, 40, 1290, 1580))     # near full body
 
 
 def icon():
     img = ICON_CROP.resize((512, 512), Image.LANCZOS)
-    img.save(OUT / "icon-512.png")
+    img.save(OUT / "icon-512.png", optimize=True)
 
 
 def adaptive_foreground():
@@ -163,7 +169,7 @@ def adaptive_foreground():
     paste_circle(img, ICON_CROP, 216, 216, 288, ring=WHITE, ring_w=8)
     img.save(OUT / "adaptive-icon-foreground.png")
     # Matching background layer colour is documented in PLAY_STORE_LISTING.md
-    # (#DFF6EA mint-cream) for the adaptive-icon XML.
+    # (#131446 deep navy, the logo background) for the adaptive-icon XML.
 
 
 def feature_graphic():
@@ -172,7 +178,7 @@ def feature_graphic():
     for (cx, cy, r) in [(70, 60, 16), (520, 70, 12), (110, 430, 13), (560, 445, 17)]:
         star(d, cx, cy, r)
     # character panel, right side, kept clear of the edges
-    paste_rounded(img, FULL_CROP, (648, 36, 316, 428), 44)
+    paste_rounded(img, logo, (648, 36, 316, 428), 44)
     ImageDraw.Draw(img).rounded_rectangle([648, 36, 964, 464], 44,
                                           outline=WHITE, width=6)
     d = ImageDraw.Draw(img)
@@ -190,7 +196,7 @@ def splash():
     for (cx, cy, r) in [(150, 260, 26), (920, 360, 20), (150, 1560, 20), (940, 1560, 24)]:
         star(d, cx, cy, r)
     # character centred in the safe zone, clear of top/bottom crop areas
-    paste_rounded(img, FULL_CROP, (240, 430, 600, 825), 72)
+    paste_rounded(img, logo, (240, 430, 600, 825), 72)
     ImageDraw.Draw(img).rounded_rectangle([240, 430, 840, 1255], 72,
                                           outline=WHITE, width=8)
     d = ImageDraw.Draw(img)

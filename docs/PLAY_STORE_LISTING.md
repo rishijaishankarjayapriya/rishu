@@ -78,7 +78,7 @@ zone of every asset.
 | `store-assets/screenshot-2-feed-goals-1080x1920.png` | 1080×1920 | Phone screenshot — feed / goals (**mockup**) |
 | `store-assets/screenshot-3-connectors-1080x1920.png` | 1080×1920 | Phone screenshot — connectors (**mockup**) |
 | `store-assets/screenshot-4-plans-1080x1920.png` | 1080×1920 | Phone screenshot — plans (**mockup**) |
-| `store-assets/adaptive-icon-foreground.png` | 432×432 | Adaptive icon foreground (transparent; character badge inside central safe zone). Pair with background colour `#DFF6EA` in the adaptive-icon XML |
+| `store-assets/adaptive-icon-foreground.png` | 432×432 | Adaptive icon foreground (transparent; unique-logo badge inside central safe zone). Pair with background colour `#131446` (deep navy, the unique-logo background) in the adaptive-icon XML |
 | `store-assets/splash.png` | 1080×1920 | Splash screen (character centred, clear of crop zones) |
 
 > **Screenshots are mockups.** The four phone screenshots are clean UI

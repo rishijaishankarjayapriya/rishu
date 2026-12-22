@@ -17,7 +17,10 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta property="og:image" content="icons/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="icons/icon.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,7 +32,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="84" height="84">
+        <img decoding="async" data-rishu-logo src="icons/icon.svg" alt="Rishu unique logo" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -49,7 +52,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
       <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
-      <div class="mobile-brand"><img decoding="async" data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="mobile-brand"><img decoding="async" data-rishu-logo src="icons/icon.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
@@ -393,7 +396,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="44" height="44">
+  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-logo src="icons/icon.svg" alt="" width="44" height="44">
     <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
     <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
   <p class="drawer-group">Tabs</p>

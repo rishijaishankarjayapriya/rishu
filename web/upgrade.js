@@ -76,7 +76,7 @@
       const title = "Rishu reminder ⏰", body = String(r.text || "Reminder");
       if ("Notification" in window && Notification.permission === "granted") {
         if (navigator.serviceWorker?.ready)
-          navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: "icons/icon-192.png" })).catch(() => new Notification(title, { body }));
+          navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: "icons/icon.svg" })).catch(() => new Notification(title, { body }));
         else new Notification(title, { body });
       }
       toast("⏰ " + body);

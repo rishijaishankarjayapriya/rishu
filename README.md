@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/character.svg" alt="Rishu character" width="180" />
+<img src="web/icons/icon.svg" alt="Rishu unique logo" width="180" />
 
 # Rishu
 

@@ -1,5 +1,5 @@
 {
-  "background_color": "#fff7ec",
+  "background_color": "#131446",
   "categories": [
     "productivity",
     "utilities"
@@ -7,6 +7,18 @@
   "description": "Rishu, an original ultra-cute cream-mint plush alien AI companion (gold star antenna, pastel lavender-pink hoodie): chat, 3D character, feed, memory, goals, reminders, connectors, spaces and voice \u2014 running locally in your browser.",
   "display": "standalone",
   "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icons/icon-maskable.svg",
+      "type": "image/svg+xml"
+    },
     {
       "purpose": "any",
       "sizes": "192x192",
@@ -24,18 +36,6 @@
       "sizes": "512x512",
       "src": "icons/icon-maskable-512.png",
       "type": "image/png"
-    },
-    {
-      "purpose": "any",
-      "sizes": "any",
-      "src": "icons/icon.svg",
-      "type": "image/svg+xml"
-    },
-    {
-      "purpose": "maskable",
-      "sizes": "any",
-      "src": "icons/icon-maskable.svg",
-      "type": "image/svg+xml"
     }
   ],
   "id": "./",
