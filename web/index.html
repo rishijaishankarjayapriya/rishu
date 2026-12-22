@@ -7,7 +7,7 @@
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
-<meta name="version" content="1.0.0-rc.1">
+<meta name="version" content="1.0.0-rc.2">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="resilience.js"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
@@ -300,7 +300,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted" id="billingNote">Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No real payment is taken here; below is a clearly-labelled demo of the automatic payment-confirmation access flow.</p>
+        <p class="muted" id="billingNote">Web-la UPI pay pannalam (FamApp email auto-verification); Android app-la Google Play Billing. Prices shown are India prices.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
@@ -313,25 +313,24 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <h3>Pay pannunga, Plus/Pro automatic-aa unlock aagum</h3>
         <ol class="autopay-steps">
           <li><strong>Free</strong> — 30 messages/month hard cap, no overage charge ever.</li>
-          <li><strong>Payment</strong> — Plus ₹299 / Pro ₹699 (India; Play shows exact local price worldwide).</li>
-          <li><strong>Confirmation automatic</strong> — payment confirm aana udane access code registered email / WhatsApp number-ku pogum.</li>
-          <li><strong>Access automatic</strong> — code potta, illa same device-na direct-aa, Plus/Pro unlock. Owner thoongunaalum work aagum.</li>
+          <li><strong>Payment</strong> — Plus ₹299.xx / Pro ₹699.xx exact unique amount UPI-la 9047070597@fam-ku (India price; Android app-la Play exact local price kaattum).</li>
+          <li><strong>Confirmation automatic</strong> — email + UTR submit panni Email order record anuppunga; FamApp alert exact amount + UTR match aana (~5 min) access code registered email-ku pogum.</li>
+          <li><strong>Access automatic</strong> — emailed code paste panna Plus/Pro unlock. Owner thoongunaalum work aagum. UTR mattum submit panna unlock aagaadhu.</li>
         </ol>
         <p class="muted small" id="autopayStatus" role="status" aria-live="polite"></p>
         <div class="autopay-form">
           <label>Registered email ID<input id="autopayEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
           <label>Plan<select id="autopayPlan"><option value="plus">Plus — ₹299/month</option><option value="pro">Pro — ₹699/month</option></select></label>
-          <label>Payment method<select id="autopayMethod"><option>Google Play Billing (UPI/GPay)</option><option>Razorpay (UPI/GPay/FamPay)</option><option>Stripe (worldwide cards)</option></select></label>
-          <button type="button" class="btn primary" id="autopayPay">Pay &amp; auto-unlock (demo)</button>
+          <button type="button" class="btn primary" id="autopayPay">Exact amount QR kaattu →</button>
         </div>
         <p class="muted small" id="autopayResult" role="status" aria-live="polite"></p>
         <div class="autopay-form">
           <label>Email ID<input id="autopayCodeEmail" type="email" placeholder="Registered email" autocomplete="email"></label>
-          <label>Access code<input id="autopayCode" placeholder="RISHU-PLUS-XXXXXX-XXXXXX" autocomplete="off"></label>
+          <label>Access code<input id="autopayCode" placeholder="Paste emailed access code" autocomplete="off"></label>
           <button type="button" class="btn ghost" id="autopayUnlock">Code potta access unlock</button>
         </div>
         <p class="muted small" id="autopayCodeResult" role="status" aria-live="polite"></p>
-        <p class="muted small">Honest note: web-la idhu demo flow — real amount cut aagaadhu. Real automatic confirmation Android app-la Google Play Billing + server verification/RTDN webhook vazhiya varum; worldwide web-ku Razorpay/Stripe webhook connect panna dhaan true auto email/code pogum.</p>
+        <p class="muted small">Honest note: web UPI payment FamApp email alert vechu automatic-aa verify aagum — Email order record anuppina dhaan check nadakkum (WhatsApp backup mattum). Screenshot proof accept illa. Android app-la Google Play Billing dhaan.</p>
       </article>
       <p class="muted small center">Auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features · Free hard cap, no overage charge ever</p>
     </section>
@@ -386,11 +385,11 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
           <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
-          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.1</span> · <a href="privacy.html">Privacy</a></p></article>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.2</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.2</span></p></footer>
   </main>
 </div>
 

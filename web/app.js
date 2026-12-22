@@ -436,7 +436,7 @@ function renderPlans(){
   const sp=$("#settingsPlan");if(sp)sp.textContent=cur.name;
   const note=$("#billingNote");
   if(note)note.textContent=billingState==="preview"
-    ?"Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). Prices shown are India prices; other countries have purchasing-power prices and Play shows your exact local price before you pay. No real payment is taken here; below is a clearly-labelled demo of the automatic payment-confirmation access flow."
+    ?"Web-la UPI pay pannalam — exact unique amount, FamApp email auto-verification, access code email varum. Android app-la Google Play Billing (Play exact local price kaattum). Prices shown are India prices."
     :billingState==="ready"
     ?"Subscribe through Google Play Billing. Play shows your exact local price, trial and renewal terms before you pay. Cancel anytime in Google Play."
     :"Connecting to Google Play Billing…";
