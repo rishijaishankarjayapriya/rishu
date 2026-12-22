@@ -38,41 +38,57 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
-      - name: Decode release keystore
+      - name: Prepare upload keystore
+        id: keystore
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 secret is not set. See docs/ANDROID_RELEASE.md."
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD secret is not set."
             exit 1
           fi
-          mkdir -p android/keystore
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/keystore/release.jks
+          KEYSTORE_PATH="$RUNNER_TEMP/rishu-upload.keystore"
+          ENCRYPTED_KEYSTORE="android/keystore/rishu-upload.keystore.enc"
+          echo "path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+          if [ -f "$ENCRYPTED_KEYSTORE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENCRYPTED_KEYSTORE" -out "$KEYSTORE_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -storetype PKCS12 -alias rishu-upload -keyalg RSA -keysize 4096 -validity 10000 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" -dname "CN=Rishi Jaishankar Jayapriya, O=Tech Career Studio, L=Salem, ST=Tamil Nadu, C=IN"
+            mkdir -p android/keystore
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$KEYSTORE_PATH" -out "$ENCRYPTED_KEYSTORE" -pass env:ANDROID_KEYSTORE_PASSWORD
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Build signed AAB and APK
+      - name: Commit encrypted upload keystore
+        if: steps.keystore.outputs.created == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/keystore/rishu-upload.keystore.enc
+          git commit -m "Add encrypted Android upload keystore [skip ci]"
+          git push origin HEAD:main
+
+      - name: Build signed AAB
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/keystore/release.jks
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: rishu-upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease assembleRelease
+          ./gradlew bundleRelease
 
-      - name: Upload Android release artifacts
+      - name: Upload Android release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: rishu-android-release
+          name: rishu-android-release-aab
           if-no-files-found: error
-          path: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/bundle/release/app-release.aab
 
-      - name: Attach artifacts to GitHub Release
+      - name: Attach AAB to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/bundle/release/app-release.aab
