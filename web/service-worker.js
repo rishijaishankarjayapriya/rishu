@@ -4,11 +4,11 @@
    activate, clients get an update toast (resilience.js), never a forced
    reload. Precaching is per-file fault-tolerant so one missing asset
    (e.g. privacy.html before it ships) can never break offline install. */
-const VERSION = "1.0.0-rc.1";
+const VERSION = "1.0.0-rc.2-perf";
 const CACHE = "rishu-shell-" + VERSION;
 const SHELL = ["./", "index.html", "privacy.html", "styles.css", "resilience.js",
   "language.js", "presence.js", "app.js", "parity.js", "workflows.js", "upgrade.js", "billing.js",
-  "character3d.js", "character-img.js", "icons.js", "manifest.webmanifest",
+  "character-img.js", "icons.js", "manifest.webmanifest",
   "character.svg", "icons/icon.svg", "icons/icon-maskable.svg"];
 const OFFLINE_HTML = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">" +
   "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
