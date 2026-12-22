@@ -124,3 +124,5 @@ preview in this version. Thank you for trying Rishu!
 - [ ] Privacy policy URL live, public, and linked in console + in-app
 - [ ] Category = Productivity; tags chosen; ads = No; in-app purchases = No until Play Billing ships
 - [ ] Data safety, content rating, target audience and app access completed per [PLAY_CONSOLE_ANSWERS.md](PLAY_CONSOLE_ANSWERS.md)
+
+© 2026 Tech Career Studio. Product of Tech Career Studio.
