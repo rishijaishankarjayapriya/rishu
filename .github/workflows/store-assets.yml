@@ -1,0 +1,30 @@
+name: Generate store assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          pip install Pillow
+      - name: Generate store assets
+        run: python store-assets/generate_store_assets.py
+      - name: Commit generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-assets/*.png
+          git diff --cached --quiet || git commit -m "Add generated Play store assets [skip ci]"
+          git push origin HEAD:main
