@@ -7,7 +7,7 @@
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
-<meta name="version" content="1.0.0-rc.3">
+<meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="resilience.js"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
@@ -33,7 +33,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img decoding="async" data-rishu-logo src="icons/icon.svg" alt="Rishu unique logo" width="84" height="84">
+        <img decoding="async" data-rishu-logo src="character.svg" alt="Rishu unique logo" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -54,7 +54,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
       <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
-      <div class="mobile-brand"><img decoding="async" data-rishu-logo src="icons/icon.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="mobile-brand"><img decoding="async" data-rishu-logo src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
@@ -415,17 +415,17 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
           <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
-          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.3</span> · <a href="privacy.html">Privacy</a></p></article>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.4</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.3</span> · © 2026 Tech Career Studio. Product of Tech Career Studio.</p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.4</span> · © 2026 Tech Career Studio. Product of Tech Career Studio.</p></footer>
   </main>
 </div>
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-logo src="icons/icon.svg" alt="" width="44" height="44">
+  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-logo src="character.svg" alt="" width="44" height="44">
     <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
     <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
   <p class="drawer-group">Tabs</p>
@@ -454,7 +454,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </aside>
 <nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="150" class="sk-img"><p class="sk-label">Rishu varaan…</p><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
 <div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="sheet glass">
     <div class="stage-slot onboarding-slot" id="obStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>

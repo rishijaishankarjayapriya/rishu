@@ -236,7 +236,9 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
 
 
 /* Chat */
-function renderMessages(){$("#messages").innerHTML=state.messages.map(m=>{
+function renderMessages(){if(!state.messages.length){
+  $("#messages").innerHTML=`<div class="chat-empty"><span class="presence-avatar rishu-char"><img src="${window.RISHU_IMG||"character.svg"}" alt="Rishu waving hello" width="132" height="132">${window.RishuPresence?RishuPresence.propsHTML():""}</span><strong>Vanakkam! Naan Rishu</strong><p>Video, image, search, writing, plan — enna venum sollunga, naan seiren.</p></div>`;return}
+  $("#messages").innerHTML=state.messages.map(m=>{
   if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${esc(m.id)}">Approve demo action</button><button class="btn ghost" data-decline="${esc(m.id)}">Not now</button></div></div>`;
   return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}" data-mid="${esc(m.id||"")}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
   const box=$("#messages");box.scrollTop=box.scrollHeight}
@@ -297,8 +299,12 @@ function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if
   state.usage.messages++;state.usage.dayMessages++;state.usage.lastSend=Date.now();save();lastInputVoice=!!viaVoice;const lang=observeLanguage(text);addMessage("user",text);
   const browse=/search|find|browse|news|price|flight|hotel|shop|buy|book|தேட|खोज|buscar|chercher/i.test(text);
   const inspect=/file|document|resume|email|inbox|calendar|கோப்பு|फ़ाइल|archivo|fichier/i.test(text);
+  const video=/video|reel|short|film|clip|shoot/i.test(text);
+  const image=/image|photo|picture|poster|paint|draw|design|logo|thumbnail/i.test(text);
+  const writing=/write|draft|letter|essay|script|caption|email/i.test(text);
   if(window.RishuPresence)liveTask=RishuPresence.task(
-    browse?"Preparing a search (demo)":inspect?"Preparing file help (demo)":"Working on your request",
+    video?"Creating your video":image?"Creating your image":writing?"Writing for you":
+    browse?"Searching for you":inspect?"Writing / file help":"Working on your request",
     ["Understanding your request","Preparing the answer","Finishing up"]);
   setPresence("thinking");$("#typing").hidden=false;
   if(liveTask)liveTask.step("thinking","Thinking…");
@@ -313,8 +319,8 @@ function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if
       if(liveTask)liveTask.done("Done ✓")}
     const talkMs=Math.min(4200,900+String(reply).length*14);
     setTimeout(()=>{if(reply==="__APPROVAL__")return;
-      const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"sad":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"happy":null;
-      if(mood&&window.Rishu3D){Rishu3D.setState(mood,2200);setTimeout(()=>setPresence("idle"),2200)}
+      const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"error":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"celebrating":null;
+      if(mood){setPresence(mood);setTimeout(()=>setPresence("idle"),2400)}
       else setPresence("idle")},talkMs)};
   let backend=(localStorage.getItem("rishu-backend-url")||"").replace(/\/$/,"");
   if(backend&&!/^https:\/\//i.test(backend)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(backend))backend="";
@@ -587,7 +593,7 @@ document.addEventListener("click",e=>{
     state.outfit=o.dataset.outfit;save();syncOutfitButtons();
     if(window.Rishu3D){Rishu3D.setOutfit(o.dataset.outfit);Rishu3D.wave()}
     toast("New look! Eppadi irukku? 😎");return}
-  if(e.target.id==="waveBtn"){if(window.Rishu3D)Rishu3D.wave();else toast("Rishu waves back 👋 (3D loads when connection allows)")}});
+  if(e.target.id==="waveBtn"){setPresence("waving","Vanakkam!");toast("Rishu waves back 👋");setTimeout(()=>setPresence("idle"),2000)}});
 if(window.Rishu3D)Rishu3D.setOutfit(state.outfit||"navy");
 syncOutfitButtons();
 document.addEventListener("rishu:3d-ready",()=>{
