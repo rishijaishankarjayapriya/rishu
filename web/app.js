@@ -5,12 +5,12 @@ const KEY="rishu-demo-v1";
 const uid=()=>Math.random().toString(36).slice(2,9);
 const seed=()=>({
   settings:{language:"tanglish",languageMode:"auto",detectedLanguage:"tanglish",tone:"Friendly & focused",approval:true,memory:true,voice:true},
-  tasks:[{id:uid(),text:"Sample: Review today's top priority",done:false,sample:true},{id:uid(),text:"Sample: Take a 10-minute walk",done:true,sample:true}],
-  memories:[{id:uid(),text:"Sample: Prefers short, clear plans in the morning.",sample:true},{id:uid(),text:"Sample: Likes Tanglish with English subtitles.",sample:true}],
-  goals:[{id:uid(),title:"Sample: Build a consistent morning routine",progress:45,sample:true},{id:uid(),title:"Sample: Ship one small project this month",progress:70,sample:true}],
-  reminders:[{id:uid(),text:"Sample: Plan tomorrow",time:"21:30",sample:true}],
+  tasks:[],
+  memories:[],
+  goals:[],
+  reminders:[],
   usage:{month:"",messages:0,day:"",dayMessages:0,lastSend:0},userName:"",
-  messages:[{from:"rishu",sample:true,text:"Vanakkam! Naan Rishu. Indha demo full-aa unga browser-laye run aagum. Try a quick prompt, or ask me to plan, remember, or remind."}]
+  messages:[{from:"rishu",text:"Vanakkam! Naan Rishu. Eppadi irukeenga?"}]
 });
 /* Crash-safe state load: corrupt/partial/legacy storage can never blank
    the app — missing pieces fall back to seed defaults, wrong types reset. */
@@ -34,6 +34,8 @@ function normalizeState(raw){
   if(!["navy","teal","maroon","charcoal","royal"].includes(out.outfit))out.outfit="navy";
   out.onboarded=!!out.onboarded;out.feedAck=!!out.feedAck;out.userName=txt(st.userName,40);
   out.positiveActions=Math.max(0,Math.floor(Number(out.positiveActions)||0));
+  for(const k of["tasks","memories","goals","reminders","messages"])out[k]=out[k].filter(x=>!x.sample&&!/^Sample:/.test(x.text||x.title||""));
+  if(!out.messages.length)out.messages=base.messages;
   out.messages=out.messages.slice(-60);
   const u=(st.usage&&typeof st.usage==="object")?st.usage:{};
   out.usage={month:txt(u.month,7),messages:Math.max(0,Math.floor(Number(u.messages)||0)),
@@ -270,6 +272,10 @@ function memoryCapReached(){const cap=MEMORY_CAPS[state.plan||"free"];
   return cap!==null&&cap!==undefined&&state.memories.length>=cap}
 function replyFor(text,lang){
   const t=text.toLowerCase(),L=window.RishuLang?RishuLang.strings(lang||currentLang()):langStrings();
+  const _lc=lang||currentLang();
+  if(window.RishuLang&&RishuLang.phraseReply&&!["tanglish","hinglish"].includes(_lc)){
+    const _pr=RishuLang.phraseReply(text,_lc);if(_pr)return _pr;
+    if(_lc!=="en"&&text.trim().split(/\s+/).length<=6&&L.fallback)return L.fallback;}
   if(/remember|nyabagam|நினைவ|याद रख|yaad rakho|గుర్తు|ഓർക്ക|ನೆನಪ|মনে রাখ|लक्षात|યાદ રાખ|ਯਾਦ ਰੱਖ|یاد رکھ|recuerda|recuerda|souviens/.test(t)){
     const fact=text.replace(/^.*?(remember( that)?|nyabagam( vai| vechuko| vechukkonga)?|yaad rakho|recuerda|souviens( que)?)[:\s]*/i,"").trim()||text;
     if(state.settings.memory&&memoryCapReached())
@@ -462,12 +468,12 @@ $("#micBtn").addEventListener("click",()=>{
 $("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;showView("chat");if(sendMessage(v,true))$("#voiceInput").value=""});
 
 /* Settings */
-function applySettings(){const tone=$("#toneSelect");
+function applySettings(){const tone=$("#toneSelect");if(!tone){applyLanguage();return}
   tone.value=[...tone.options].some(o=>o.value===state.settings.tone)?state.settings.tone:tone.options[0].value;$("#approvalToggle").checked=state.settings.approval;
   $("#memoryToggle").checked=state.settings.memory;$("#voiceToggle").checked=state.settings.voice;applyLanguage()}
 fillLanguageSelect($("#languageSelect"),true);
 fillLanguageSelect($("#obLanguageSelect"),false);
-$("#languageSelect").addEventListener("change",e=>{
+$("#languageSelect")?.addEventListener("change",e=>{
   if(e.target.value==="auto"){state.settings.languageMode="auto"}
   else{state.settings.languageMode="fixed";state.settings.language=e.target.value;
     state.settings.detectedLanguage=e.target.value}
@@ -476,9 +482,9 @@ $("#languageSelect").addEventListener("change",e=>{
 $("#obLanguageSelect")?.addEventListener("change",e=>{
   state.settings.language=e.target.value;state.settings.detectedLanguage=e.target.value;
   state.settings.languageMode="auto";save();applyLanguage()});
-$("#toneSelect").addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
+$("#toneSelect")?.addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
-  $(sel).addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
+  $(sel)?.addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
 $("#exportBtn").addEventListener("click",()=>{let parity=null,account=null,payments=null,entitlement=null;
   try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
   try{const u=JSON.parse(localStorage.getItem("rishu-session"));if(u&&u.email)account={name:u.name,email:u.email,phone:u.phone}}catch{}
