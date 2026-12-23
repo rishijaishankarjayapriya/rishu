@@ -22,7 +22,66 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
 <link rel="stylesheet" href="styles.css">
-<style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style></head>
+<style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
+(function(){
+var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
+"Sri Murugan Stores":1,"Sri Murugan Stores — Branch 2":1,"Salem Wholesale Mart":1,"Ponni Rice Traders":1,
+"FreshVeg Salem":1,"DailyDairy Distributors":1,"Weekend Fresh Offer":1,"Udhaar Gentle Reminder":1,
+"(Sample) Anitha":1,"(Sample) Kumar":1,"Anitha (Sample)":1,"Divya (Sample)":1,"Rahul (Sample)":1,
+"Karthik (Sample)":1,"Demo Student":1};
+var IDS={"c1":1,"c2":1,"c3":1,"c4":1,"c5":1,"o1":1,"o2":1,"o3":1,"o4":1,"u1":1,"u2":1,"u3":1,"u4":1,
+"sup1":1,"sup2":1,"sup3":1,"sup4":1,"cp1":1,"cp2":1};
+var PIDS={"rice":1,"milk":1,"sugar":1,"oil":1,"dal":1,"atta":1,"egg":1,"banana":1,"tomato":1,
+"onion":1,"potato":1,"tea":1,"coffee":1,"soap":1,"biscuit":1,"salt":1};
+var TEXTRE=/Meena Akka|Rajendran Anna|Priya Madam|Kumar \(Tea Stall\)|Selvi Amma|Sri Murugan Stores|POS bill o10[12]\b|Order #o[1-4]\b/;
+function isSample(o){
+ if(!o||typeof o!=="object")return false;
+ if(o.sample===true||o.demo===true||o.isSample===true)return true;
+ if(o.name&&NAMES[o.name])return true;
+ if(o.name&&/\(sample\)|\(demo\)|^sample partner/i.test(o.name))return true;
+ if(o.id&&IDS[o.id]&&(o.customerId||o.amount!=null||o.items||o.phone||o.payable!=null||o.segment))return true;
+ if(o.customerId&&IDS[o.customerId]&&/^c[1-5]$/.test(o.customerId))return true;
+ if(o.id&&PIDS[o.id]&&o.price!=null&&o.stock!=null&&!o.own)return true;
+ if(o.pid&&PIDS[o.pid]&&o.qty!=null&&o.price!=null)return false; /* cart line kept, filtered by parent context */
+ if(o.text&&TEXTRE.test(o.text))return true;
+ return false;
+}
+function clean(v){
+ if(Array.isArray(v))return v.filter(function(x){return !isSample(x);}).map(clean);
+ if(v&&typeof v==="object"){
+  Object.keys(v).forEach(function(k){v[k]=clean(v[k]);});
+  if(v.shop&&v.shop.name==="Sri Murugan Stores")v.shop.name="My Shop";
+  if(Array.isArray(v.orders)&&Array.isArray(v.products)&&!v.orders.length&&!v.products.length){
+   if(Array.isArray(v.history))v.history=v.history.map(function(h){return{day:h.day||"",sales:0,profit:0,orders:0};});
+   if(Array.isArray(v.chat))v.chat=v.chat.filter(function(c){return !(c.text&&TEXTRE.test(c.text));});
+   if(Array.isArray(v.activity))v.activity=v.activity.filter(function(a){return !(a.text&&TEXTRE.test(a.text));});
+  }
+  if(v.mega&&typeof v.mega==="object"){
+   if(Array.isArray(v.mega.posCart))v.mega.posCart=v.mega.posCart.filter(function(i){return !PIDS[i.pid];});
+   ["suppliers","campaigns"].forEach(function(k){if(Array.isArray(v.mega[k]))v.mega[k]=v.mega[k].filter(function(x){return !isSample(x);});});
+  }
+  v.samplePurgeV2=true;
+ }
+ return v;
+}
+window.__tcsPurgeSample=clean;
+window.__tcsPurgeString=function(s){
+ if(typeof s!=="string")return s;
+ try{var v=JSON.parse(s);if(v&&typeof v==="object")return JSON.stringify(clean(v));}catch(e){}
+ return s;
+};
+try{
+ for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+  if(!k||/^sb-|^tcs_profile_|password|auth|session|token/i.test(k))continue;
+  var raw=localStorage.getItem(k);if(!raw)continue;
+  var out=window.__tcsPurgeString(raw);
+  if(out!==raw)localStorage.setItem(k,out);
+ }
+ localStorage.setItem("tcs_sample_purge_v2","1");
+}catch(e){}
+})();
+</script>
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload, daa.</p></noscript>
@@ -45,7 +104,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <nav class="nav" id="nav" aria-label="All sections"></nav>
     <div class="side-card">
       <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
-      <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <p>Your data syncs to your account.</p>
       <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       
     </div>
@@ -59,7 +118,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
-        <span class="pill"><span class="pulse"></span> Free · No login needed</span>
+        
         <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
         <button type="button" class="icon-circle" id="giftBtn" aria-label="Daily gift from Rishu"><span data-icon="gift"></span></button>
       </div>
@@ -67,32 +126,6 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 
     <!-- CHAT -->
     <section class="view active" id="view-chat" aria-labelledby="tab-chat">
-      <div class="hero glass">
-        <div class="stage-wrap">
-          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D ultra-cute plush alien with a glowing gold star antenna. Tap Rishu and it waves.">
-            <img decoding="async" class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
-            <span class="stage-badge">3D · LIVE</span>
-          </div>
-          <p class="muted small" style="margin:0">👗 Rishu dress — just for fun, tap to change:</p><div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
-            <button type="button" data-outfit="navy" aria-pressed="true" title="Lavender hoodie (Free)"><span class="sw" style="--c:#dcd2f5"></span>Lavender</button>
-            <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
-            <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
-            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Lilac hoodie"><span class="sw" style="--c:#d8d3e6"></span>Lilac</button>
-            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal</button>
-            <button type="button" id="waveBtn"><span data-icon="hand"></span> Wave</button>
-          </div>
-        </div>
-        <div class="hero-copy">
-          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="150" height="150">
-          <p class="eyebrow">Your companion, not just a chatbot</p>
-          <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
-          <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <p class="muted small"><strong>Login panni start pannunga — unga data sync aagum.</strong> Free plan: 30 messages/month, no card. </p>
-          <div class="row"><a class="btn primary" href="#composer">💬 Start chatting free ↓</a><button type="button" class="btn ghost" data-view="plans">Plans paaru</button></div>
-          <div class="hero-chips" aria-label="Rishu highlights"><span>Tanglish + English</span><span>Remembers (this device)</span><span>Voice</span><span>Approval-first</span></div>
-          <div class="quick" id="quickPrompts"></div>
-        </div>
-      </div>
       <div class="chat glass" aria-live="polite">
         <div class="messages" id="messages"></div>
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
@@ -104,18 +137,9 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
+        <div class="quick" id="quickPrompts"></div><p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
       </div>
 
-      <div class="section-head"><div><p class="eyebrow">Do anything</p><h3>Quick actions</h3>
-        <p>Start with the essentials. Expand for all 26 workflows.</p></div>
-        <button type="button" class="btn ghost small" data-view="do">All workflows →</button></div>
-      <div class="tile-grid" id="quickGrid" aria-label="Featured workflows"></div>
-      <div class="row center-row"><button type="button" class="btn ghost small" id="quickToggle" aria-expanded="false">Show all 26 workflows</button></div>
-
-      <div class="section-head"><div><p class="eyebrow">Explore Rishu</p><h3>Everything, visible</h3>
-        <p>Feed, goals, library, connectors and plans.</p></div></div>
-      <div class="tile-grid" id="exploreGrid" aria-label="All sections"></div>
     </section>
 
     <!-- TODAY -->
@@ -585,7 +609,7 @@ function openApp(){setLoading(false);gate.hidden=true;closeDrawer();showProfileB
  pullSync();startSyncWatch();}
 function collect(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
  if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
- d[k]=localStorage.getItem(k);}return d;}
+ d[k]=window.__tcsPurgeString?window.__tcsPurgeString(localStorage.getItem(k)):localStorage.getItem(k);}return d;}
 function pushRow(app,data){if(!user)return Promise.resolve(false);
  var row={user_id:user.id,app:app,data:data,updated_at:new Date().toISOString()};
  var c=client();
@@ -609,7 +633,7 @@ function pullSync(){if(!user)return;
  fetchRow(SLUG).then(function(cloud){if(!cloud)return;
   var localTs=+localStorage.getItem("tcs_sync_ts_"+SLUG)||0;
   if(cloud.keys&&(cloud.ts||0)>localTs){Object.keys(cloud.keys).forEach(function(k){
-   if(!/password|auth|session|token/i.test(k))localStorage.setItem(k,cloud.keys[k]);});
+   if(!/password|auth|session|token/i.test(k))localStorage.setItem(k,window.__tcsPurgeString?window.__tcsPurgeString(cloud.keys[k]):cloud.keys[k]);});lastHash="";setTimeout(function(){try{pushSync();}catch(e){}},500);if(window.__tcsSamplePurgedReload!==1){window.__tcsSamplePurgedReload=1;var _raw=JSON.stringify(cloud.keys);if(window.__tcsPurgeString&&window.__tcsPurgeString(_raw)!==_raw)setTimeout(function(){location.reload();},800);}
    localStorage.setItem("tcs_sync_ts_"+SLUG,String(cloud.ts));lastHash=JSON.stringify(collect());}})
  .catch(function(){});}
 function startSyncWatch(){if(syncTimer)return;
@@ -769,7 +793,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* keep app header clear of the profile button */
 header,.topbar,.app-bar,.appbar,.header,.top-bar{padding-right:66px!important}
 /* quick-add clear of bottom nav + content reserve */
-#tcs-quick-add{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;min-height:48px}
+#tcs-quick-add{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important;min-height:48px;z-index:2147481800!important}body:has(.chat-panel.open) #tcs-quick-add,body:has(#chatPanel.open) #tcs-quick-add{display:none!important}.fab,#fabChat{z-index:2147481850!important}
 /* login card fits small screens, scrolls inside */
 .tcs-auth-card{max-height:calc(100dvh - 36px);overflow-y:auto}
 .tcs-auth-card input{font-size:16px}
