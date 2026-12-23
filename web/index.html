@@ -828,7 +828,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* keep app header clear of the profile button */
 header,.topbar,.app-bar,.appbar,.header,.top-bar{padding-right:66px!important}
 /* quick-add clear of bottom nav + content reserve */
-#tcs-quick-add{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;min-height:48px}
+#tcs-quick-add{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important;min-height:48px;z-index:2147481800!important}body:has(.chat-panel.open) #tcs-quick-add,body:has(#chatPanel.open) #tcs-quick-add{display:none!important}.fab,#fabChat{z-index:2147481850!important}
 /* login card fits small screens, scrolls inside */
 .tcs-auth-card{max-height:calc(100dvh - 36px);overflow-y:auto}
 .tcs-auth-card input{font-size:16px}
