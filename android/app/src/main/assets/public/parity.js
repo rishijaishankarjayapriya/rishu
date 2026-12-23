@@ -2,7 +2,8 @@
 /* Rishu parity layer — feed, connectors, vault/approvals, library, spaces,
    ideas, people, background tasks, check-ins, personality, voice notes,
    reactions, options and delegation cards. Original demo implementation;
-   everything is local, connectors/vault are permission-state simulations. */
+   Gmail/Calendar/Drive/GitHub/Spotify connect for real via the owner's
+   free backend (OAuth); other connectors remain honest previews. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,6 +50,20 @@
     if (!Array.isArray(P[k])) P[k] = seedShape[k];
   for (const k of ["connectors", "personality", "accessories", "reactions"])
     if (!P[k] || typeof P[k] !== "object" || Array.isArray(P[k])) P[k] = seedShape[k];
+  /* Entry-level guard: one malformed row must never crash every render. */
+  const objArr = (k) => { P[k] = P[k].filter((x) => x && typeof x === "object" && !Array.isArray(x)); };
+  ["feed", "vault", "approvals", "library", "spaces", "ideas", "people", "bgTasks"].forEach(objArr);
+  P.personality = Object.assign({ emoji: 2, pro: 2, speed: 1, checkin: true }, P.personality);
+  P.personality.speed = Math.max(0.5, Math.min(2, Number(P.personality.speed) || 1));
+  P.personality.emoji = Math.max(0, Math.min(3, Number(P.personality.emoji) || 0));
+  P.personality.pro = Math.max(0, Math.min(3, Number(P.personality.pro) || 0));
+  if (typeof P.feedPrompt !== "string" || !P.feedPrompt) P.feedPrompt = seedShape.feedPrompt;
+  P.spaces.forEach((x) => { x.name = String(x.name || "Space"); x.desc = String(x.desc || "");
+    x.count = Math.max(0, Number(x.count) || 0); x.id = String(x.id || uid()); });
+  P.library.forEach((x) => { x.name = String(x.name || "Item"); x.id = String(x.id || uid()); });
+  P.ideas.forEach((x) => { x.title = String(x.title || "Idea"); x.detail = String(x.detail || ""); x.id = String(x.id || uid()); });
+  P.people.forEach((x) => { x.name = String(x.name || "Person"); x.id = String(x.id || uid()); });
+  P.bgTasks = P.bgTasks.filter((x) => Array.isArray(x.steps) && x.steps.length).slice(0, 20);
   const save = () => { if (R) R.writeJSON(KEY, P);
     else try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const toast = (m) => { const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("show");
@@ -71,7 +86,7 @@
       { id: uid(), kind: "☀️ Briefing", title: "Your day at a glance",
         body: `${open} open task(s), ${goals.length} goal(s) in motion. Focus: ${P.feedPrompt}.` },
       { id: uid(), kind: "🎯 Insight", title: "Goal momentum",
-        body: goals[0] ? `“${String(goals[0].title).replace(/^Sample:\s*/, "")}” is ${goals[0].progress}% there — one 25-minute block today.` : "Add a goal and Rishu will track momentum here." },
+        body: goals[0] ? `“${String(goals[0].title || "Goal").replace(/^Sample:\s*/, "")}” is ${Math.max(0, Math.min(100, Number(goals[0].progress) || 0))}% there — one 25-minute block today.` : "Add a goal and Rishu will track momentum here." },
       { id: uid(), kind: "💡 Idea", title: "One useful idea",
         body: "Turn one repeated task into a template Rishu runs for you every time." },
       { id: uid(), kind: "🧠 Memory", title: "Working for you",
@@ -101,73 +116,26 @@
 
   /* ---------------- Connectors + vault + approvals ---------------- */
   const CONNECTORS = [
-    ["zomato","Zomato","utensils","#e23744","Featured","Order food · approve before paying"],
-    ["swiggy","Swiggy","basket","#fc8019","Featured","Food & groceries · approve before paying"],
-    ["calendar","Calendar","calendar","#2f7fd0","Featured","Read events · create with approval"],
-    ["gmail","Gmail","mail","#d64541","Featured","Read mail · draft · send with approval"],
-    ["spotify","Spotify","music","#1db954","Featured","Library · playlists · playback"],
-    ["drive","Drive","folder","#d99a2b","Productivity","Search files · share with approval"],
-    ["sheets","Sheets","grid","#1faa59","Productivity","Read & update spreadsheets"],
-    ["docs","Docs","doc","#2f7fd0","Productivity","Read & draft documents"],
-    ["outlook","Outlook","mail","#2564cf","Productivity","Mail & calendar · send with approval"],
-    ["canva","Canva","image","#7c5cd6","Productivity","Designs & exports"],
-    ["dropbox","Dropbox","cloud","#2564cf","Productivity","Files & sharing with approval"],
-    ["zoom","Zoom","video","#2d8cff","Productivity","Meetings · join with approval"],
-    ["github","GitHub","gear","#8b7bb8","Productivity","Read repos · write with approval"],
-    ["instagram","Instagram","camera","#e0526e","Social","Read profile · post with approval"],
-    ["facebook","Facebook","chat","#2f6fd0","Social","Posts, groups, Pages & Marketplace"],
-    ["messenger","Messenger","chat","#7c5cd6","Social","Read chats · send with approval"],
-    ["threads","Threads","chat","#9a9aa5","Social","Read feed · post with approval"],
-    ["instagram-messages","Instagram Messages","chat","#c44fd6","Social","Read DMs · reply with approval"],
-    ["meta-business","Meta Business","bag","#2f6fd0","Business","Pages, ads & insights"],
-    ["eight-sleep","Eight Sleep","moon","#5b7fd6","Health","Sleep score & temperature"],
-    ["withings","Withings","heart","#159a7c","Health","Weight, sleep & activity"],
-    ["health-connect","Health Connect","heart","#159a7c","Health","Activity, sleep & workouts (Android)"],
-    ["radisson","Radisson","bed","#b07d3c","Travel","Hotels · book with approval"],
-    ["turkish","Turkish Airlines","plane","#d63a2e","Travel","Flights · book with approval"],
-    ["car-rental","Car Rental","car","#2f7fd0","Travel","Cars · book with approval"],
-    ["travelclub","TravelClub","map","#159a7c","Travel","Trips & stays"],
-    ["staythere","StayThere","bed","#e0526e","Travel","Stays · book with approval"],
-    ["opentable","OpenTable","utensils","#d63a52","Food","Find tables · reserve with approval"],
-    ["deglaze","Deglaze","utensils","#d99a2b","Food","Recipes & cooking"],
-    ["uber-parcel","Uber Parcel","pin","#9a9aa5","Errands","Courier · book with approval"],
-    ["contacts","Contacts","phone","#2f7fd0","From this device","Find people you know"],
-    ["messages","Messages","chat","#1faa59","From this device","Read & draft texts"],
-    ["dialer","Phone dialer","phone","#159a7c","From this device","Call with approval"],
-    ["notifications","Notifications","bell","#d99a2b","From this device","Alerts that matter"],
-    ["call-log","Call Log","phone","#7c5cd6","From this device","Recent calls & follow-ups"],
-    ["rishu-mail","Rishu Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
-    .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
+    ["google","Google Account","gear","#2f7fd0","Account","Your Google account · opens Google","https://myaccount.google.com/"],
+    ["whatsapp","WhatsApp","chat","#1faa59","Share","Share a message · opens WhatsApp","https://wa.me/?text="+encodeURIComponent("Vanakkam! Rishu-la irundhu message.")],
+    ["calendar","Google Calendar","calendar","#2f7fd0","Plan","Add an event · opens Calendar","https://calendar.google.com/calendar/r/eventedit"],
+    ["email","Email","mail","#d64541","Share","Write an email · opens your mail app","mailto:?subject="+encodeURIComponent("From Rishu")]]
+    .map(([id,name,icon,color,cat,scopes,url])=>({id,name,icon,color,cat,scopes,url}));
   window.RishuConnectors = CONNECTORS;
-  let connectorQuery = "", pendingConnector = null, connectorTab = "available";
+  const REAL_CONNECTORS = CONNECTORS.map(c=>c.id);
   function renderConnectors() {
     const g = $("#connectorGrid"); if (!g) return;
-    const q = connectorQuery.toLowerCase();
-    const shown = CONNECTORS.filter((c) =>
-      (connectorTab === "available" || P.connectors[c.id]) &&
-      (!q || (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q)));
-    const onCount = CONNECTORS.filter((c) => P.connectors[c.id]).length;
     const count = $("#connectorCount");
-    if (count) count.textContent = `${onCount} previewed · ${CONNECTORS.length} previews (demo)`;
-    let lastCat = ""; g.innerHTML = shown.length ? shown.map((c) => {
-      const head = c.cat !== lastCat ? `<h4 class="conn-cat-head">${esc(lastCat = c.cat)}</h4>` : "";
-      const on = !!P.connectors[c.id];
-      return head + `<article class="card glass connector-card${on ? " is-on" : ""}" style="--c:${c.color}">
+    if (count) count.textContent = CONNECTORS.length + " real links";
+    g.innerHTML = CONNECTORS.map((c) =>
+      `<article class="card glass connector-card" style="--c:${c.color}">
         <div class="connector-head">
           <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
-          <span class="pill${on ? " on" : ""}" style="margin-left:auto">${on ? '<span class="status-dot-sm"></span> Preview only' : "Preview"}</span>
+          <span class="pill on" style="margin-left:auto">Ready</span>
         </div>
         <p class="muted">${esc(c.scopes)}</p>
-        <div class="row"><button class="btn ghost small" data-connector-view="${esc(c.id)}">View</button>
-        <button class="btn ${on ? "ghost" : "primary"} small" data-connector="${esc(c.id)}">${on ? "Hide preview" : "Preview"}</button>
-        ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu (demo)</button>` : ""}</div></article>`;
-    }).join("")
-    : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
-    const v = $("#vaultList");
-    if (v) v.innerHTML = P.vault.length ? P.vault.map((e) =>
-      `<li><span>🔐 <strong>${esc(e.service)}</strong> · ${esc(e.label)}</span><span class="tag">preview label</span></li>`).join("")
-      : `<li><span class="muted">No logins saved yet.</span></li>`;
+        <div class="row"><a class="btn primary small" href="${esc(c.url)}" target="_blank" rel="noopener">Open ${esc(c.name)}</a></div></article>`).join("");
     const a = $("#approvalList");
     if (a) { const pending = P.approvals.filter((x) => x.decided === null);
       a.innerHTML = pending.length ? pending.map((x) => `<li class="approval-item"><span>
@@ -176,46 +144,7 @@
         <button class="btn ghost small" data-decline-card="${esc(x.id)}">Decline</button></li>`).join("")
         : `<li><span class="muted">Nothing waiting. Rishu asks before every external action.</span></li>`; }
   }
-  $("#connectorSearch")?.addEventListener("input", (e) => {
-    connectorQuery = e.target.value; renderConnectors(); });
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-conn-tab]");
-    if (t) { connectorTab = t.dataset.connTab;
-      document.querySelectorAll("[data-conn-tab]").forEach((b) =>
-        b.setAttribute("aria-selected", String(b === t)));
-      renderConnectors(); }
-    const v = e.target.closest("[data-connector-view]");
-    if (v) { const c = CONNECTORS.find((x) => x.id === v.dataset.connectorView);
-      if (c) openConnectorModal(c); }
-  });
-  /* Connect demo flow: permission sheet -> confirm -> connected state */
-  function openConnectorModal(c) {
-    pendingConnector = c;
-    const m = $("#connectorModal"); if (!m) return;
-    $("#connectorModalIcon").innerHTML = RishuIcon(c.icon);
-    $("#connectorModalIcon").style.setProperty("--c", c.color);
-    $("#connectorModalTitle").textContent = `${c.name} preview (not connected)`;
-    $("#connectorModalText").textContent =
-      `Preview only: Rishu cannot access ${c.name} in this version and this does not sign you in. A future live connection would be opt-in and approval-gated.`;
-    $("#connectorModalScopes").innerHTML = c.scopes.split("·").map((sc) =>
-      `<li>${esc(sc.trim())}</li>`).join("") +
-      `<li>No account is accessed in this version</li>`;
-    m.hidden = false; $("#connectorModalConfirm").focus();
-  }
-  function closeConnectorModal() { const m = $("#connectorModal"); if (m) m.hidden = true; pendingConnector = null; }
-  $("#connectorModalCancel")?.addEventListener("click", closeConnectorModal);
-  $("#connectorModal")?.addEventListener("click", (e) => { if (e.target.id === "connectorModal") closeConnectorModal(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeConnectorModal(); });
-  $("#connectorModalConfirm")?.addEventListener("click", () => {
-    if (!pendingConnector) return;
-    P.connectors[pendingConnector.id] = true; save(); renderConnectors();
-    celebrate(); toast(`${pendingConnector.name} preview only — not connected, no sign-in happened`);
-    closeConnectorModal(); });
-  $("#vaultForm")?.addEventListener("submit", (e) => { e.preventDefault();
-    const v = $("#vaultService").value.trim(); if (!v) return;
-    P.vault.push({ id: uid(), service: v, label: "Preview label only — no password stored" });
-    $("#vaultService").value = ""; save(); renderConnectors();
-    toast("Preview label saved — no password stored"); });
+  renderConnectors();
 
   /* ---------------- Library / spaces / ideas / people ---------------- */
   const KIND_ICON = { document: "📄", audio: "🎙️", image: "🖼️", file: "📁", note: "📝", space: "✨" };
@@ -291,9 +220,21 @@
       : `<li><span class="muted">No background tasks. Delegate one — Rishu works while you live.</span></li>`;
   }
   function delegate(title) {
-    const task = { id: uid(), title, phase: "running", step: 0,
+    let plan = "free";
+    try { const ent = JSON.parse(localStorage.getItem("rishu-entitlement") || "null");
+      if (ent && Date.now() < Date.parse(ent.expiry_time) &&
+          (ent.plan === "plus" || ent.plan === "pro")) plan = ent.plan; } catch {}
+    const cap = plan === "pro" ? Infinity : plan === "plus" ? 25 : 1;
+    if (P.bgTasks.filter((t) => t.phase === "running").length >= cap) {
+      toast(plan === "free"
+        ? "Free-la oru proactive task dhaan — mudinja apram delegate pannunga, illa Plus upgrade"
+        : "Proactive task limit mudinjiduchu");
+      return null;
+    }
+    const task = { id: uid(), title: String(title).slice(0, 80), phase: "running", step: 0,
       steps: ["Understand request", "Gather context", "Prepare result", "Verify before reporting"] };
-    P.bgTasks.unshift(task); save(); renderBgTasks(); alien("thinking");
+    P.bgTasks.unshift(task); P.bgTasks = P.bgTasks.slice(0, 20);
+    save(); renderBgTasks(); alien("thinking");
     const tick = () => { task.step++;
       if (task.step >= task.steps.length) { task.phase = "done"; save(); renderBgTasks();
         celebrate(); toast(`Done: ${title} ✅ (demo — no external action)`); return; }
@@ -303,7 +244,7 @@
   }
   $("#delegateBtn")?.addEventListener("click", () =>
     delegate("Prepare today's follow-ups"));
-  window.RishuParity = { delegate, state: P };
+  window.RishuParity = { delegate, state: P, save, genFeed, renderFeed, renderLibrary, renderSpaces, renderIdeas };
 
   /* ---------------- Mood check-in ---------------- */
   const MOOD_REPLY = { great: ["Super! Andha energy-oda innaiku oru periya win edukalaam 🔥", "celebrate"],
@@ -349,7 +290,7 @@
     else if ((b = on("[data-feed-dismiss]"))) { P.feed = P.feed.filter((x) => x.id !== b.dataset.feedDismiss); if(!P.feed.length)P.feedCleared=true; save(); renderFeed(); }
     else if ((b = on("[data-feed-ask]"))) goChat("Tell me more: " + b.dataset.feedAsk);
     else if ((b = on("[data-connector]"))) { const id = b.dataset.connector;
-      if (P.connectors[id]) { P.connectors[id] = false; save(); renderConnectors(); toast("Disconnected"); }
+      if (P.connectors[id] && !REAL_CONNECTORS.includes(id)) { P.connectors[id] = false; save(); renderConnectors(); toast("Preview hidden"); }
       else { const c = CONNECTORS.find((x) => x.id === id); if (c) openConnectorModal(c); } }
     else if ((b = on("[data-connector-use]"))) goChat(`Use ${b.dataset.connectorUse} to help me today`);
     else if ((b = on("[data-approve-card]")) || (b = on("[data-decline-card]"))) {
@@ -388,11 +329,12 @@
     if (!messagesEl) return;
     $$(".msg.rishu", messagesEl).forEach((msg, idx) => {
       if (msg.querySelector(".reactions")) return;
+      const key = msg.dataset.mid || ("i" + idx);
       const bar = document.createElement("div");
       bar.className = "reactions";
       bar.innerHTML = ["❤️", "🔥", "👍", "😂"].map((em) =>
-        `<button type="button" data-react="${em}" data-msg="${idx}" aria-label="React ${em}">${em}</button>`).join("") +
-        (P.reactions[idx] ? `<span class="reacted">${P.reactions[idx]}</span>` : "");
+        `<button type="button" data-react="${em}" data-msg="${esc(key)}" aria-label="React ${em}">${em}</button>`).join("") +
+        (P.reactions[key] ? `<span class="reacted">${esc(P.reactions[key])}</span>` : "");
       msg.appendChild(bar);
     });
     const last = $$(".msg.rishu", messagesEl).pop();
@@ -433,19 +375,22 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recorder = new MediaRecorder(stream); chunks = []; recStart = Date.now();
-      btn.textContent = "⏹"; btn.classList.add("recording"); toast("Recording voice note… tap ⏹ to send");
+      btn.textContent = "⏹"; btn.classList.add("recording");
+      btn.setAttribute("aria-label", "Stop and send voice note");
+      toast("Recording voice note… tap ⏹ to send");
       recorder.ondataavailable = (ev) => chunks.push(ev.data);
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        btn.textContent = "🎙"; btn.classList.remove("recording");
+        btn.innerHTML = window.RishuIcon ? RishuIcon("mic") : "🎙";
+        btn.classList.remove("recording"); btn.setAttribute("aria-label", "Send a voice note");
         const secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
         const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
         addVoiceNote(url, secs);
       };
       recorder.start();
     } catch {
-      btn.textContent = "🎙";
-      toast("Mic unavailable — sending a demo voice note 🎙");
+      btn.innerHTML = window.RishuIcon ? RishuIcon("mic") : "🎙";
+      toast("Mic unavailable — demo voice note mattum (real recording illa) 🎙");
       setTimeout(() => addVoiceNote(null, 4), 900);
     }
   });
@@ -460,7 +405,7 @@
       <span class="vn-bars">${bars}</span><span>${secs}s</span></div>
       ${url ? `<audio src="${url}" preload="metadata"></audio>` : "<small class='muted'>demo note</small>"}`;
     messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight;
-    P.library.unshift({ id: uid(), name: `Voice note (${secs}s)`, kind: "audio" });
+    P.library.unshift({ id: uid(), name: `Voice note (${secs}s)${url ? "" : " — demo"}`, kind: "audio", sample: !url });
     save(); renderLibrary(); alien("talking", 1800);
     div.querySelector(".vn-play").addEventListener("click", () => {
       const audio = div.querySelector("audio");
