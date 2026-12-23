@@ -9,7 +9,7 @@ const seed=()=>({
   memories:[{id:uid(),text:"Sample: Prefers short, clear plans in the morning.",sample:true},{id:uid(),text:"Sample: Likes Tanglish with English subtitles.",sample:true}],
   goals:[{id:uid(),title:"Sample: Build a consistent morning routine",progress:45,sample:true},{id:uid(),title:"Sample: Ship one small project this month",progress:70,sample:true}],
   reminders:[{id:uid(),text:"Sample: Plan tomorrow",time:"21:30",sample:true}],
-  usage:{month:"",messages:0,day:"",dayMessages:0,lastSend:0},
+  usage:{month:"",messages:0,day:"",dayMessages:0,lastSend:0},userName:"",
   messages:[{from:"rishu",sample:true,text:"Vanakkam! Naan Rishu. Indha demo full-aa unga browser-laye run aagum. Try a quick prompt, or ask me to plan, remember, or remind."}]
 });
 /* Crash-safe state load: corrupt/partial/legacy storage can never blank
@@ -32,7 +32,7 @@ function normalizeState(raw){
   if(!out.messages.length)out.messages=base.messages;
   if(!["free","plus","pro"].includes(out.plan))out.plan="free";
   if(!["navy","teal","maroon","charcoal","royal"].includes(out.outfit))out.outfit="navy";
-  out.onboarded=!!out.onboarded;out.feedAck=!!out.feedAck;
+  out.onboarded=!!out.onboarded;out.feedAck=!!out.feedAck;out.userName=txt(st.userName,40);
   out.positiveActions=Math.max(0,Math.floor(Number(out.positiveActions)||0));
   out.messages=out.messages.slice(-60);
   const u=(st.usage&&typeof st.usage==="object")?st.usage:{};
@@ -261,14 +261,40 @@ function replyFor(text,lang){
       if(h<=23)time=String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")}
     state.reminders.unshift({id:uid(),text:"Follow up: "+text,time});save();renderReminders();
     return L.remind+time+L.remindTail}
-  if(/\bplan\b|\btoday\b|innaiku|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
+  if(/\bplan\b|plan my day|innaiku plan|இன்று|आज|aaj|ఈరోజు|ഇന്ന്|ಇಂದು|আজ|आज|આજે|ਅੱਜ|آج|hoy|aujourd|اليوم/.test(t)){
     const open=state.tasks.filter(x=>!x.done).map(x=>x.text.replace(/^Sample:\s*/,""));
     return L.plan+"\n1. "+(open[0]||L.quick[0])+"\n2. "+L.planSteps[0]+"\n3. "+L.planSteps[1]}
   if(/goal|இலக்க|लक्ष्य|lakshya|లక్ష్య|ലക്ഷ്യ|ಗುರಿ|লক্ষ্য|ध्येय|લક્ષ્ય|ਟੀਚਾ|ہدف|meta|objectif|هدف/.test(t))return L.goal;
   if(/send|message|email|book|buy|external|action|அனுப்ப|भेज|bhejo|పంప|അയക്ക|ಕಳುಹಿಸ|পাঠাও|पाठवा|મોકલ|ਭੇਜ|بھیجو|envía|envia|envoie|أرسل/.test(t))return "__APPROVAL__";
-  if(/\bhello\b|\bhi\b|\bhey\b|vanakkam|வணக்கம்|नमस्ते|namaste|నమస్కారం|നമസ്കാരം|ನಮಸ್ಕಾರ|নমস্কার|नमस्कार|નમસ્તે|ਸਤਿ|السلام|hola|bonjour|مرحبا/.test(t))return L.hello;
+  /* Conversational brain: talk like a friend first (Tanglish-first),
+     task/reminder/memory menu only when actually asked above. */
+  const capName=n=>n.trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
+  const savedName=()=>state.userName||(()=>{try{return localStorage.getItem("rishu-user-name")||""}catch{return""}})();
+  const nameMatch=text.trim().match(/^(?:hi|hello|hey|vanakkam)?[,.!\s]*(?:i am|i'm|my name is|en peru|en peyar|en per|naan dhaan|naandhaan|naan|naane)\s+([a-z][a-z .'-]{0,30})[.!]*$/i)
+    ||text.trim().match(/(?:my name is|en peru|en peyar)\s+([a-z][a-z .'-]{0,30})[.!]*$/i);
+  const notName=/^(tired|sad|happy|ok|okay|fine|here|going|coming|busy|free|ready|sorry|hungry|sleepy|stressed|bored|good|well|not|so|very|really|just|a|an|the)\b/i;
+  if(nameMatch&&!notName.test(nameMatch[1].trim())){
+    const nm=capName(nameMatch[1].replace(/\b(da|daa|bro|pa|please)\b.*$/i,""));
+    if(nm){state.userName=nm;try{localStorage.setItem("rishu-user-name",nm)}catch{}save();
+      return `Vanakkam ${nm}! Naan Rishu, unga cute alien friend. Unga pera nyabagam vechutten. Eppadi irukeenga ${nm}? Innaiku enna help venum, sollunga — pesalam, plan pannalam, edhuva irundhaalum naan kooda irukken.`}}
+  const nm=savedName(),hey=nm?` ${nm}`:"";
+  if(/nee yaaru|ne yaaru|who are you|un peru enna|unga peru|your name|nee enna/.test(t))
+    return `Naan Rishu — Tech Career Studio-oda cute alien companion. Unga kooda pesa, plan panna, nyabagam vaikka, video/image/search/write help panna dhaan irukken. Neenga sollunga, namma serndhu pannalam.`;
+  if(/eppadi iruka|epdi iruka|eppadi irukeenga|how are you|nalla irukiya|nalla irukeengala|soukkiyama/.test(t))
+    return `Naan nalla irukken${hey}, neenga ketadhula romba sandhosham! Neenga eppadi irukeenga? Innaiku day eppadi pogudhu, sollunga.`;
+  if(/\b(sad|tired|stressed|stress|lonely|bored|depressed|anxious)\b|kavalai|kastam|romba tired|mudiyala|azha varudhu|manasu sari illa|bore adikudhu/.test(t))
+    return `Aiyo${hey}, puriyudhu. Konjam rest edunga, thanni kudinga, deep breath. Naan inga dhaan irukken, avasaram illa. Enna aachu nu solla thonuna sollunga, kekuren. Illa konjam pesi mind relax pannalama?`;
+  if(/\b(bye|good ?night|see you)\b|poitu varen|poren da|naalaikku paakalaam/.test(t))
+    return `Seri${hey}, paathu ponga. Nalla rest edunga, naalaikku pesalam. Naan inga dhaan iruppen.`;
+  if(/thank|nandri|நன்றி|धन्यवाद|dhanyavaad|ధన్యవాద|നന്ദി|ಧನ್ಯವಾದ|ধন্যবাদ|આભાર|ਧੰਨਵਾਦ|شکریہ|gracias|merci|شكرا|\b(super|spr|great|awesome|vera level)\b/.test(t))
+    return nm?`Romba sandhosham ${nm}! Neenga ipdi sonna enakku full energy vandhuduchu. Vera enna pannalam, sollunga?`:"Romba sandhosham! Neenga ipdi sonna enakku full energy vandhuduchu. Vera enna pannalam, sollunga?";
+  if(/\bhello\b|\bhi\b|\bhey\b|vanakkam|வணக்கம்|नमस्ते|namaste|నమస్కారం|നമസ്കാരം|ನಮಸ್ಕಾರ|নমস্কার|नमस्कार|નમસ્તે|ਸਤਿ|السلام|hola|bonjour|مرحبا/.test(t))return nm?`Vanakkam ${nm}! Eppadi irukeenga? Sollunga, innaiku enna pannalam?`:"Vanakkam! Naan Rishu. Eppadi irukeenga? Unga peru sollunga, apram namma nalla pesalam.";
   if(/thank|nandri|நன்றி|धन्यवाद|dhanyavaad|ధన్యవాద|നന്ദി|ಧನ್ಯವಾದ|ধন্যবাদ|धन्यवाद|આભાર|ਧੰਨਵਾਦ|شکریہ|gracias|merci|شكرا/.test(t))return L.thanks;
-  return L.fallback}
+  const fb=[`Puriyudhu${hey}. Adha pathi innum konjam sollunga, naan kekuren. Illa enna help venum nu sollunga, serndhu paakalaam.`,
+    `Hmm, interesting${hey}. Apram enna aachu? Full-aa sollunga, namma pesalam.`,
+    `Seri${hey}, ketuten. Neenga idhula enna panna ninaikureenga? Sollunga, naan kooda irundhu help pandren.`];
+  if(text.includes("?"))return `Nalla kelvi${hey}. Konjam detail-aa sollunga, enakku puriyura maari — apram correct-aa answer pandren.`;
+  return fb[[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%fb.length]}
 let lastInputVoice=false;
 /* Hard cap, no overage: at the plan limit chat stops (no API call, no
    charge to owner or user) and shows upgrade / wait-for-reset. Free also
