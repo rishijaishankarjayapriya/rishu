@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rishu — Your Personal AI Companion</title>
+<meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-dx31jAYM99Xbf6QkG/U6nzftQ/LPwngAeoFG0mnB9gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="version" content="1.0.0-rc.4">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script src="../resilience.js?v=app1"></script>
+<script>/* Theme before first paint: cozy dark default, persisted choice wins */
+try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}if(window.caches){caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}}catch(e){}try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon.svg">
+<meta property="og:image" content="icons/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="icons/icon.svg">
+<link rel="stylesheet" href="../styles.css?v=app1">
+<style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
+(function(){
+var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
+"Sri Murugan Stores":1,"Sri Murugan Stores — Branch 2":1,"Salem Wholesale Mart":1,"Ponni Rice Traders":1,
+"FreshVeg Salem":1,"DailyDairy Distributors":1,"Weekend Fresh Offer":1,"Udhaar Gentle Reminder":1,
+"(Sample) Anitha":1,"(Sample) Kumar":1,"Anitha (Sample)":1,"Divya (Sample)":1,"Rahul (Sample)":1,
+"Karthik (Sample)":1,"Demo Student":1};
+var IDS={"c1":1,"c2":1,"c3":1,"c4":1,"c5":1,"o1":1,"o2":1,"o3":1,"o4":1,"u1":1,"u2":1,"u3":1,"u4":1,
+"sup1":1,"sup2":1,"sup3":1,"sup4":1,"cp1":1,"cp2":1};
+var PIDS={"rice":1,"milk":1,"sugar":1,"oil":1,"dal":1,"atta":1,"egg":1,"banana":1,"tomato":1,
+"onion":1,"potato":1,"tea":1,"coffee":1,"soap":1,"biscuit":1,"salt":1};
+var TEXTRE=/Meena Akka|Rajendran Anna|Priya Madam|Kumar \(Tea Stall\)|Selvi Amma|Sri Murugan Stores|POS bill o10[12]\b|Order #o[1-4]\b/;
+function isSample(o){
+ if(!o||typeof o!=="object")return false;
+ if(o.sample===true||o.demo===true||o.isSample===true)return true;
+ if(o.name&&NAMES[o.name])return true;
+ if(o.name&&/\(sample\)|\(demo\)|^sample partner/i.test(o.name))return true;
+ if(o.id&&IDS[o.id]&&(o.customerId||o.amount!=null||o.items||o.phone||o.payable!=null||o.segment))return true;
+ if(o.customerId&&IDS[o.customerId]&&/^c[1-5]$/.test(o.customerId))return true;
+ if(o.id&&PIDS[o.id]&&o.price!=null&&o.stock!=null&&!o.own)return true;
+ if(o.pid&&PIDS[o.pid]&&o.qty!=null&&o.price!=null)return false; /* cart line kept, filtered by parent context */
+ if(o.text&&TEXTRE.test(o.text))return true;
+ return false;
+}
+function clean(v){
+ if(Array.isArray(v))return v.filter(function(x){return !isSample(x);}).map(clean);
+ if(v&&typeof v==="object"){
+  Object.keys(v).forEach(function(k){v[k]=clean(v[k]);});
+  if(v.shop&&v.shop.name==="Sri Murugan Stores")v.shop.name="My Shop";
+  if(Array.isArray(v.orders)&&Array.isArray(v.products)&&!v.orders.length&&!v.products.length){
+   if(Array.isArray(v.history))v.history=v.history.map(function(h){return{day:h.day||"",sales:0,profit:0,orders:0};});
+   if(Array.isArray(v.chat))v.chat=v.chat.filter(function(c){return !(c.text&&TEXTRE.test(c.text));});
+   if(Array.isArray(v.activity))v.activity=v.activity.filter(function(a){return !(a.text&&TEXTRE.test(a.text));});
+  }
+  if(v.mega&&typeof v.mega==="object"){
+   if(Array.isArray(v.mega.posCart))v.mega.posCart=v.mega.posCart.filter(function(i){return !PIDS[i.pid];});
+   ["suppliers","campaigns"].forEach(function(k){if(Array.isArray(v.mega[k]))v.mega[k]=v.mega[k].filter(function(x){return !isSample(x);});});
+  }
+  v.samplePurgeV2=true;
+ }
+ return v;
+}
+window.__tcsPurgeSample=clean;
+window.__tcsPurgeString=function(s){
+ if(typeof s!=="string")return s;
+ try{var v=JSON.parse(s);if(v&&typeof v==="object")return JSON.stringify(clean(v));}catch(e){}
+ return s;
+};
+try{
+ for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+  if(!k||/^sb-|^tcs_profile_|password|auth|session|token/i.test(k))continue;
+  var raw=localStorage.getItem(k);if(!raw)continue;
+  var out=window.__tcsPurgeString(raw);
+  if(out!==raw)localStorage.setItem(k,out);
+ }
+ localStorage.setItem("tcs_sample_purge_v2","1");
+}catch(e){}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload, daa.</p></noscript>
+<div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <div class="avatar-wrap" id="avatarWrap">
+        <img decoding="async" data-rishu-logo src="../character.svg" alt="Rishu unique logo" width="84" height="84">
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+      <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
+    </div>
+    <div class="side-tools">
+      <button type="button" class="search-btn" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span>Search Rishu</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="All sections"></nav>
+    <div class="side-card">
+      <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
+      <p>Your data syncs to your account.</p>
+      
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <header class="topbar">
+      <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
+      <div class="mobile-brand"><img decoding="async" data-rishu-logo src="../character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
+      <div class="top-actions">
+        <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
+        
+        <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
+        <button type="button" class="icon-circle" id="giftBtn" aria-label="Daily gift from Rishu"><span data-icon="gift"></span></button>
+      </div>
+    </header>
+
+    <!-- CHAT -->
+    <section class="view active" id="view-chat" aria-labelledby="tab-chat">
+      <div class="chat glass" aria-live="polite">
+        <div class="messages" id="messages"></div>
+        <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
+        <form class="composer" id="composer">
+          <label class="sr" for="chatInput">Message Rishu</label>
+          <input id="chatInput" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Message Rishu…">
+          <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
+          <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
+          <input type="file" id="attachInput" hidden>
+          <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- TODAY -->
+    <section class="view" id="view-today" aria-labelledby="tab-today">
+      <div class="grid two">
+        <article class="card glass"><div class="card-head"><div><p class="eyebrow">Today</p><h3>Tasks</h3></div><span class="pill" id="taskCount"></span></div>
+          <form class="inline-form" data-add="tasks"><label class="sr" for="taskInput">New task</label><input id="taskInput" placeholder="Add a task…"><button class="btn primary">Add</button></form>
+          <ul class="list" id="taskList"></ul></article>
+        <article class="card glass"><p class="eyebrow">Focus</p><h3>One clear next step</h3><p id="focusText" class="muted"></p>
+          <div class="progress"><span id="dayProgress"></span></div><p class="muted small" id="dayProgressText"></p>
+          <button class="btn ghost" data-prompt="Plan my day in three simple steps">Ask Rishu to plan my day</button></article>
+      </div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Daily check-in</p><h3>Epdi irukkeenga?</h3>
+          <div class="row" id="moodRow">
+            <button class="btn ghost" data-mood="great">😄 Great</button>
+            <button class="btn ghost" data-mood="okay">🙂 Okay</button>
+            <button class="btn ghost" data-mood="tired">😮‍💨 Tired</button>
+            <button class="btn ghost" data-mood="stressed">😖 Stressed</button></div>
+          <p class="muted small" id="moodNote">Rishu checks in once a day — only if you want.</p></article>
+        <article class="card glass"><p class="eyebrow">Background tasks</p><h3>Working while you live</h3>
+          <ul class="list" id="bgTaskList"></ul>
+          <button class="btn ghost" id="delegateBtn">Delegate a task to Rishu</button></article>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section class="view" id="view-memory" aria-labelledby="tab-memory">
+      <article class="card glass"><div class="card-head"><div><p class="eyebrow">Memory</p><h3>What Rishu remembers</h3><p class="muted">Stored locally in this demo. Forget anything, anytime.</p></div></div>
+        <div class="inline-form"><label class="sr" for="memorySearch">Search memory</label><input id="memorySearch" placeholder="Search memories…"></div>
+        <form class="inline-form" data-add="memories"><label class="sr" for="memoryInput">New memory</label><input id="memoryInput" placeholder="Remember that…"><button class="btn primary">Remember</button></form>
+        <ul class="list" id="memoryList"></ul></article>
+      <article class="card glass"><p class="eyebrow">People</p><h3>Relationships Rishu remembers</h3>
+        <p class="muted">Family, friends, mentors — with the little details that matter.</p>
+        <form class="inline-form wrap" id="personForm">
+          <input id="personName" placeholder="Name" aria-label="Person name">
+          <input id="personRelation" placeholder="Relation — e.g. amma, mentor" aria-label="Relation">
+          <input id="personNote" placeholder="Note — e.g. call Sundays" aria-label="Note">
+          <button class="btn primary">Remember person</button></form>
+        <ul class="list" id="peopleList"></ul></article>
+    </section>
+
+    <!-- GOALS -->
+    <section class="view" id="view-goals" aria-labelledby="tab-goals">
+      <article class="card glass"><p class="eyebrow">Tracking</p><h3>Goals Rishu is tracking</h3>
+        <ul class="list" id="trackingList"></ul></article>
+      <article class="card glass"><p class="eyebrow">Create a goal</p><h3>Pick a category</h3>
+        <div class="cat-chips" id="goalCats">
+          <button type="button" data-goal-cat="Health">Health</button>
+          <button type="button" data-goal-cat="Relationships">Relationships</button>
+          <button type="button" data-goal-cat="Finance">Finance</button>
+          <button type="button" data-goal-cat="Career">Career</button>
+          <button type="button" data-goal-cat="Interests">Interests</button>
+          <button type="button" data-goal-cat="Productivity">Productivity</button>
+          <button type="button" data-goal-cat="Something else">Something else</button>
+        </div></article>
+      <div class="grid two" id="goalGrid"></div>
+      <form class="card glass inline-form" data-add="goals"><label class="sr" for="goalInput">New goal</label><input id="goalInput" placeholder="Add a goal…"><button class="btn primary">Add goal</button></form>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="view" id="view-schedule" aria-labelledby="tab-schedule">
+      <article class="card glass"><p class="eyebrow">Schedule</p><h3>Reminders</h3>
+        <form class="inline-form wrap" id="reminderForm"><label class="sr" for="reminderInput">Reminder</label><input id="reminderInput" placeholder="Remind me to…">
+        <label class="sr" for="reminderTime">Time</label><input id="reminderTime" type="time" value="19:30"><button class="btn primary">Add</button></form>
+        <ul class="list" id="reminderList"></ul></article>
+    </section>
+
+    <!-- VOICE -->
+    <section class="view" id="view-voice" aria-labelledby="tab-voice">
+      <article class="card glass voice-card">
+        <div class="stage-slot" id="voiceStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="../character.svg" alt="Rishu character illustration" width="170" height="170"></div>
+        <h3>Talk to Rishu</h3><p class="muted" id="voiceStatus" role="status" aria-live="polite">Tap the microphone and speak. If speech recognition is unavailable, type instead — voice may be processed by your browser's speech service; typing always stays on-device.</p>
+        <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="mic" id="micBtn" aria-pressed="false" aria-label="Start voice input"><span data-icon="mic"></span></button>
+        <p class="transcript" id="transcript" aria-live="polite"></p>
+        <form class="inline-form" id="voiceForm"><label class="sr" for="voiceInput">Type instead</label><input id="voiceInput" placeholder="Or type here…"><button class="btn primary">Send to chat</button></form>
+      </article>
+    </section>
+
+
+    <!-- FEED / PROACTIVE BRIEFINGS -->
+    <section class="view" id="view-feed" aria-labelledby="tab-feed">
+      <article class="card glass feed-instructions" id="feedInstructions">
+        <p class="eyebrow">Feed instructions</p>
+        <h3>What Rishu writes for you</h3>
+        <p class="muted" id="feedInstructionText">AI jobs, money skills, health, one useful idea a day — short, honest, no noise.</p>
+        <div class="row"><button type="button" class="btn ghost small" id="feedEditBtn">Edit</button>
+        <button type="button" class="btn primary small" id="feedGotItBtn">Got it</button></div>
+      </article>
+      <article class="card glass"><img decoding="async" data-rishu-img src="../character.svg" alt="" width="72" height="90" class="feed-img" loading="lazy">
+        <p class="eyebrow">Your Feed</p><h3>Proactive briefings, made for you</h3>
+        <p class="muted">Rishu prepares a personal feed from your goals, tasks and interests. Demo units are generated locally.</p>
+        <form class="inline-form" id="feedPromptForm"><label class="sr" for="feedPrompt">Feed focus</label>
+          <input id="feedPrompt" placeholder="Feed focus — e.g. AI jobs, health, one idea a day">
+          <button class="btn primary">Update feed</button></form>
+        <div class="row"><button class="btn ghost" id="briefingBtn">☀️ Morning briefing</button>
+        <button class="btn ghost" id="checkinBtn">💚 Daily check-in</button></div></article>
+      <div class="grid two" id="feedGrid"></div>
+    </section>
+
+    <!-- DO ANYTHING: A-Z WORKFLOWS -->
+    <section class="view" id="view-do" aria-labelledby="tab-do">
+      <article class="card glass"><p class="eyebrow">Do anything</p><h3>Every process, one companion</h3>
+        <p class="muted">Local workflows run for real on this device. Email, Calendar, Files and Music run through your free backend when connected. Booking, order, payment and call workflows are prepare-only briefs — Rishu never fakes a completion.</p>
+        <div class="inline-form"><label class="sr" for="workflowSearch">Search workflows</label>
+          <input id="workflowSearch" placeholder="Search — flights, groceries, deck, research…"></div></article>
+      <article class="card glass" id="workflowPanel" hidden></article>
+      <article class="card glass"><p class="eyebrow">Run history</p><h3>Recent workflow runs</h3><div id="workflowHistory"></div></article>
+      <div class="grid two" id="workflowGrid"></div>
+      <div class="grid two">
+        <article class="card glass"><p class="eyebrow">Wallet</p><h3>Payments, approval-first</h3>
+          <p class="muted">Demo wallet. Rishu never charges without your explicit approval card.</p>
+          <ul class="list" id="walletList"></ul>
+          <div class="row"><button class="btn ghost small" id="walletAdd">Add payment method (demo)</button>
+          <button class="btn ghost small" id="walletLimit">Spending limit: ₹2,000/day</button></div></article>
+        <article class="card glass"><p class="eyebrow">Notifications</p><h3>Only what matters</h3>
+          <ul class="list" id="notifList"></ul>
+          <label class="switch-row"><span>Proactive notifications</span><input type="checkbox" id="notifToggle" checked></label>
+          <label class="switch-row"><span>Quiet hours 10pm–7am</span><input type="checkbox" id="quietToggle" checked></label></article>
+      </div>
+    </section>
+
+    <!-- CONNECTORS -->
+    <section class="view" id="view-connect" aria-labelledby="tab-connect">
+      <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
+        <p class="muted">Only real links dhaan inga. Tap panna andha app/site open aagum — Rishu unga password paakaadhu, account access-um illa.</p>
+        <span class="pill" id="connectorCount" role="status"></span></article>
+      <div class="grid two" id="connectorGrid"></div>
+      <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
+        <p class="muted">Sends, posts, purchases and other external actions pause here first.</p>
+        <ul class="list" id="approvalList"></ul></article>
+    </section>
+
+    <!-- LIBRARY / FILES -->
+    <section class="view" id="view-library" aria-labelledby="tab-library">
+      <article class="card glass"><p class="eyebrow">Library</p><h3>Files &amp; creations</h3>
+        <p class="muted">Documents, voice notes, images and spaces Rishu made with you — stored on this device in the demo.</p>
+        <div class="seg-tabs" role="tablist" aria-label="Library">
+          <button type="button" role="tab" data-lib-tab="files" aria-selected="true">Files</button>
+          <button type="button" role="tab" data-lib-tab="media" aria-selected="false">Media</button>
+        </div>
+        <div class="media-grid" id="mediaGrid" hidden></div>
+        <form class="inline-form" id="libraryForm"><label class="sr" for="libraryInput">New item</label>
+          <input id="libraryInput" placeholder="Add a note or file name…"><button class="btn primary">Add</button></form>
+        <ul class="list" id="libraryList"></ul></article>
+    </section>
+
+    <!-- SPACES / MINI-APPS -->
+    <section class="view" id="view-spaces" aria-labelledby="tab-spaces">
+      <article class="card glass"><p class="eyebrow">Spaces</p><h3>Mini-apps Rishu builds for you</h3>
+        <p class="muted">Trackers, planners and dashboards — describe one and Rishu drafts it.</p>
+        <form class="inline-form" id="spaceForm"><label class="sr" for="spaceInput">New space</label>
+          <input id="spaceInput" placeholder="e.g. Wedding budget tracker"><button class="btn primary">Create space</button></form></article>
+      <div class="grid two" id="spacesGrid"></div>
+      <article class="card glass" id="spaceDetail" hidden></article>
+    </section>
+
+    <!-- IDEAS -->
+    <section class="view" id="view-ideas" aria-labelledby="tab-ideas">
+      <article class="card glass"><p class="eyebrow">Ideas</p><h3>Things Rishu can do for you</h3>
+        <p class="muted">Tap “Try it” and Rishu starts in chat. Save your own ideas too.</p>
+        <form class="inline-form" id="ideaForm"><label class="sr" for="ideaInput">Your idea</label>
+          <input id="ideaInput" placeholder="Your idea for Rishu…"><button class="btn primary">Save idea</button></form></article>
+      <div class="grid two" id="ideasGrid"></div>
+    </section>
+
+    <!-- PLANS / PAYWALL -->
+    <section class="view" id="view-plans" aria-labelledby="tab-plans">
+      <article class="card glass paywall-head">
+        <img decoding="async" data-rishu-img src="../character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
+        <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
+        <p class="muted small">Google Play subscription: Preview only on web — web-la UPI route dhaan (keezha). Android app-la Play Billing.</p>
+        <p class="muted" id="billingNote">Web-la UPI pay pannalam (FamApp email auto-verification); Android app-la Google Play Billing. Prices shown are India prices.</p>
+        <div class="billing-toggle" role="group" aria-label="Billing period">
+          <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
+        </div>
+        <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
+      </article>
+      <div class="plans-grid" id="plansGrid"></div>
+      
+<script src="../icons.js?v=app1" defer></script>
+<script src="../language.js?v=app1" defer></script>
+<script src="../langs48.js?v=app1" defer></script>
+<script src="../presence.js?v=app1" defer></script>
+<script src="../billing.js?v=app1" defer></script>
+<script src="../brain.js?v=app1" defer></script>
+<script src="../online.js?v=app1" defer></script>
+<script src="../app.js?v=app1" defer></script>
+<script src="../parity.js?v=app1" defer></script>
+<script src="../workflows.js?v=app1" defer></script>
+<script src="../upgrade.js?v=app1" defer></script>
+<script src="../autopay.js?v=app1" defer></script>
+<!--tcs-wave2-->
+<style id="tcs-wave2-css">
+.tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
+.tcs-w2 h2{margin:0 0 6px;font-size:1.15rem}.tcs-w2 p{opacity:.85;line-height:1.5}
+.tcs-w2 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tcs-w2 button{padding:11px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:#0f766e;color:#fff}
+.tcs-w2 button.alt{background:transparent;color:inherit;border:1px solid rgba(128,128,128,.5)}
+.tcs-w2 .note{font-size:.9rem}.tcs-w2 .warn{color:#b45309;font-weight:700}
+#tcs-offline{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;font-weight:600}
+#tcs-toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:10000;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#tcs-toast button{background:#14b8a6;color:#fff;border:0;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer}
+.tcs-search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(128,128,128,.45);margin:10px 0;font-size:1rem;background:transparent;color:inherit}
+</style>
+<section class="tcs-w2" id="tcs-backup" aria-label="Your data and backup">
+<h2>🛡️ Your Data &amp; Backup</h2>
+<p>Your data <b>syncs to your account</b> and is also saved on this phone for offline use. Export a backup anytime for extra safety.</p>
+<p class="note" id="tcs-backup-status"></p>
+<div class="row">
+<button type="button" id="tcs-export">⬇ Export backup</button>
+<button type="button" class="alt" id="tcs-import-btn">⬆ Import / Restore</button>
+<button type="button" class="alt" id="tcs-csv">📄 Export CSV</button>
+<input type="file" id="tcs-import" accept="application/json,.json" hidden>
+</div>
+<p class="note">Tip: export a backup every week and keep it in your files or email. Restore works on any phone.</p>
+</section>
+<div id="tcs-offline" role="status">📴 You are offline — the app still works, your data is synced to your account.</div>
+<div id="tcs-toast" role="status"><span id="tcs-toast-msg"></span><button type="button" id="tcs-toast-undo">Undo</button></div>
+<script id="tcs-wave2-js">
+(function(){
+var SLUG="rishu",NAME="Rishu",PREFIXES="rishu-demo-v1,rishu-parity-v1,rishu-brain-v1,rishu-workflow-runs-v1,rishu-theme,rishu-user-name,rishu-gift".split(",").filter(Boolean);
+function keys(){var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREFIXES.some(function(p){return k.indexOf(p)===0||k.indexOf(p)>-1;}))out.push(k);}return out;}
+function collect(){var d={};keys().forEach(function(k){d[k]=localStorage.getItem(k);});return d;}
+function download(blob,fn){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);}
+function status(){var el=document.getElementById("tcs-backup-status");if(!el)return;var last=localStorage.getItem(SLUG+"_last_backup");var n=keys().length;
+ if(!last){el.innerHTML=n?"⚠️ <span class='warn'>No backup yet.</span> Export one now to keep your data safe.":"No data saved yet — start using the app, then export a backup.";}
+ else{var days=Math.floor((Date.now()-+last)/86400000);el.innerHTML="Last backup: "+new Date(+last).toLocaleDateString()+(days>=7?" — <span class='warn'>over a week ago, export a fresh backup.</span>":" ✅");}}
+window.tcsExportBackup=function(){var payload={app:SLUG,name:NAME,version:2,exportedAt:new Date().toISOString(),data:collect()};
+ download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),SLUG+"-backup-"+new Date().toISOString().slice(0,10)+".json");
+ localStorage.setItem(SLUG+"_last_backup",String(Date.now()));status();window.tcsToast("Backup downloaded ✅");return payload;};
+window.tcsImportBackup=function(text){var p=JSON.parse(text);if(!p||typeof p.data!=="object")throw new Error("Invalid backup file");
+ Object.keys(p.data).forEach(function(k){localStorage.setItem(k,p.data[k]);});return Object.keys(p.data).length;};
+window.tcsExportCSV=function(){var rows=[["key","value"]];var d=collect();
+ Object.keys(d).forEach(function(k){var v;try{v=JSON.parse(d[k]);}catch(e){v=d[k];}
+  if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){var cols=[];v.forEach(function(r){Object.keys(r||{}).forEach(function(c){if(cols.indexOf(c)<0)cols.push(c);});});
+   rows.push([k+" ("+v.length+" records)",cols.join(" | ")]);v.forEach(function(r){rows.push(["",cols.map(function(c){return r&&r[c]!=null?String(r[c]):"";}).join(" | ")]);});}
+  else rows.push([k,typeof v==="object"?JSON.stringify(v):String(v)]);});
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+ download(new Blob([csv],{type:"text/csv"}),SLUG+"-export-"+new Date().toISOString().slice(0,10)+".csv");window.tcsToast("CSV downloaded ✅");};
+var undoFn=null,undoTimer=null;
+window.tcsToast=function(msg,restore){var t=document.getElementById("tcs-toast");document.getElementById("tcs-toast-msg").textContent=msg;
+ document.getElementById("tcs-toast-undo").style.display=restore?"":"none";undoFn=restore||null;t.style.display="flex";
+ clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.style.display="none";undoFn=null;},6000);};
+window.tcsUndo=function(msg,restore){window.tcsToast(msg,restore);};
+window.tcsConfirmDelete=function(label,onDelete){if(!confirm("Delete "+label+"? You can undo for a few seconds."))return false;onDelete();return true;};
+window.tcsFilter=function(input,itemSelector){var q=(input.value||"").toLowerCase();var shown=0;
+ document.querySelectorAll(itemSelector).forEach(function(el){var hit=el.textContent.toLowerCase().indexOf(q)>-1;el.style.display=hit?"":"none";if(hit)shown++;});return shown;};
+window.tcsShare=function(title,text){if(navigator.share)return navigator.share({title:title,text:text});
+ if(navigator.clipboard)return navigator.clipboard.writeText(text).then(function(){window.tcsToast("Copied — paste anywhere to share ✅");});
+ window.tcsToast(text);return Promise.resolve();};
+document.addEventListener("DOMContentLoaded",function(){
+ var ex=document.getElementById("tcs-export"),im=document.getElementById("tcs-import"),ib=document.getElementById("tcs-import-btn"),cv=document.getElementById("tcs-csv");
+ if(ex)ex.onclick=window.tcsExportBackup; if(cv)cv.onclick=window.tcsExportCSV;
+ if(ib&&im)ib.onclick=function(){im.click();};
+ if(im)im.onchange=function(){var f=im.files[0];if(!f)return;f.text().then(function(t){try{var n=window.tcsImportBackup(t);
+   window.tcsToast("Restored "+n+" items ✅ Reloading…");setTimeout(function(){location.reload();},900);}
+  catch(e){alert("This file is not a valid "+NAME+" backup.");}});};
+ var ub=document.getElementById("tcs-toast-undo");if(ub)ub.onclick=function(){if(undoFn)undoFn();document.getElementById("tcs-toast").style.display="none";undoFn=null;};
+ function net(){document.getElementById("tcs-offline").style.display=navigator.onLine?"none":"block";}
+ window.addEventListener("online",net);window.addEventListener("offline",net);net();status();});
+})();
+</script>
+<!--/tcs-wave2-->
+
+
+
+
+
+
+
+<!--tcs-auth-->
+<style id="tcs-auth-css">
+#tcs-auth-gate{position:fixed;inset:0;z-index:2147483000;background:#0b1220;background:linear-gradient(160deg,#0b1220 0%,#111827 60%,#1f2937 100%);opacity:1;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto}
+body:has(>#tcs-auth-gate:not([hidden])){overflow:hidden!important}
+body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-btn):not(#tcs-profile-menu):not(#tcs-drawer-backdrop):not(#tcs-quick-add):not(script):not(style):not(link){visibility:hidden!important}
+#tcs-auth-gate[hidden]{display:none}
+.tcs-auth-card{background:#fff;color:#111827;max-width:420px;width:100%;border-radius:22px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.tcs-auth-card h1{font-size:1.5rem;margin:0 0 4px}.tcs-auth-card p{color:#4b5563;line-height:1.5;margin:6px 0 14px}
+.tcs-auth-card label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
+.tcs-auth-card input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #d1d5db;border-radius:12px;font-size:1rem}
+.tcs-auth-btn:disabled{opacity:.55;cursor:wait}
+.tcs-auth-btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px;background:#7c5cff;color:#fff}
+.tcs-auth-google{background:#fff;color:#111827;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;gap:10px}
+.tcs-auth-alt{background:transparent;color:#7c5cff;border:0;width:100%;padding:10px;font-weight:700;cursor:pointer}
+.tcs-auth-or{text-align:center;color:#9ca3af;margin:16px 0 2px;font-size:.85rem}
+#tcs-auth-msg{min-height:22px;font-weight:700;color:#b91c1c;margin-top:10px;line-height:1.4}
+#tcs-auth-msg.ok{color:#047857}
+.tcs-auth-foot{font-size:.8rem;color:#6b7280;text-align:center;margin-top:12px}
+#tcs-profile-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:36px;height:36px;border-radius:50%;z-index:2147482000;background:#7c5cff;color:#fff;border:2px solid rgba(255,255,255,.9);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#tcs-profile-btn[hidden]{display:none}
+#tcs-profile-btn img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#tcs-profile-btn{overflow:hidden}
+#tcs-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147482000;opacity:0;pointer-events:none;transition:opacity .25s}
+#tcs-drawer-backdrop.open{opacity:1;pointer-events:auto}
+#tcs-profile-menu{position:fixed;top:0;right:0;height:100dvh;width:280px;max-width:84vw;z-index:2147482001;background:#fff;color:#111827;box-shadow:-16px 0 44px rgba(0,0,0,.32);padding:calc(20px + env(safe-area-inset-top,0px)) 18px 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box;transform:translateX(105%);transition:transform .28s ease;touch-action:pan-y}
+#tcs-profile-menu.open{transform:translateX(0)}
+#tcs-pm-dp{width:76px;height:76px;border-radius:50%;background:#7c5cff;color:#fff;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
+#tcs-pm-dp img{width:100%;height:100%;object-fit:cover;display:block}
+#tcs-profile-menu .tcs-pm-name{font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tcs-profile-menu .tcs-pm-email{color:#6b7280;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:2px 0 14px}
+#tcs-profile-menu>button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #e5e7eb;padding:14px 2px;font-weight:700;font-size:.98rem;cursor:pointer;color:#111827}
+#tcs-profile-menu>button#tcs-pm-logout{color:#b91c1c}
+#tcs-pm-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f3f4f6;font-size:16px;cursor:pointer;color:#111827}
+#tcs-quick-add{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:2147481900;background:#7c5cff;color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.35);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#tcs-quick-add[hidden]{display:none}
+#tcs-quick-add:active{transform:scale(.96)}
+</style>
+<div id="tcs-auth-gate" role="dialog" aria-modal="true" aria-label="Login required">
+ <div class="tcs-auth-card">
+  <h1>Rishu</h1>
+  <p id="tcs-auth-sub">Login to continue. Your data syncs safely to your account.</p>
+  <div id="tcs-auth-login">
+   <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google" disabled><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+   <div class="tcs-auth-or">— or with email —</div>
+   <label for="tcs-email">Email</label>
+   <input id="tcs-email" type="email" autocomplete="email" placeholder="you@example.com">
+   <div id="tcs-otp-row" hidden>
+    <label for="tcs-otp">6-digit code from your email</label>
+    <input id="tcs-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+    <button type="button" class="tcs-auth-btn" id="tcs-verify" disabled>Verify code &amp; login</button>
+   </div>
+   <button type="button" class="tcs-auth-btn" id="tcs-send-otp" disabled>Loading login…</button>
+   <button type="button" class="tcs-auth-alt" id="tcs-toggle-pw">Use email + password instead</button>
+   <div id="tcs-pw-row" hidden>
+    <label for="tcs-pw">Password</label>
+    <input id="tcs-pw" type="password" autocomplete="current-password" placeholder="Your password">
+    <button type="button" class="tcs-auth-btn" id="tcs-pw-login" disabled>Login</button>
+    <button type="button" class="tcs-auth-alt" id="tcs-pw-signup" disabled>New here? Create account</button>
+   </div>
+  </div>
+  <form id="tcs-profile-form" hidden></form>
+  <div id="tcs-auth-msg" role="status"></div>
+  <div class="tcs-auth-foot">© 2026 Tech Career Studio. Product of Tech Career Studio.</div>
+ </div>
+</div>
+<button type="button" id="tcs-profile-btn" hidden aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false">?</button>
+<div id="tcs-drawer-backdrop"></div>
+<aside id="tcs-profile-menu" role="menu" aria-label="Profile">
+ <button type="button" id="tcs-pm-close" aria-label="Close">✕</button>
+ <div id="tcs-pm-dp">?</div>
+ <div class="tcs-pm-name" id="tcs-pm-name"></div>
+ <div class="tcs-pm-email" id="tcs-pm-email"></div>
+ <button type="button" id="tcs-pm-dp-btn" role="menuitem">📷 Change DP photo</button>
+ <input type="file" id="tcs-dp-file" accept="image/*" hidden>
+ <button type="button" id="tcs-pm-edit" role="menuitem">Edit profile</button>
+ <button type="button" id="tcs-pm-logout" role="menuitem">Logout</button>
+</aside>
+<button type="button" id="tcs-quick-add" hidden>＋ New chat</button>
+<script id="tcs-auth-js">
+(function(){
+var SLUG="rishu",NAME="Rishu",FIELDS=[["name", "Your name", "text", 1], ["phone", "Phone number", "tel", 0]],ADDPAT=["new chat", "add goal"];
+var gate=document.getElementById("tcs-auth-gate"),msg=document.getElementById("tcs-auth-msg");
+var sb=null,user=null,syncTimer=null,lastHash="";
+function say(t,ok){msg.textContent=t||"";msg.className=ok?"ok":"";}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||"");}
+window.__tcsAuthValidEmail=validEmail;
+var SB_URL="https://iavdtclirxzfbepleyxf.supabase.co",SB_KEY="sb_publishable_nmdTf8rqSEfXGvog5crSUQ_BuzvlpWW",restMode=false,restSession=null,authReady=null;
+var CDNS=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+"https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
+window.__tcsAuthCdns=CDNS;
+function client(){if(sb)return sb;if(!window.supabase||!window.supabase.createClient)return null;
+ try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){return null;}return sb;}
+function authBtns(){return ["tcs-google","tcs-send-otp","tcs-verify","tcs-pw-login","tcs-pw-signup"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
+function setLoading(on){authBtns().forEach(function(b){b.disabled=!!on;});
+ var so=document.getElementById("tcs-send-otp");if(so)so.textContent=on?"Loading login…":"Email me a login code";
+ if(on)say("Loading login…",1);else if(msg.textContent==="Loading login…")say("");}
+function loadScript(src,ms){return new Promise(function(res){var done=false;
+ var sc=document.createElement("script");sc.src=src;sc.async=true;
+ var t=setTimeout(function(){if(!done){done=true;try{sc.remove();}catch(e){}res(false);}},ms);
+ sc.onload=function(){if(!done){done=true;clearTimeout(t);res(!!(window.supabase&&window.supabase.createClient));}};
+ sc.onerror=function(){if(!done){done=true;clearTimeout(t);res(false);}};
+ document.head.appendChild(sc);});}
+function loadSdk(){if(client())return Promise.resolve(true);
+ var ms=window.__tcsCdnTimeoutMs||4000;var chain=Promise.resolve(false);
+ CDNS.concat(CDNS).forEach(function(src){chain=chain.then(function(ok){
+  return ok?true:loadScript(src,ms);});});
+ return chain.then(function(ok){return ok&&!!client();});}
+function ensureAuth(){if(client()||restMode)return Promise.resolve(true);
+ if(authReady)return authReady;
+ setLoading(true);
+ authReady=loadSdk().then(function(ok){restMode=!ok;setLoading(false);
+  window.__tcsRestMode=restMode;return true;});
+ return authReady;}
+/* ---- direct REST fallback (no SDK needed) ---- */
+function restToken(){return restSession&&restSession.access_token;}
+function saveRestSession(sess){restSession=sess;
+ try{if(sess)localStorage.setItem("tcs_rest_session_"+SLUG,JSON.stringify(sess));
+ else localStorage.removeItem("tcs_rest_session_"+SLUG);}catch(e){}}
+function restFetch(path,opts){opts=opts||{};var h={"apikey":SB_KEY,"Content-Type":"application/json"};
+ h["Authorization"]="Bearer "+(restToken()||SB_KEY);
+ if(opts.headers)Object.keys(opts.headers).forEach(function(k){h[k]=opts.headers[k];});
+ return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,
+  body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+  return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+   return {ok:r.ok,status:r.status,json:j};});});}
+function restUserFrom(sess){return sess&&(sess.user||null);}
+function validSession(sess){
+ /* only a real, unexpired Supabase session restores login */
+ if(!sess||!sess.access_token||!sess.user||!sess.user.id||!sess.user.email)return false;
+ var exp=sess.expires_at?+sess.expires_at:0;
+ if(!exp){try{var part=String(sess.access_token).split(".")[1];
+   var payload=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+   exp=payload.exp||0;}catch(e){return false;}}
+ return exp*1000>Date.now();}
+window.__tcsValidSession=validSession;
+function clearSessionKeys(){
+ try{localStorage.removeItem("tcs_rest_session_"+SLUG);
+  localStorage.removeItem("tcs_profile_"+SLUG);localStorage.removeItem("tcs_app_login_"+SLUG);
+  localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");
+  for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+   if(k&&/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k);}}catch(e){}}
+function storedSession(){try{var r=JSON.parse(localStorage.getItem("tcs_rest_session_"+SLUG)||"null");
+  if(validSession(r))return r;if(r)clearSessionKeys();}catch(e){}
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(/^sb-.*-auth-token$/.test(k)){try{var v=JSON.parse(localStorage.getItem(k));
+   var sess=v&&(v.access_token?v:(v.currentSession||null));
+   if(validSession(sess))return sess;
+   if(sess)localStorage.removeItem(k);}catch(e){}}}
+ return null;}
+function googleUrl(){return SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
+ encodeURIComponent(location.href.split("#")[0]);}
+window.__tcsGoogleUrl=googleUrl;
+function profileKey(){return SLUG+"-profile";}
+function localProfile(){try{return JSON.parse(localStorage.getItem("tcs_profile_"+SLUG)||"null");}catch(e){return null;}}
+function appLoginFlag(){try{return localStorage.getItem("tcs_app_login_"+SLUG)||"";}catch(e){return "";}}
+function setAppLoginFlag(email){try{if(email)localStorage.setItem("tcs_app_login_"+SLUG,email);}catch(e){}}
+function clearAppLoginFlag(){try{localStorage.removeItem("tcs_app_login_"+SLUG);}catch(e){}}
+function showProfile(prefill,editing){setLoading(false);
+ document.getElementById("tcs-auth-login").hidden=true;
+ document.getElementById("tcs-auth-sub").textContent="One last step — tell us about you so "+NAME+" is set up for you.";
+ var f=document.getElementById("tcs-profile-form");f.hidden=false;f.innerHTML="";
+ FIELDS.forEach(function(fd){var l=document.createElement("label");l.textContent=fd[1]+(fd[3]?" *":"");
+  var i=document.createElement("input");i.name=fd[0];i.type=fd[2];i.required=!!fd[3];
+  if(prefill&&prefill[fd[0]])i.value=prefill[fd[0]];
+  if(fd[0]==="name"&&user&&user.user_metadata&&user.user_metadata.full_name&&!i.value)i.value=user.user_metadata.full_name;
+  f.appendChild(l);f.appendChild(i);});
+ var b=document.createElement("button");b.type="submit";b.className="tcs-auth-btn";b.textContent=editing?"Save profile":"Save & open "+NAME;f.appendChild(b);
+ if(editing){var cb=document.createElement("button");cb.type="button";cb.className="tcs-auth-alt";cb.textContent="Cancel";
+  cb.onclick=function(){say("");openApp();};f.appendChild(cb);}
+ f.onsubmit=function(ev){ev.preventDefault();var p={email:user?user.email:""};
+  FIELDS.forEach(function(fd){p[fd[0]]=f.elements[fd[0]].value.trim();});
+  for(var i=0;i<FIELDS.length;i++){if(FIELDS[i][3]&&!p[FIELDS[i][0]]){say("Please fill: "+FIELDS[i][1]);return;}}
+  if(p.phone&&p.phone.replace(/\D/g,"").length<10){say("Please enter a valid phone number.");return;}
+  localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(p));setAppLoginFlag(p.email);say("Saving…",1);
+  pushRow(profileKey(),p).then(function(){openApp();});};
+ gate.hidden=false;}
+function dpKey(){return "tcs_dp_"+SLUG;}
+function showProfileBtn(){var p=localProfile()||{};var nm=p.name||(user&&user.user_metadata&&user.user_metadata.full_name)||"";
+ var em=(user&&user.email)||p.email||"";var btn=document.getElementById("tcs-profile-btn");
+ var dp=localStorage.getItem(dpKey())||p.dp||"";
+ var initial=((nm||em||"?").trim().charAt(0)||"?").toUpperCase();
+ if(dp){btn.innerHTML='<img alt="Profile photo">';btn.querySelector("img").src=dp;
+  var d=document.getElementById("tcs-pm-dp");d.innerHTML='<img alt="Profile photo">';d.querySelector("img").src=dp;}
+ else{btn.textContent=initial;document.getElementById("tcs-pm-dp").textContent=initial;}
+ document.getElementById("tcs-pm-name").textContent=nm||"My profile";
+ document.getElementById("tcs-pm-email").textContent=em;
+ btn.hidden=false;document.getElementById("tcs-quick-add").hidden=false;}
+function closeDrawer(){document.getElementById("tcs-profile-menu").classList.remove("open");
+ document.getElementById("tcs-drawer-backdrop").classList.remove("open");
+ document.getElementById("tcs-profile-btn").setAttribute("aria-expanded","false");}
+function openDrawer(){showProfileBtn();
+ document.getElementById("tcs-profile-menu").classList.add("open");
+ document.getElementById("tcs-drawer-backdrop").classList.add("open");
+ document.getElementById("tcs-profile-btn").setAttribute("aria-expanded","true");}
+function openApp(){setLoading(false);gate.hidden=true;closeDrawer();showProfileBtn();
+ pullSync();startSyncWatch();}
+function collect(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+ if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/^tcs_app_login_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
+ d[k]=window.__tcsPurgeString?window.__tcsPurgeString(localStorage.getItem(k)):localStorage.getItem(k);}return d;}
+function pushRow(app,data){if(!user)return Promise.resolve(false);
+ var row={user_id:user.id,app:app,data:data,updated_at:new Date().toISOString()};
+ var c=client();
+ if(c)return c.from("app_data").upsert(row,{onConflict:"user_id,app"})
+  .then(function(r){return !r.error;}).catch(function(){return false;});
+ if(!restToken())return Promise.resolve(false);
+ return restFetch("/rest/v1/app_data?on_conflict=user_id,app",{method:"POST",body:row,
+  headers:{"Prefer":"resolution=merge-duplicates"}})
+  .then(function(r){return r.ok;}).catch(function(){return false;});}
+function fetchRow(app){var c=client();
+ if(c)return c.from("app_data").select("data,updated_at").eq("user_id",user.id).eq("app",app).maybeSingle()
+  .then(function(r){return (r.data&&r.data.data)||null;});
+ if(!restToken())return Promise.resolve(null);
+ return restFetch("/rest/v1/app_data?select=data,updated_at&user_id=eq."+encodeURIComponent(user.id)+
+  "&app=eq."+encodeURIComponent(app)).then(function(r){
+  return (r.ok&&r.json&&r.json[0]&&r.json[0].data)||null;});}
+function pushSync(){if(!user)return;var d=collect();var h=JSON.stringify(d);
+ if(h===lastHash)return;lastHash=h;
+ pushRow(SLUG,{keys:d,ts:Date.now()}).then(function(ok){if(ok)localStorage.setItem("tcs_sync_ts_"+SLUG,String(Date.now()));});}
+function pullSync(){if(!user)return;
+ fetchRow(SLUG).then(function(cloud){if(!cloud)return;
+  var localTs=+localStorage.getItem("tcs_sync_ts_"+SLUG)||0;
+  if(cloud.keys&&(cloud.ts||0)>localTs){Object.keys(cloud.keys).forEach(function(k){
+   if(!/password|auth|session|token/i.test(k))localStorage.setItem(k,window.__tcsPurgeString?window.__tcsPurgeString(cloud.keys[k]):cloud.keys[k]);});lastHash="";setTimeout(function(){try{pushSync();}catch(e){}},500);if(window.__tcsSamplePurgedReload!==1){window.__tcsSamplePurgedReload=1;var _raw=JSON.stringify(cloud.keys);if(window.__tcsPurgeString&&window.__tcsPurgeString(_raw)!==_raw)setTimeout(function(){location.reload();},800);}
+   localStorage.setItem("tcs_sync_ts_"+SLUG,String(cloud.ts));lastHash=JSON.stringify(collect());}})
+ .catch(function(){});}
+function startSyncWatch(){if(syncTimer)return;
+ syncTimer=setInterval(pushSync,15000);
+ window.addEventListener("beforeunload",pushSync);
+ window.addEventListener("online",function(){pullSync();pushSync();});}
+function afterLogin(u,explicit){user=u;if(explicit)setAppLoginFlag(u&&u.email);var lp=localProfile();
+ if(lp&&lp.email===u.email){openApp();return;}
+ fetchRow(profileKey()).then(function(d){
+  if(d&&d.name){localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(d));openApp();}
+  else showProfile(lp);})
+ .catch(function(){if(lp&&lp.email===u.email)openApp();else showProfile(lp);});}
+function init(){
+ document.querySelectorAll("button,a").forEach(function(el){
+  var t=(el.textContent||"").trim().toLowerCase();
+  if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
+ gate.hidden=false;setLoading(true);
+ try{localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");}catch(e){}
+ if(/[?&]logout=1\b/.test(location.search)){
+  clearSessionKeys();user=null;restSession=null;
+  try{var u=new URL(location.href);u.searchParams.delete("logout");
+   history.replaceState(null,"",u.toString());}catch(e){}
+  gate.hidden=false;say("Logged out. Login to continue.",1);
+  ensureAuth().then(function(){var c=client();
+   if(c)c.auth.signOut().catch(function(){});gate.hidden=false;});
+  return;}
+ if(location.hash&&location.hash.indexOf("access_token=")>-1){
+  var hp=new URLSearchParams(location.hash.slice(1));
+  var at=hp.get("access_token");
+  if(at){restSession={access_token:at,refresh_token:hp.get("refresh_token")};
+   try{history.replaceState(null,"",location.href.split("#")[0]);}catch(e){}
+   restFetch("/auth/v1/user").then(function(r){
+    if(r.ok&&r.json){restSession.user=r.json;saveRestSession(restSession);
+     restMode=true;setLoading(false);afterLogin(r.json,true);}
+    else{restSession=null;ensureAuth();}}).catch(function(){ensureAuth();});
+   return;}}
+ var stored=storedSession();
+ if(stored){restSession=stored;
+  var lp0=localProfile();
+  if(!navigator.onLine&&lp0&&lp0.email===stored.user.email&&appLoginFlag()===stored.user.email){setLoading(false);afterLogin(stored.user);return;}
+  /* Gate stays visible until Supabase server verifies this token AND this
+     app's own profile exists. A session from another TCS app on this same
+     origin (e.g. KadaiMate Google login) must not silently open Rishu. */
+  restFetch("/auth/v1/user").then(function(r){
+   if(r.ok&&r.json&&r.json.id){
+    if(lp0&&lp0.email===r.json.email&&appLoginFlag()===r.json.email){restSession.user=r.json;saveRestSession(restSession);setLoading(false);afterLogin(r.json);}
+    else{user=null;gate.hidden=false;setLoading(false);say("Login to continue.",1);ensureAuth();}
+   }else{clearSessionKeys();restSession=null;user=null;gate.hidden=false;setLoading(false);ensureAuth();}
+  }).catch(function(){gate.hidden=false;setLoading(false);ensureAuth();});
+  return;}
+ if(!navigator.onLine)say("You are offline. Login needs internet the first time; after that the app opens offline.");
+ ensureAuth().then(function(){
+  var c=client();if(!c){gate.hidden=false;return;}
+  c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user){
+   var lp1=localProfile();
+   if(lp1&&lp1.email===session.user.email&&appLoginFlag()===session.user.email)afterLogin(session.user);
+   else{gate.hidden=false;setLoading(false);}}});
+  c.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+   var lp2=localProfile();
+   if(s&&s.user&&lp2&&lp2.email===s.user.email&&appLoginFlag()===s.user.email)afterLogin(s.user);
+   else{gate.hidden=false;setLoading(false);}})
+  .catch(function(){gate.hidden=false;});});
+}
+document.getElementById("tcs-google").onclick=function(){
+ say("Opening Google…",1);
+ ensureAuth().then(function(){var c=client();
+  if(!c){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();return;}
+  c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}})
+  .then(function(r){if(r.error){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();}})
+  .catch(function(){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();});});};
+document.getElementById("tcs-send-otp").onclick=function(){
+ var email=document.getElementById("tcs-email").value.trim();
+ if(!validEmail(email))return say("Please enter a valid email address.");
+ say("Sending code…",1);
+ ensureAuth().then(function(){var c=client();
+  var done=function(err){if(err)return say(err);
+   document.getElementById("tcs-otp-row").hidden=false;
+   say("Code sent to "+email+". Check inbox (and spam).",1);};
+  if(c)c.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}})
+   .then(function(r){done(r.error?(r.error.message||"Could not send code. Try again."):null);})
+   .catch(function(){done("Could not send code. Check internet and try again.");});
+  else restFetch("/auth/v1/otp",{method:"POST",body:{email:email,create_user:true}})
+   .then(function(r){done(r.ok?null:((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Could not send code. Try again."));})
+   .catch(function(){done("Could not send code. Check internet and try again.");});});};
+document.getElementById("tcs-verify").onclick=function(){
+ var email=document.getElementById("tcs-email").value.trim();
+ var code=document.getElementById("tcs-otp").value.trim();
+ if(!/^\d{6}$/.test(code))return say("Enter the 6-digit code from your email.");
+ say("Verifying…",1);
+ ensureAuth().then(function(){var c=client();
+  if(c)c.auth.verifyOtp({email:email,token:code,type:"email"})
+   .then(function(r){if(r.error)return say("Wrong or expired code. Try again.");
+    if(r.data&&r.data.user)afterLogin(r.data.user,true);})
+   .catch(function(){say("Verification failed. Try again.");});
+  else restFetch("/auth/v1/verify",{method:"POST",body:{email:email,token:code,type:"email"}})
+   .then(function(r){if(!r.ok||!r.json||!r.json.user)return say("Wrong or expired code. Try again.");
+    saveRestSession(r.json);afterLogin(r.json.user,true);})
+   .catch(function(){say("Verification failed. Try again.");});});};
+document.getElementById("tcs-toggle-pw").onclick=function(){
+ var r=document.getElementById("tcs-pw-row");r.hidden=!r.hidden;};
+function pwAuth(signup){
+ var email=document.getElementById("tcs-email").value.trim();
+ var pw=document.getElementById("tcs-pw").value;
+ if(!validEmail(email))return say("Please enter a valid email address.");
+ if(!pw||pw.length<6)return say("Password must be at least 6 characters.");
+ say(signup?"Creating account…":"Logging in…",1);
+ ensureAuth().then(function(){var c=client();
+  if(c){var p=signup?c.auth.signUp({email:email,password:pw}):c.auth.signInWithPassword({email:email,password:pw});
+   p.then(function(r){if(r.error)return say(r.error.message||"Login failed.");
+    if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user,true);
+    else say("Account created. Confirm your email, then login.",1);})
+   .catch(function(){say("Login failed. Check internet and try again.");});return;}
+  var path=signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+  restFetch(path,{method:"POST",body:{email:email,password:pw}}).then(function(r){
+   if(!r.ok)return say((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Login failed.");
+   if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user,true);}
+   else say("Account created. Confirm your email, then login.",1);})
+  .catch(function(){say("Login failed. Check internet and try again.");});});}
+document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
+document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
+function doLogout(){var c=client();pushSync();
+ function done(){user=null;saveRestSession(null);clearAppLoginFlag();localStorage.removeItem("tcs_profile_"+SLUG);gate.hidden=false;location.reload();}
+ if(c)c.auth.signOut().then(done).catch(done);
+ else if(restToken())restFetch("/auth/v1/logout",{method:"POST"}).then(function(){saveRestSession(null);done();}).catch(function(){saveRestSession(null);done();});
+ else{saveRestSession(null);done();}}
+document.getElementById("tcs-pm-logout").onclick=doLogout;
+window.tcsAuthLogout=doLogout;
+document.getElementById("tcs-profile-btn").onclick=function(ev){ev.stopPropagation();openDrawer();};
+document.getElementById("tcs-pm-close").onclick=closeDrawer;
+document.getElementById("tcs-drawer-backdrop").onclick=closeDrawer;
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeDrawer();});
+document.getElementById("tcs-pm-edit").onclick=function(){closeDrawer();say("");showProfile(localProfile(),true);};
+document.getElementById("tcs-pm-dp-btn").onclick=function(){document.getElementById("tcs-dp-file").click();};
+document.getElementById("tcs-dp-file").onchange=function(){var f=this.files&&this.files[0];if(!f)return;
+ var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){
+  var c=document.createElement("canvas");var sz=256;c.width=sz;c.height=sz;
+  var x=c.getContext("2d");var m=Math.min(img.width,img.height);
+  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,sz,sz);
+  var url=c.toDataURL("image/jpeg",0.82);
+  try{localStorage.setItem(dpKey(),url);}catch(e){}
+  var p=localProfile()||{};p.dp=url;localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(p));
+  pushRow(profileKey(),p);showProfileBtn();};
+  img.src=rd.result;};rd.readAsDataURL(f);this.value="";};
+/* drag drawer closed + edge swipe open */
+(function(){var dr=document.getElementById("tcs-profile-menu"),sx=null,edge=false;
+ dr.addEventListener("pointerdown",function(e){sx=e.clientX;});
+ dr.addEventListener("pointermove",function(e){if(sx!==null&&e.clientX-sx>70){closeDrawer();sx=null;}});
+ dr.addEventListener("pointerup",function(){sx=null;});
+ document.addEventListener("touchstart",function(e){var t=e.touches[0];
+  edge=t.clientX>window.innerWidth-24&&!document.getElementById("tcs-profile-btn").hidden;sx=t.clientX;},{passive:true});
+ document.addEventListener("touchmove",function(e){if(edge&&sx!==null&&sx-e.touches[0].clientX>60){openDrawer();edge=false;sx=null;}},{passive:true});
+})();
+/* easy quick add: tap the app's own primary add action */
+document.getElementById("tcs-quick-add").onclick=function(){
+ var els=document.querySelectorAll("button,a");var best=null;
+ for(var i=0;i<ADDPAT.length&&!best;i++){for(var j=0;j<els.length;j++){var el=els[j];
+  if(el.id==="tcs-quick-add"||el.closest("#tcs-auth-gate,#tcs-profile-menu"))continue;
+  var t=(el.textContent||"").trim().toLowerCase();
+  if(t.indexOf(ADDPAT[i])>-1&&el.offsetParent!==null){best=el;break;}}}
+ if(best){best.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(function(){best.click();},350);return;}
+ var inp=document.querySelector("input:not([type=hidden]):not(#tcs-email):not(#tcs-otp):not(#tcs-pw):not(#tcs-dp-file),textarea,select");
+ if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){inp.focus();},350);}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<!--/tcs-auth-->
+<!--tcs-ui-polish-->
+<style id="tcs-ui-polish-css">
+html,body{overflow-x:clip!important;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+img,video{height:auto}
+p,h1,h2,h3,h4,li,td,th{overflow-wrap:break-word}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid rgba(37,99,235,.55)!important;outline-offset:2px}
+/* profile: proper 44px tap target, small + professional */
+#tcs-profile-btn{width:44px!important;height:44px!important;font-size:17px!important}
+/* keep app header clear of the profile button */
+header,.topbar,.app-bar,.appbar,.header,.top-bar{padding-right:66px!important}
+/* quick-add clear of bottom nav + content reserve */
+#tcs-quick-add{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important;min-height:48px;z-index:2147481800!important}body:has(.chat-panel.open) #tcs-quick-add,body:has(#chatPanel.open) #tcs-quick-add{display:none!important}.fab,#fabChat{z-index:2147481850!important}
+/* login card fits small screens, scrolls inside */
+.tcs-auth-card{max-height:calc(100dvh - 36px);overflow-y:auto}
+.tcs-auth-card input{font-size:16px}
+#tcs-profile-menu>button{min-height:48px}
+@media(max-width:640px){
+ button{min-height:44px}
+ input,select,textarea{font-size:16px!important;min-height:44px}
+ .bottomnav button,.bottom-nav button,.dock button,.bottomnav a,.bottom-nav a,.dock a{min-height:48px;font-size:11.5px}
+ .bottomnav,.bottom-nav,.dock{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<!--/tcs-ui-polish-->
+
+
+<!--tcs-drawer-nav-->
+<style id="tcs-drawer-nav-css">
+/* bottom menu venda — side drawer dhaan */
+.bottomnav,.bottom-nav,.dock,#bottomNav,.tabbar,.bottom-bar{display:none!important}
+body:has(>#tcs-quick-add:not([hidden])){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#tcs-hamburger{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;border-radius:50%;z-index:2147482000;background:rgba(17,24,39,.92);color:#fff;border:2px solid rgba(255,255,255,.9);font-size:19px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0}
+#tcs-hamburger[hidden]{display:none}
+header,.topbar,.app-bar,.appbar,.header,.top-bar{padding-left:66px!important}
+/* profile drawer -> LEFT side */
+#tcs-profile-menu{left:0!important;right:auto!important;transform:translateX(-105%);box-shadow:16px 0 44px rgba(0,0,0,.32);overflow-y:auto}
+#tcs-profile-menu.open{transform:translateX(0)}
+#tcs-drawer-nav{margin:6px 0 10px;border-top:1px solid #e5e7eb;padding-top:8px}
+#tcs-drawer-nav .tcs-dn-title{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:#9ca3af;text-transform:uppercase;margin:8px 2px}
+#tcs-drawer-nav button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:13px 12px;font-weight:700;font-size:.98rem;cursor:pointer;color:#111827;min-height:48px}
+#tcs-drawer-nav button:hover,#tcs-drawer-nav button.on{background:#f3f4f6}
+</style>
+<button type="button" id="tcs-hamburger" hidden aria-label="Open menu">☰</button>
+<script id="tcs-drawer-nav-js">
+(function(){
+function build(){
+ var menu=document.getElementById("tcs-profile-menu");if(!menu||document.getElementById("tcs-drawer-nav"))return;
+ var nav=document.createElement("div");nav.id="tcs-drawer-nav";
+ nav.innerHTML='<div class="tcs-dn-title">Menu</div>';
+ var seen={},items=[];
+ var sels=".bottomnav button,.bottomnav a,.bottom-nav button,.bottom-nav a,.dock button,.dock a,#bottomNav button,#bottomNav a,.tabbar button,.bottom-bar button,#mainNav button,.nav button,.nav a,nav a,.nav-btn,[data-view],[data-page],[data-tab],[data-go],[data-nav],.navbtn,.tabs button,.tabs a";
+ document.querySelectorAll(sels).forEach(function(el){
+  if(el.closest("#tcs-auth-gate,#tcs-profile-menu,#tcs-drawer-nav"))return;
+  var t=(el.textContent||"").trim().replace(/\s+/g," ");
+  if(!t||t.length>42||seen[t]||/^(login|sign ?up|upgrade)$/i.test(t))return;seen[t]=1;items.push({t:t,el:el});});
+ if(items.length<3){items.push({t:"🏠 Home",el:document.body});var pr=document.querySelector("[href='#pricing'],#pricing");if(pr&&pr.tagName==="A")items.push({t:"💎 Pricing",el:pr});}
+ items.slice(0,18).forEach(function(it){
+  var b=document.createElement("button");b.type="button";b.textContent=it.t;
+  b.onclick=function(){menu.classList.remove("open");
+   var bd=document.getElementById("tcs-drawer-backdrop");if(bd)bd.classList.remove("open");
+   try{it.el.click();}catch(e){}
+   window.scrollTo({top:0,behavior:"smooth"});};
+  nav.appendChild(b);});
+ var edit=document.getElementById("tcs-pm-edit");
+ if(edit)menu.insertBefore(nav,edit);else menu.appendChild(nav);
+}
+function syncBtn(){
+ var pb=document.getElementById("tcs-profile-btn"),hb=document.getElementById("tcs-hamburger");
+ if(pb&&hb)hb.hidden=pb.hidden;
+}
+function init(){build();syncBtn();var tries=0,iv=setInterval(function(){var n=document.querySelectorAll("#tcs-drawer-nav button").length;if(n>2||++tries>10){clearInterval(iv);return}var old=document.getElementById("tcs-drawer-nav");if(old)old.remove();build();},700);
+ var hb=document.getElementById("tcs-hamburger");
+ if(hb)hb.onclick=function(){var pb=document.getElementById("tcs-profile-btn");if(pb)pb.click();};
+ /* left-edge swipe opens drawer */
+ var sx=null;
+ document.addEventListener("touchstart",function(e){var t=e.touches[0];
+  sx=(t.clientX<24&&!document.getElementById("tcs-hamburger").hidden)?t.clientX:null;},{passive:true});
+ document.addEventListener("touchmove",function(e){
+  if(sx!==null&&e.touches[0].clientX-sx>60){sx=null;
+   var pb=document.getElementById("tcs-profile-btn");if(pb)pb.click();}},{passive:true});
+ setInterval(syncBtn,800);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<!--/tcs-drawer-nav-->
+<style id="rishu-align-v2">
+/* hamburger far-left, brand center, call/gift/profile right; composer bottom */
+#tcs-hamburger{display:none!important}
+#tcs-quick-add{display:none!important}
+body{padding-bottom:0!important}
+@media(max-width:860px){
+ .shell{padding:0 12px calc(10px + env(safe-area-inset-bottom))!important}
+ .topbar{padding-left:0!important;padding-right:4px!important;margin:0 -12px!important;padding-inline:2px 4px!important;grid-template-columns:52px 1fr auto!important;min-height:calc(76px + env(safe-area-inset-top))}
+ #drawerBtn{width:52px!important;height:52px!important;justify-self:start}
+ #drawerBtn .ric{width:28px;height:28px}
+ .top-actions{display:flex;gap:2px;align-items:center}
+ #callBtn,#giftBtn{width:52px!important;height:52px!important}
+ #callBtn .ric,#giftBtn .ric{width:27px;height:27px}
+ #tcs-profile-btn{top:calc(14px + env(safe-area-inset-top,0px))!important;right:112px!important}.top-actions{margin-left:auto!important;justify-self:end}
+ .mobile-brand img{width:40px;height:40px}
+ #view-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #view-chat .chat{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:4px 0 0}
+ #view-chat .messages{order:1;flex:1;overflow-y:auto;max-height:none!important;align-content:start;padding-bottom:10px}
+ #view-chat .typing{order:2}
+ #view-chat .quick{order:3;margin:6px 0 8px}
+ #view-chat .composer{order:4;position:sticky;bottom:0;flex:none;margin-top:auto}
+}
+@media(min-width:861px){
+ #view-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 170px)}
+ #view-chat .chat{flex:1;display:flex;flex-direction:column;min-height:0}
+ #view-chat .messages{order:1;flex:1;overflow-y:auto;max-height:none!important;align-content:start}
+ #view-chat .typing{order:2}#view-chat .quick{order:3}
+ #view-chat .composer{order:4;position:sticky;bottom:8px;margin-top:auto}
+}
+</style>
+<style id="rishu-no-chips">.quick,#quickPrompts{display:none!important}#tcs-auth-gate{position:fixed!important;inset:0!important;z-index:2147483647!important}#tcs-auth-gate[hidden]{display:none!important}</style>
+<script id="rishu-hamburger-fix">
+(function(){
+function menu(){return document.getElementById("tcs-profile-menu");}
+function backdrop(){return document.getElementById("tcs-drawer-backdrop");}
+function openMenu(){var m=menu(),bd=backdrop();if(m){m.classList.add("open");m.style.transform="translateX(0)";m.style.visibility="visible";m.style.left="0";m.style.right="auto";m.style.zIndex="2147483646";}if(bd){bd.classList.add("open");bd.style.opacity="1";bd.style.pointerEvents="auto";}document.body.classList.add("drawer-open");}
+function closeMenu(){var m=menu(),bd=backdrop();if(m){m.classList.remove("open");m.style.transform="translateX(-105%)";}if(bd){bd.classList.remove("open");bd.style.opacity="0";bd.style.pointerEvents="none";}document.body.classList.remove("drawer-open");}
+window.__rishuOpenDrawer=openMenu;window.__rishuCloseDrawer=closeMenu;
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.closest&&t.closest("#drawerBtn,#tcs-hamburger")){e.preventDefault();e.stopPropagation();openMenu();return;}
+ if(t.closest&&t.closest("#tcs-pm-close")){closeMenu();return;}
+ if(t===backdrop())closeMenu();
+},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+})();
+</script>
+<style id="rishu-referral-css">#rishu-referral{border-top:1px solid #e5e7eb;padding:14px 2px;font-family:system-ui,sans-serif}#rishu-referral h3{margin:0 0 6px;font-size:1rem}#rishu-referral p{color:#6b7280;font-size:.85rem;line-height:1.45;margin:6px 0}#rishu-referral .code{font-weight:900;letter-spacing:.06em;background:#f3f4f6;border-radius:10px;padding:10px;text-align:center}#rishu-referral input{width:100%;box-sizing:border-box;padding:11px;border:1.5px solid #d1d5db;border-radius:10px;margin:6px 0;font-size:16px}#rishu-referral button{width:100%;padding:12px;border:0;border-radius:10px;background:#7c5cff;color:#fff;font-weight:800;margin:5px 0;cursor:pointer;min-height:48px}#rishu-referral .alt{background:#111827}</style>
+<script id="rishu-referral-js">
+(function(){
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().padStart(6,"0").slice(0,6);}
+function identity(){var p=null;try{p=JSON.parse(ls("tcs_profile_rishu")||"null");}catch(e){}
+ if(p&&p.email)return p.email.toLowerCase();
+ var d=ls("rishu-device-id");if(!d){d="device-"+Math.random().toString(36).slice(2,10);ls("rishu-device-id",d);}return d;}
+function myCode(){return "RISHU-"+hash(identity());}
+function state(){try{return JSON.parse(ls("rishu-referral-v1")||"{}");}catch(e){return {};}}
+function save(s){ls("rishu-referral-v1",JSON.stringify(s));}
+function addCoins(n){var g={};try{g=JSON.parse(ls("rishu-gift")||"{}");}catch(e){}
+ g.coins=(g.coins||0)+n;ls("rishu-gift",JSON.stringify(g));return g.coins;}
+function balance(){try{return (JSON.parse(ls("rishu-gift")||"{}").coins)||0;}catch(e){return 0;}}
+function norm(c){return String(c||"").trim().toUpperCase();}
+function redeem(code){
+ code=norm(code);var s=state();s.redeemed=s.redeemed||{};
+ if(!/^RISHU-[A-Z0-9]{6}$/.test(code))return {ok:false,msg:"Correct referral code podunga."};
+ if(code===myCode())return {ok:false,msg:"Own code use panna mudiyadhu."};
+ if(s.redeemed[code]||s.redeemedAny)return {ok:false,msg:"Referral bonus already eduthuteenga (once only)."};
+ var bal=addCoins(10);s.redeemed[code]=Date.now();s.redeemedAny=code;
+ s.myClaim="CLAIM-"+hash(code+identity());save(s);
+ return {ok:true,msg:"+10 coins! Balance "+bal+". Friend-ku indha claim code anupunga: "+s.myClaim+" — avanga enter panna avangalukum +10.",claim:s.myClaim,balance:bal};}
+function redeemClaim(claim){
+ claim=norm(claim);var s=state();s.claims=s.claims||{};
+ if(!/^CLAIM-[A-Z0-9]{6}$/.test(claim))return {ok:false,msg:"Correct claim code podunga."};
+ if(s.claims[claim])return {ok:false,msg:"Indha claim already use aayiduchu."};
+ var bal=addCoins(10);s.claims[claim]=Date.now();save(s);
+ return {ok:true,msg:"+10 referral coins! Balance "+bal,balance:bal};}
+window.RishuReferral={myCode:myCode,redeem:redeem,redeemClaim:redeemClaim,balance:balance};
+function shareLink(){return location.origin+location.pathname+"?ref="+myCode();}
+function render(){
+ var menu=document.getElementById("tcs-profile-menu");if(!menu)return;
+ var box=document.getElementById("rishu-referral");
+ if(!box){box=document.createElement("div");box.id="rishu-referral";
+  var edit=document.getElementById("tcs-pm-edit");if(edit)menu.insertBefore(box,edit);else menu.appendChild(box);}
+ var s=state();
+ box.innerHTML='<h3>🎁 Refer & earn</h3><p>Friend join panna rendu perukum <b>+10 coins</b> (once).</p>'+
+ '<div class="code">'+myCode()+'</div><p>Balance: <b>'+balance()+' coins</b></p>'+
+ '<button type="button" id="ref-share">Share invite link</button>'+
+ '<input id="ref-code" placeholder="Friend referral code" autocomplete="off">'+
+ '<button type="button" class="alt" id="ref-redeem">Enter code · +10 coins</button>'+
+ '<input id="ref-claim" placeholder="Friend claim code (referrer)" autocomplete="off">'+
+ '<button type="button" class="alt" id="ref-claim-btn">Redeem claim · +10 coins</button>'+
+ (s.myClaim?'<p>Your claim code: <b>'+s.myClaim+'</b></p>':'')+
+ '<p id="ref-msg" role="status"></p><p>Note: coins unga account/device-la sync aagum. Friend credit claim code vazhiya dhaan confirm aagum.</p>';
+ document.getElementById("ref-share").onclick=function(){
+  var text="Rishu join pannunga! En referral code: "+myCode()+" "+shareLink();
+  if(navigator.share)navigator.share({title:"Rishu invite",text:text,url:shareLink()}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){msg("Invite link copied!");});
+  else msg(shareLink());};
+ document.getElementById("ref-redeem").onclick=function(){var r=redeem(document.getElementById("ref-code").value);render();msg(r.msg);};
+ document.getElementById("ref-claim-btn").onclick=function(){var r=redeemClaim(document.getElementById("ref-claim").value);render();msg(r.msg);};
+ function msg(t){var m=document.getElementById("ref-msg");if(m)m.textContent=t;}
+}
+/* capture ?ref= before login, apply after profile/login */
+try{var ref=new URLSearchParams(location.search).get("ref");if(ref)ls("rishu-pending-ref",norm(ref));}catch(e){}
+function tryPending(){
+ var pending=ls("rishu-pending-ref");if(!pending)return;
+ var p=null;try{p=JSON.parse(ls("tcs_profile_rishu")||"null");}catch(e){}
+ if(!p||!p.email||ls("tcs_app_login_rishu")!==p.email)return;
+ var r=redeem(pending);ls("rishu-pending-ref","");render();
+ if(r.ok)alert(r.msg);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){render();tryPending();});
+else{render();tryPending();}
+setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||""))render();tryPending();},4000);
+})();
+</script>
+</body>
+</html>
