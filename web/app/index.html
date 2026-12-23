@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script src="../resilience.js?v=gate7"></script>
+<script src="../resilience.js?v=gate8"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
 try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="../styles.css?v=gate7">
+<link rel="stylesheet" href="../styles.css?v=gate8">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -340,18 +340,18 @@ try{
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../icons.js?v=gate7" defer></script>
-<script src="../language.js?v=gate7" defer></script>
-<script src="../langs48.js?v=gate7" defer></script>
-<script src="../presence.js?v=gate7" defer></script>
-<script src="../billing.js?v=gate7" defer></script>
-<script src="../brain.js?v=gate7" defer></script>
-<script src="../online.js?v=gate7" defer></script>
-<script src="../app.js?v=gate7" defer></script>
-<script src="../parity.js?v=gate7" defer></script>
-<script src="../workflows.js?v=gate7" defer></script>
-<script src="../upgrade.js?v=gate7" defer></script>
-<script src="../autopay.js?v=gate7" defer></script>
+<script src="../icons.js?v=gate8" defer></script>
+<script src="../language.js?v=gate8" defer></script>
+<script src="../langs48.js?v=gate8" defer></script>
+<script src="../presence.js?v=gate8" defer></script>
+<script src="../billing.js?v=gate8" defer></script>
+<script src="../brain.js?v=gate8" defer></script>
+<script src="../online.js?v=gate8" defer></script>
+<script src="../app.js?v=gate8" defer></script>
+<script src="../parity.js?v=gate8" defer></script>
+<script src="../workflows.js?v=gate8" defer></script>
+<script src="../upgrade.js?v=gate8" defer></script>
+<script src="../autopay.js?v=gate8" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -719,17 +719,13 @@ function init(){
   .catch(function(){gate.hidden=false;});});
 }
 document.getElementById("tcs-google").onclick=function(){
- say("Opening Google…",1);
- ensureAuth().then(function(){var c=client();
-  if(!c){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();return;}
-  c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}})
-  .then(function(r){if(r.error){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();}})
-  .catch(function(){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();});});};
+ var b=document.getElementById("tcs-google");b.textContent="Opening Google…";say("Opening Google…",1);
+ window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();};
 document.getElementById("tcs-send-otp").onclick=function(){
  var email=document.getElementById("tcs-email").value.trim();
  if(!validEmail(email))return say("Please enter a valid email address.");
  say("Sending code…",1);
- ensureAuth().then(function(){var c=client();
+ (function(){var c=null;
   var done=function(err){if(err)return say(err);
    document.getElementById("tcs-otp-row").hidden=false;
    say("Code sent to "+email+". Check inbox (and spam).",1);};
@@ -738,13 +734,13 @@ document.getElementById("tcs-send-otp").onclick=function(){
    .catch(function(){done("Could not send code. Check internet and try again.");});
   else restFetch("/auth/v1/otp",{method:"POST",body:{email:email,create_user:true}})
    .then(function(r){done(r.ok?null:((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Could not send code. Try again."));})
-   .catch(function(){done("Could not send code. Check internet and try again.");});});};
+   .catch(function(){done("Could not send code. Check internet and try again.");});})();};
 document.getElementById("tcs-verify").onclick=function(){
  var email=document.getElementById("tcs-email").value.trim();
  var code=document.getElementById("tcs-otp").value.trim();
  if(!/^\d{6}$/.test(code))return say("Enter the 6-digit code from your email.");
  say("Verifying…",1);
- ensureAuth().then(function(){var c=client();
+ (function(){var c=null;
   if(c)c.auth.verifyOtp({email:email,token:code,type:"email"})
    .then(function(r){if(r.error)return say("Wrong or expired code. Try again.");
     if(r.data&&r.data.user)afterLogin(r.data.user,true);})
@@ -752,7 +748,7 @@ document.getElementById("tcs-verify").onclick=function(){
   else restFetch("/auth/v1/verify",{method:"POST",body:{email:email,token:code,type:"email"}})
    .then(function(r){if(!r.ok||!r.json||!r.json.user)return say("Wrong or expired code. Try again.");
     saveRestSession(r.json);afterLogin(r.json.user,true);})
-   .catch(function(){say("Verification failed. Try again.");});});};
+   .catch(function(){say("Verification failed. Try again.");});})();};
 document.getElementById("tcs-toggle-pw").onclick=function(){
  var r=document.getElementById("tcs-pw-row");r.hidden=!r.hidden;};
 function pwAuth(signup){
@@ -761,7 +757,7 @@ function pwAuth(signup){
  if(!validEmail(email))return say("Please enter a valid email address.");
  if(!pw||pw.length<6)return say("Password must be at least 6 characters.");
  say(signup?"Creating account…":"Logging in…",1);
- ensureAuth().then(function(){var c=client();
+ (function(){var c=null;
   if(c){var p=signup?c.auth.signUp({email:email,password:pw}):c.auth.signInWithPassword({email:email,password:pw});
    p.then(function(r){if(r.error)return say(r.error.message||"Login failed.");
     if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user,true);
@@ -772,7 +768,7 @@ function pwAuth(signup){
    if(!r.ok)return say((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Login failed.");
    if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user,true);}
    else say("Account created. Confirm your email, then login.",1);})
-  .catch(function(){say("Login failed. Check internet and try again.");});});}
+  .catch(function(){say("Login failed. Check internet and try again.");});})();}
 document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
 document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
 function doLogout(){var c=client();pushSync();
@@ -1027,7 +1023,7 @@ else{render();tryPending();}
 setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||""))render();tryPending();},4000);
 })();
 </script>
-<style id="rishu-gate7-fix">
+<style id="rishu-gate8-fix">
 /* laptop: call+gift+menu always visible in topbar */
 .top-actions{display:flex!important;align-items:center;gap:6px}
 #callBtn,#giftBtn{display:inline-flex!important;width:48px;height:48px;align-items:center;justify-content:center;flex:none}
@@ -1049,7 +1045,7 @@ setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||"
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:90px;z-index:2147483644;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
-<script id="rishu-gate7-js">
+<script id="rishu-gate8-js">
 (function(){
 /* Gate back/close: only when user opened gate from inside app (plan), allow back to chat view.
    Mandatory login stays: if not logged in, gate cannot be dismissed. */
