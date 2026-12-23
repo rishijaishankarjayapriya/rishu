@@ -136,7 +136,7 @@ try{
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <div class="quick" id="quickPrompts"></div><div class="lang-row"><label>🌐 Language <select id="languageSelect" aria-label="Language (48)"></select></label><span id="detectedLanguageNote" class="muted small"></span></div>
+        <div class="quick" id="quickPrompts"></div>
       </div>
 
     </section>
@@ -491,7 +491,7 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
 <button type="button" id="tcs-quick-add" hidden>＋ New chat</button>
 <script id="tcs-auth-js">
 (function(){
-var SLUG="rishu",NAME="Rishu",FIELDS=[["name", "Your name", "text", 1], ["phone", "Phone number", "tel", 0], ["language", "Preferred language (English / Tamil / Tanglish)", "text", 1]],ADDPAT=["new chat", "add goal"];
+var SLUG="rishu",NAME="Rishu",FIELDS=[["name", "Your name", "text", 1], ["phone", "Phone number", "tel", 0]],ADDPAT=["new chat", "add goal"];
 var gate=document.getElementById("tcs-auth-gate"),msg=document.getElementById("tcs-auth-msg");
 var sb=null,user=null,syncTimer=null,lastHash="";
 function say(t,ok){msg.textContent=t||"";msg.className=ok?"ok":"";}
@@ -879,8 +879,6 @@ body{padding-bottom:0!important}
  #view-chat .typing{order:2}#view-chat .quick{order:3}
  #view-chat .composer{order:4;position:sticky;bottom:8px;margin-top:auto}
 }
-.lang-row{display:flex;gap:10px;align-items:center;order:3;margin:2px 0 6px;color:var(--text);font-weight:650}.lang-row select{color:var(--text)!important;background:var(--surface2)!important;min-width:150px}
-.lang-row select{min-height:40px;border-radius:999px;padding:6px 12px;background:var(--surface2);color:var(--text);border:1px solid var(--line2);font:inherit;font-weight:650;max-width:62vw}
 </style>
 </body>
 </html>

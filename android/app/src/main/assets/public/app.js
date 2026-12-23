@@ -48,7 +48,7 @@ let state=normalizeState(R?R.readJSON(KEY,null)
 const save=()=>{if(R)R.writeJSON(KEY,state);
   else try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 if(state.settings.language==="english")state.settings.language="en";
-if(!state.settings.languageMode)state.settings.languageMode="auto";
+state.settings.languageMode="auto"; /* language is always auto-detected; no selector UI */
 if(!state.settings.detectedLanguage)state.settings.detectedLanguage=state.settings.language||"tanglish";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer;
@@ -225,32 +225,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if
 
 /* Header / language: auto-detect and reply in the user's language */
 function currentLang(){if(!window.RishuLang)return"en";
-  return state.settings.languageMode==="auto"
-    ?(state.settings.detectedLanguage||state.settings.language||"tanglish")
-    :(state.settings.language||"en")}
+  return state.settings.detectedLanguage||state.settings.language||"tanglish"}
 function langStrings(){return window.RishuLang?RishuLang.strings(currentLang()):{}}
 function observeLanguage(text){if(!window.RishuLang)return currentLang();
-  if(state.settings.languageMode!=="auto")return currentLang();
   const d=RishuLang.detect(text);
   if(d.confidence>=0.45){state.settings.detectedLanguage=d.code;
     state.settings.language=d.code;save();applyLanguage()}
   return currentLang()}
-function fillLanguageSelect(sel,includeAuto){if(!sel||!window.RishuLang)return;
-  sel.innerHTML=(includeAuto?'<option value="auto">🌐 Auto — detect my language</option>':"")+
-    RishuLang.codes.map(c=>`<option value="${c}">${RishuLang.LANGUAGES[c].native} · ${RishuLang.LANGUAGES[c].name}</option>`).join("")}
 function applyLanguage(){const L=langStrings(),code=currentLang();
   if(!L.greeting)return;
   $("#greeting").textContent=L.greeting;
   if($("#heroTitle"))$("#heroTitle").textContent=L.hero;
   const ci=$("#chatInput");if(ci)ci.placeholder=L.placeholder;
   document.documentElement.lang=L.bcp47;document.documentElement.dir=L.dir||"ltr";
-  const sel=$("#languageSelect");
-  if(sel)sel.value=state.settings.languageMode==="auto"?"auto":state.settings.language;
-  const ob=$("#obLanguageSelect");if(ob)ob.value=code;
-  const note=$("#detectedLanguageNote");
-  if(note)note.textContent=state.settings.languageMode==="auto"
-    ?`Auto: replying in ${L.native} — speak or type in any language and Rishu follows.`
-    :`Fixed: replying in ${L.native}. Switch to Auto to follow your language.`;
   if($("#quickPrompts"))$("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
   $$("#nav [data-view],#bottomNav [data-view],#drawerTabs [data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
     const nodes=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
@@ -471,17 +458,6 @@ $("#voiceForm")?.addEventListener("submit",e=>{e.preventDefault();const v=$("#vo
 function applySettings(){const tone=$("#toneSelect");if(!tone){applyLanguage();return}
   tone.value=[...tone.options].some(o=>o.value===state.settings.tone)?state.settings.tone:tone.options[0].value;$("#approvalToggle").checked=state.settings.approval;
   $("#memoryToggle").checked=state.settings.memory;$("#voiceToggle").checked=state.settings.voice;applyLanguage()}
-fillLanguageSelect($("#languageSelect"),true);
-fillLanguageSelect($("#obLanguageSelect"),false);
-$("#languageSelect")?.addEventListener("change",e=>{
-  if(e.target.value==="auto"){state.settings.languageMode="auto"}
-  else{state.settings.languageMode="fixed";state.settings.language=e.target.value;
-    state.settings.detectedLanguage=e.target.value}
-  save();applyLanguage();
-  toast(e.target.value==="auto"?"🌐 Auto language on — Rishu follows you":"Language: "+langStrings().native)});
-$("#obLanguageSelect")?.addEventListener("change",e=>{
-  state.settings.language=e.target.value;state.settings.detectedLanguage=e.target.value;
-  state.settings.languageMode="auto";save();applyLanguage()});
 $("#toneSelect")?.addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
   $(sel)?.addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
