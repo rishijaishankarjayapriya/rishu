@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script src="resilience.js"></script>
+<script src="resilience.js?v=gate6"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
 try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=gate6">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -320,18 +320,18 @@ try{
       </article>
       <div class="plans-grid" id="plansGrid"></div>
       
-<script src="icons.js" defer></script>
-<script src="language.js" defer></script>
-<script src="langs48.js" defer></script>
-<script src="presence.js" defer></script>
-<script src="billing.js" defer></script>
-<script src="brain.js" defer></script>
-<script src="online.js" defer></script>
-<script src="app.js" defer></script>
-<script src="parity.js" defer></script>
-<script src="workflows.js" defer></script>
-<script src="upgrade.js" defer></script>
-<script src="autopay.js" defer></script>
+<script src="icons.js?v=gate6" defer></script>
+<script src="language.js?v=gate6" defer></script>
+<script src="langs48.js?v=gate6" defer></script>
+<script src="presence.js?v=gate6" defer></script>
+<script src="billing.js?v=gate6" defer></script>
+<script src="brain.js?v=gate6" defer></script>
+<script src="online.js?v=gate6" defer></script>
+<script src="app.js?v=gate6" defer></script>
+<script src="parity.js?v=gate6" defer></script>
+<script src="workflows.js?v=gate6" defer></script>
+<script src="upgrade.js?v=gate6" defer></script>
+<script src="autopay.js?v=gate6" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -549,7 +549,7 @@ function validSession(sess){
 window.__tcsValidSession=validSession;
 function clearSessionKeys(){
  try{localStorage.removeItem("tcs_rest_session_"+SLUG);
-  localStorage.removeItem("tcs_profile_"+SLUG);
+  localStorage.removeItem("tcs_profile_"+SLUG);localStorage.removeItem("tcs_app_login_"+SLUG);
   localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");
   for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
    if(k&&/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k);}}catch(e){}}
@@ -566,6 +566,9 @@ function googleUrl(){return SB_URL+"/auth/v1/authorize?provider=google&redirect_
 window.__tcsGoogleUrl=googleUrl;
 function profileKey(){return SLUG+"-profile";}
 function localProfile(){try{return JSON.parse(localStorage.getItem("tcs_profile_"+SLUG)||"null");}catch(e){return null;}}
+function appLoginFlag(){try{return localStorage.getItem("tcs_app_login_"+SLUG)||"";}catch(e){return "";}}
+function setAppLoginFlag(email){try{if(email)localStorage.setItem("tcs_app_login_"+SLUG,email);}catch(e){}}
+function clearAppLoginFlag(){try{localStorage.removeItem("tcs_app_login_"+SLUG);}catch(e){}}
 function showProfile(prefill,editing){setLoading(false);
  document.getElementById("tcs-auth-login").hidden=true;
  document.getElementById("tcs-auth-sub").textContent="One last step — tell us about you so "+NAME+" is set up for you.";
@@ -582,7 +585,7 @@ function showProfile(prefill,editing){setLoading(false);
   FIELDS.forEach(function(fd){p[fd[0]]=f.elements[fd[0]].value.trim();});
   for(var i=0;i<FIELDS.length;i++){if(FIELDS[i][3]&&!p[FIELDS[i][0]]){say("Please fill: "+FIELDS[i][1]);return;}}
   if(p.phone&&p.phone.replace(/\D/g,"").length<10){say("Please enter a valid phone number.");return;}
-  localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(p));say("Saving…",1);
+  localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(p));setAppLoginFlag(p.email);say("Saving…",1);
   pushRow(profileKey(),p).then(function(){openApp();});};
  gate.hidden=false;}
 function dpKey(){return "tcs_dp_"+SLUG;}
@@ -606,7 +609,7 @@ function openDrawer(){showProfileBtn();
 function openApp(){setLoading(false);gate.hidden=true;closeDrawer();showProfileBtn();
  pullSync();startSyncWatch();}
 function collect(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
- if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
+ if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/^tcs_app_login_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
  d[k]=window.__tcsPurgeString?window.__tcsPurgeString(localStorage.getItem(k)):localStorage.getItem(k);}return d;}
 function pushRow(app,data){if(!user)return Promise.resolve(false);
  var row={user_id:user.id,app:app,data:data,updated_at:new Date().toISOString()};
@@ -638,7 +641,7 @@ function startSyncWatch(){if(syncTimer)return;
  syncTimer=setInterval(pushSync,15000);
  window.addEventListener("beforeunload",pushSync);
  window.addEventListener("online",function(){pullSync();pushSync();});}
-function afterLogin(u){user=u;var lp=localProfile();
+function afterLogin(u,explicit){user=u;if(explicit)setAppLoginFlag(u&&u.email);var lp=localProfile();
  if(lp&&lp.email===u.email){openApp();return;}
  fetchRow(profileKey()).then(function(d){
   if(d&&d.name){localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(d));openApp();}
@@ -665,19 +668,19 @@ function init(){
    try{history.replaceState(null,"",location.href.split("#")[0]);}catch(e){}
    restFetch("/auth/v1/user").then(function(r){
     if(r.ok&&r.json){restSession.user=r.json;saveRestSession(restSession);
-     restMode=true;setLoading(false);afterLogin(r.json);}
+     restMode=true;setLoading(false);afterLogin(r.json,true);}
     else{restSession=null;ensureAuth();}}).catch(function(){ensureAuth();});
    return;}}
  var stored=storedSession();
  if(stored){restSession=stored;
   var lp0=localProfile();
-  if(!navigator.onLine&&lp0&&lp0.email===stored.user.email){setLoading(false);afterLogin(stored.user);return;}
+  if(!navigator.onLine&&lp0&&lp0.email===stored.user.email&&appLoginFlag()===stored.user.email){setLoading(false);afterLogin(stored.user);return;}
   /* Gate stays visible until Supabase server verifies this token AND this
      app's own profile exists. A session from another TCS app on this same
      origin (e.g. KadaiMate Google login) must not silently open Rishu. */
   restFetch("/auth/v1/user").then(function(r){
    if(r.ok&&r.json&&r.json.id){
-    if(lp0&&lp0.email===r.json.email){restSession.user=r.json;saveRestSession(restSession);setLoading(false);afterLogin(r.json);}
+    if(lp0&&lp0.email===r.json.email&&appLoginFlag()===r.json.email){restSession.user=r.json;saveRestSession(restSession);setLoading(false);afterLogin(r.json);}
     else{user=null;gate.hidden=false;setLoading(false);say("Login to continue.",1);ensureAuth();}
    }else{clearSessionKeys();restSession=null;user=null;gate.hidden=false;setLoading(false);ensureAuth();}
   }).catch(function(){gate.hidden=false;setLoading(false);ensureAuth();});
@@ -687,11 +690,11 @@ function init(){
   var c=client();if(!c){gate.hidden=false;return;}
   c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user){
    var lp1=localProfile();
-   if(lp1&&lp1.email===session.user.email)afterLogin(session.user);
+   if(lp1&&lp1.email===session.user.email&&appLoginFlag()===session.user.email)afterLogin(session.user);
    else{gate.hidden=false;setLoading(false);}}});
   c.auth.getSession().then(function(r){var s=r.data&&r.data.session;
    var lp2=localProfile();
-   if(s&&s.user&&lp2&&lp2.email===s.user.email)afterLogin(s.user);
+   if(s&&s.user&&lp2&&lp2.email===s.user.email&&appLoginFlag()===s.user.email)afterLogin(s.user);
    else{gate.hidden=false;setLoading(false);}})
   .catch(function(){gate.hidden=false;});});
 }
@@ -724,11 +727,11 @@ document.getElementById("tcs-verify").onclick=function(){
  ensureAuth().then(function(){var c=client();
   if(c)c.auth.verifyOtp({email:email,token:code,type:"email"})
    .then(function(r){if(r.error)return say("Wrong or expired code. Try again.");
-    if(r.data&&r.data.user)afterLogin(r.data.user);})
+    if(r.data&&r.data.user)afterLogin(r.data.user,true);})
    .catch(function(){say("Verification failed. Try again.");});
   else restFetch("/auth/v1/verify",{method:"POST",body:{email:email,token:code,type:"email"}})
    .then(function(r){if(!r.ok||!r.json||!r.json.user)return say("Wrong or expired code. Try again.");
-    saveRestSession(r.json);afterLogin(r.json.user);})
+    saveRestSession(r.json);afterLogin(r.json.user,true);})
    .catch(function(){say("Verification failed. Try again.");});});};
 document.getElementById("tcs-toggle-pw").onclick=function(){
  var r=document.getElementById("tcs-pw-row");r.hidden=!r.hidden;};
@@ -741,19 +744,19 @@ function pwAuth(signup){
  ensureAuth().then(function(){var c=client();
   if(c){var p=signup?c.auth.signUp({email:email,password:pw}):c.auth.signInWithPassword({email:email,password:pw});
    p.then(function(r){if(r.error)return say(r.error.message||"Login failed.");
-    if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user);
+    if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user,true);
     else say("Account created. Confirm your email, then login.",1);})
    .catch(function(){say("Login failed. Check internet and try again.");});return;}
   var path=signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
   restFetch(path,{method:"POST",body:{email:email,password:pw}}).then(function(r){
    if(!r.ok)return say((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Login failed.");
-   if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user);}
+   if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user,true);}
    else say("Account created. Confirm your email, then login.",1);})
   .catch(function(){say("Login failed. Check internet and try again.");});});}
 document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
 document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
 function doLogout(){var c=client();pushSync();
- function done(){user=null;saveRestSession(null);localStorage.removeItem("tcs_profile_"+SLUG);gate.hidden=false;location.reload();}
+ function done(){user=null;saveRestSession(null);clearAppLoginFlag();localStorage.removeItem("tcs_profile_"+SLUG);gate.hidden=false;location.reload();}
  if(c)c.auth.signOut().then(done).catch(done);
  else if(restToken())restFetch("/auth/v1/logout",{method:"POST"}).then(function(){saveRestSession(null);done();}).catch(function(){saveRestSession(null);done();});
  else{saveRestSession(null);done();}}
@@ -920,9 +923,89 @@ body{padding-bottom:0!important}
 </style>
 <style id="rishu-no-chips">.quick,#quickPrompts{display:none!important}#tcs-auth-gate{position:fixed!important;inset:0!important;z-index:2147483647!important}#tcs-auth-gate[hidden]{display:none!important}</style>
 <script id="rishu-hamburger-fix">
-(function(){function openMenu(){var m=document.getElementById("tcs-profile-menu"),bd=document.getElementById("tcs-drawer-backdrop");if(m)m.classList.add("open");if(bd)bd.classList.add("open");document.body.classList.add("drawer-open");}
-function bind(){var b=document.getElementById("drawerBtn");if(b&&!b.__rishuBound){b.__rishuBound=1;b.addEventListener("click",openMenu);}}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();setTimeout(bind,800);})();
+(function(){
+function menu(){return document.getElementById("tcs-profile-menu");}
+function backdrop(){return document.getElementById("tcs-drawer-backdrop");}
+function openMenu(){var m=menu(),bd=backdrop();if(m){m.classList.add("open");m.style.transform="translateX(0)";m.style.visibility="visible";m.style.left="0";m.style.right="auto";m.style.zIndex="2147483646";}if(bd){bd.classList.add("open");bd.style.opacity="1";bd.style.pointerEvents="auto";}document.body.classList.add("drawer-open");}
+function closeMenu(){var m=menu(),bd=backdrop();if(m){m.classList.remove("open");m.style.transform="translateX(-105%)";}if(bd){bd.classList.remove("open");bd.style.opacity="0";bd.style.pointerEvents="none";}document.body.classList.remove("drawer-open");}
+window.__rishuOpenDrawer=openMenu;window.__rishuCloseDrawer=closeMenu;
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.closest&&t.closest("#drawerBtn,#tcs-hamburger")){e.preventDefault();e.stopPropagation();openMenu();return;}
+ if(t.closest&&t.closest("#tcs-pm-close")){closeMenu();return;}
+ if(t===backdrop())closeMenu();
+},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+})();
+</script>
+<style id="rishu-referral-css">#rishu-referral{border-top:1px solid #e5e7eb;padding:14px 2px;font-family:system-ui,sans-serif}#rishu-referral h3{margin:0 0 6px;font-size:1rem}#rishu-referral p{color:#6b7280;font-size:.85rem;line-height:1.45;margin:6px 0}#rishu-referral .code{font-weight:900;letter-spacing:.06em;background:#f3f4f6;border-radius:10px;padding:10px;text-align:center}#rishu-referral input{width:100%;box-sizing:border-box;padding:11px;border:1.5px solid #d1d5db;border-radius:10px;margin:6px 0;font-size:16px}#rishu-referral button{width:100%;padding:12px;border:0;border-radius:10px;background:#7c5cff;color:#fff;font-weight:800;margin:5px 0;cursor:pointer;min-height:48px}#rishu-referral .alt{background:#111827}</style>
+<script id="rishu-referral-js">
+(function(){
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().padStart(6,"0").slice(0,6);}
+function identity(){var p=null;try{p=JSON.parse(ls("tcs_profile_rishu")||"null");}catch(e){}
+ if(p&&p.email)return p.email.toLowerCase();
+ var d=ls("rishu-device-id");if(!d){d="device-"+Math.random().toString(36).slice(2,10);ls("rishu-device-id",d);}return d;}
+function myCode(){return "RISHU-"+hash(identity());}
+function state(){try{return JSON.parse(ls("rishu-referral-v1")||"{}");}catch(e){return {};}}
+function save(s){ls("rishu-referral-v1",JSON.stringify(s));}
+function addCoins(n){var g={};try{g=JSON.parse(ls("rishu-gift")||"{}");}catch(e){}
+ g.coins=(g.coins||0)+n;ls("rishu-gift",JSON.stringify(g));return g.coins;}
+function balance(){try{return (JSON.parse(ls("rishu-gift")||"{}").coins)||0;}catch(e){return 0;}}
+function norm(c){return String(c||"").trim().toUpperCase();}
+function redeem(code){
+ code=norm(code);var s=state();s.redeemed=s.redeemed||{};
+ if(!/^RISHU-[A-Z0-9]{6}$/.test(code))return {ok:false,msg:"Correct referral code podunga."};
+ if(code===myCode())return {ok:false,msg:"Own code use panna mudiyadhu."};
+ if(s.redeemed[code]||s.redeemedAny)return {ok:false,msg:"Referral bonus already eduthuteenga (once only)."};
+ var bal=addCoins(10);s.redeemed[code]=Date.now();s.redeemedAny=code;
+ s.myClaim="CLAIM-"+hash(code+identity());save(s);
+ return {ok:true,msg:"+10 coins! Balance "+bal+". Friend-ku indha claim code anupunga: "+s.myClaim+" — avanga enter panna avangalukum +10.",claim:s.myClaim,balance:bal};}
+function redeemClaim(claim){
+ claim=norm(claim);var s=state();s.claims=s.claims||{};
+ if(!/^CLAIM-[A-Z0-9]{6}$/.test(claim))return {ok:false,msg:"Correct claim code podunga."};
+ if(s.claims[claim])return {ok:false,msg:"Indha claim already use aayiduchu."};
+ var bal=addCoins(10);s.claims[claim]=Date.now();save(s);
+ return {ok:true,msg:"+10 referral coins! Balance "+bal,balance:bal};}
+window.RishuReferral={myCode:myCode,redeem:redeem,redeemClaim:redeemClaim,balance:balance};
+function shareLink(){return location.origin+location.pathname+"?ref="+myCode();}
+function render(){
+ var menu=document.getElementById("tcs-profile-menu");if(!menu)return;
+ var box=document.getElementById("rishu-referral");
+ if(!box){box=document.createElement("div");box.id="rishu-referral";
+  var edit=document.getElementById("tcs-pm-edit");if(edit)menu.insertBefore(box,edit);else menu.appendChild(box);}
+ var s=state();
+ box.innerHTML='<h3>🎁 Refer & earn</h3><p>Friend join panna rendu perukum <b>+10 coins</b> (once).</p>'+
+ '<div class="code">'+myCode()+'</div><p>Balance: <b>'+balance()+' coins</b></p>'+
+ '<button type="button" id="ref-share">Share invite link</button>'+
+ '<input id="ref-code" placeholder="Friend referral code" autocomplete="off">'+
+ '<button type="button" class="alt" id="ref-redeem">Enter code · +10 coins</button>'+
+ '<input id="ref-claim" placeholder="Friend claim code (referrer)" autocomplete="off">'+
+ '<button type="button" class="alt" id="ref-claim-btn">Redeem claim · +10 coins</button>'+
+ (s.myClaim?'<p>Your claim code: <b>'+s.myClaim+'</b></p>':'')+
+ '<p id="ref-msg" role="status"></p><p>Note: coins unga account/device-la sync aagum. Friend credit claim code vazhiya dhaan confirm aagum.</p>';
+ document.getElementById("ref-share").onclick=function(){
+  var text="Rishu join pannunga! En referral code: "+myCode()+" "+shareLink();
+  if(navigator.share)navigator.share({title:"Rishu invite",text:text,url:shareLink()}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){msg("Invite link copied!");});
+  else msg(shareLink());};
+ document.getElementById("ref-redeem").onclick=function(){var r=redeem(document.getElementById("ref-code").value);render();msg(r.msg);};
+ document.getElementById("ref-claim-btn").onclick=function(){var r=redeemClaim(document.getElementById("ref-claim").value);render();msg(r.msg);};
+ function msg(t){var m=document.getElementById("ref-msg");if(m)m.textContent=t;}
+}
+/* capture ?ref= before login, apply after profile/login */
+try{var ref=new URLSearchParams(location.search).get("ref");if(ref)ls("rishu-pending-ref",norm(ref));}catch(e){}
+function tryPending(){
+ var pending=ls("rishu-pending-ref");if(!pending)return;
+ var p=null;try{p=JSON.parse(ls("tcs_profile_rishu")||"null");}catch(e){}
+ if(!p||!p.email||ls("tcs_app_login_rishu")!==p.email)return;
+ var r=redeem(pending);ls("rishu-pending-ref","");render();
+ if(r.ok)alert(r.msg);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){render();tryPending();});
+else{render();tryPending();}
+setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||""))render();tryPending();},4000);
+})();
 </script>
 </body>
 </html>
