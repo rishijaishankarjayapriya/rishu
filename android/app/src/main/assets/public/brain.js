@@ -38,6 +38,61 @@ function reply(text,ctx){
   if(/favourite food|pidicha sapadu/.test(t)){const f=s.likes.find(x=>/biryani|dosa|idli|rice|food|sapadu|chicken|fish/i.test(x));const out=f?`Unga favourite ${f} dhaane${name?" "+name:""}? Nyabagam irukku.`:`Neenga innum sollala${name?" "+name:""}. Unga favourite sapadu enna?`;s.lastReply=out;save(s);return out}
   if(pv=pre(/un mela kovam/,"Aiyo, sorry sorry. Enna thappu panniten sollunga, sari pannikuren. Kovam venaam, friends la?")){s.lastReply=pv;save(s);return pv}
   if(pv=pre(/future|edhirkaalam/,"Edhirkaalam nalla irukkum, neenga try pandreenga la. Enna aaganum nu aasai, sollunga?")){s.lastReply=pv;save(s);return pv}
+
+  /* simple questions: direct short answers, before generic what/how */
+  const KNOW=[
+   [/\bwhat is ai\b|\bai na enna\b|\bai enna\b|artificial intelligence/, "AI na Artificial Intelligence{n} — computer manushan maari yosichu, kathukittu, answer panna try pandra technology. Naanum oru chinna AI dhaan."],
+   [/machine learning|\bml na enna\b/, "Machine Learning na{n}, computer data paathu paathu kathukkuradhu. Example: neraya photo paatha, poonai edhu nu kandupidikkum."],
+   [/chatgpt/, "ChatGPT oru AI chat app{n}. Kelvi ketta answer, ezhudha, idea kudukka use aagum."],
+   [/who are you|nee yaaru|ne yaaru|un peru enna|your name|what is your name/, "Naan Rishu{n} — Tech Career Studio-oda cute alien friend. Unga kooda pesa, help panna dhaan irukken."],
+   [/who (made|created) you|yaar (unna )?create|unna yaar/, "Enna Tech Career Studio create pannanga{n}. Rishi anna dhaan enakku appa maari."],
+   [/\binternet\b.*(enna|what)|what is (the )?internet/, "Internet na{n}, ulagam full-aa computer ellam connect aana periya network. Adhula dhaan website, video, message ellam pogudhu."],
+   [/what is (a )?computer|computer na enna/, "Computer oru machine{n} — data vechukkum, kanakku podum, namma solradha seekiram seiyum. Phone-um oru chinna computer dhaan."],
+   [/what is (a )?smartphone|smartphone na enna/, "Smartphone na{n}, call mattum illa, internet, camera, app ellam irukura phone."],
+   [/whatsapp.*(enna|what)|what is whatsapp/, "WhatsApp oru message app{n} — text, photo, voice, video call ellam anupalam, internet vazhiya."],
+   [/youtube.*(enna|what)|what is youtube/, "YouTube video paakura app{n}. Paatu, padippu, comedy — ellame anga irukku."],
+   [/instagram.*(enna|what)|what is instagram/, "Instagram photo, reel share pandra app{n}. Friends enna pandranga nu paakalam."],
+   [/what is google|google na enna/, "Google oru search engine{n} — edhu thedinaalum kandupidichu kudukum. Adhoda company dhaan YouTube, Android ellam vechirukku."],
+   [/what is (a )?website|website na enna/, "Website na{n}, internet-la irukura oru page/set of pages. Browser-la open panni paapom."],
+   [/what is (an )?app\b|app na enna/, "App na application{n} — phone-la oru velai seiya irukura chinna software. Naanum oru app dhaan."],
+   [/what is python|python na enna/, "Python oru programming language{n} — easy-aa kathukalam, AI, website, automation ellathukum use aagum."],
+   [/coding|programming/, "Coding na{n}, computer-ku enna seiyanum nu language-la solradhu. App, website ellam coding-la dhaan uruvagum."],
+   [/capital of india|india.*capital|india thalaianagaram/, "India-oda capital New Delhi{n}."],
+   [/capital of tamil ?nadu|tamil ?nadu.*capital/, "Tamil Nadu capital Chennai{n}."],
+   [/prime minister of india|india.*prime minister|\bpm yaaru\b/, "India Prime Minister Narendra Modi{n}."],
+   [/president of india|india.*president/, "India President Droupadi Murmu{n}."],
+   [/what is (the )?sun|suriyan na enna/, "Suriyan oru periya star{n}. Adhu dhaan namakku velichamum soodum kudukum."],
+   [/what is (the )?moon|nila na enna/, "Nila (Moon) Boomi-ya suththi varum{n}. Raathiri velicham adhu dhaan."],
+   [/what is (the )?earth|boomi na enna/, "Boomi (Earth) namma vaazhra planet{n}. Thanni, kaatru, uyir ellam inga dhaan irukku."],
+   [/water.*formula|thanni.*formula|h2o/, "Thanni formula H2O{n} — rendu hydrogen, oru oxygen."],
+   [/gravity/, "Gravity na{n}, ella porulaiyum keezha izhukura sakthi. Adhaan namma Boomi-la nikkuren."],
+   [/electricity|current na enna/, "Electricity na{n}, min sakthi — light, fan, phone charge ellam adhu dhaan."],
+   [/what is (a )?resume|resume na enna/, "Resume na{n}, unga padippu, velai, skill ellam oru page-la sollura paper. Job-ku apply panna idhu dhaan first."],
+   [/days.*(week|vaar)|week.*days|vaaram.*naal/, "Oru vaarathula 7 naal{n}."],
+   [/months.*year|year.*months|varusham.*maasam/, "Oru varushathula 12 maasam{n}."],
+   [/hours.*day|day.*hours|naal.*mani/, "Oru naal-la 24 mani neram{n}."],
+   [/largest planet|periya planet/, "Periya planet Jupiter{n}."],
+   [/nearest star|pakathula star/, "Namakku pakathula irukura star Suriyan dhaan{n}."],
+   [/salem enga|where is salem/, "Salem Tamil Nadu-la irukku{n} — Tech Career Studio-oda ooru adhu dhaan."],
+   [/tamil.*language|tamil mozhi/, "Tamil romba pazhaiya, azhagana mozhi{n}. Namma mozhi, perumai dhaan."],
+   [/earn money|kasu sambadhika|money earn/, "Kasu sambadhika{n}: oru skill kathuko, chinna velai start pannu, daily konjam save pannu. Slow-aa dhaan periya result varum."],
+   [/how to study|eppadi padika|padika tips/, "Padika{n}: phone side-la, 25 nimisham padippu, 5 nimisham break. Daily konjam padicha dhaan nyabagam irukkum."],
+  ];
+  const mathM=t.match(/(-?\d+(?:\.\d+)?)\s*(\+|-|\*|\/|x|×|plus|minus)\s*(-?\d+(?:\.\d+)?)/);
+  if(mathM&&/evlo|what is|=|\?|plus|minus|\+|\*|\/|x|×/.test(t)){
+    const a=parseFloat(mathM[1]),b=parseFloat(mathM[3]);let r=null,op=mathM[2];
+    if(op==="+"||op==="plus")r=a+b;else if(op==="-"||op==="minus")r=a-b;
+    else if(op==="*"||op==="x"||op==="×")r=a*b;else if(op==="/")r=b===0?null:a/b;
+    if(r!==null){const out=`${a} ${op==="x"||op==="×"?"×":op} ${b} = ${Math.round(r*100)/100}${name?" "+name:""}. Vera kanakku irukka?`;s.lastReply=out;save(s);return out}}
+  if(/what is the time|time enna|mani enna|time sollu|ippo time|current time/.test(t)){
+    const d=new Date();const out=`Ippo time ${d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}${name?" "+name:""}.`;s.lastReply=out;save(s);return out}
+  if(/what is the date|date enna|innaiku date|today date|innaiku enna date/.test(t)){
+    const d=new Date();const out=`Innaiku ${d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${name?" "+name:""}.`;s.lastReply=out;save(s);return out}
+  if(/what day|innaiku enna day|enna kizhamai|innaiku kizhamai/.test(t)){
+    const d=new Date();const out=`Innaiku ${d.toLocaleDateString("en-IN",{weekday:"long"})}${name?" "+name:""}.`;s.lastReply=out;save(s);return out}
+  for(const[re,ans]of KNOW){if(re.test(t)){const out=ans.replaceAll("{n}",name?" "+name:"");s.lastReply=out;save(s);return out}}
+  if(/^what is\b/.test(t)||/\bna enna\b/.test(t)){
+    const out=`Adhu enakku innum theriyala${name?" "+name:""}. Vera simple kelvi kelunga, answer pandren.`;s.lastReply=out;save(s);return out}
   for(const[id,pat,replies]of INTENTS){
     const m=t.match(new RegExp(pat,"i"));if(!m)continue;
     let out=pick(s,id,replies);

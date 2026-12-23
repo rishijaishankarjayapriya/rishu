@@ -136,7 +136,6 @@ try{
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <div class="quick" id="quickPrompts"></div>
       </div>
 
     </section>
@@ -327,6 +326,7 @@ try{
 <script src="presence.js" defer></script>
 <script src="billing.js" defer></script>
 <script src="brain.js" defer></script>
+<script src="online.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
@@ -538,12 +538,27 @@ function restFetch(path,opts){opts=opts||{};var h={"apikey":SB_KEY,"Content-Type
   return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
    return {ok:r.ok,status:r.status,json:j};});});}
 function restUserFrom(sess){return sess&&(sess.user||null);}
+function validSession(sess){
+ /* only a real, unexpired Supabase session restores login */
+ if(!sess||!sess.access_token||!sess.user||!sess.user.id||!sess.user.email)return false;
+ var exp=sess.expires_at?+sess.expires_at:0;
+ if(!exp){try{var part=String(sess.access_token).split(".")[1];
+   var payload=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+   exp=payload.exp||0;}catch(e){return false;}}
+ return exp*1000>Date.now();}
+window.__tcsValidSession=validSession;
+function clearSessionKeys(){
+ try{localStorage.removeItem("tcs_rest_session_"+SLUG);
+  localStorage.removeItem("tcs_profile_"+SLUG);
+  for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+   if(k&&/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k);}}catch(e){}}
 function storedSession(){try{var r=JSON.parse(localStorage.getItem("tcs_rest_session_"+SLUG)||"null");
-  if(r&&r.access_token&&r.user)return r;}catch(e){}
+  if(validSession(r))return r;if(r)clearSessionKeys();}catch(e){}
  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
   if(/^sb-.*-auth-token$/.test(k)){try{var v=JSON.parse(localStorage.getItem(k));
    var sess=v&&(v.access_token?v:(v.currentSession||null));
-   if(sess&&sess.access_token&&sess.user)return sess;}catch(e){}}}
+   if(validSession(sess))return sess;
+   if(sess)localStorage.removeItem(k);}catch(e){}}}
  return null;}
 function googleUrl(){return SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
  encodeURIComponent(location.href.split("#")[0]);}
@@ -633,6 +648,14 @@ function init(){
   var t=(el.textContent||"").trim().toLowerCase();
   if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
  gate.hidden=false;setLoading(true);
+ if(/[?&]logout=1\b/.test(location.search)){
+  clearSessionKeys();user=null;restSession=null;
+  try{var u=new URL(location.href);u.searchParams.delete("logout");
+   history.replaceState(null,"",u.toString());}catch(e){}
+  gate.hidden=false;say("Logged out. Login to continue.",1);
+  ensureAuth().then(function(){var c=client();
+   if(c)c.auth.signOut().catch(function(){});gate.hidden=false;});
+  return;}
  if(location.hash&&location.hash.indexOf("access_token=")>-1){
   var hp=new URLSearchParams(location.hash.slice(1));
   var at=hp.get("access_token");
@@ -880,5 +903,11 @@ body{padding-bottom:0!important}
  #view-chat .composer{order:4;position:sticky;bottom:8px;margin-top:auto}
 }
 </style>
+<style id="rishu-no-chips">.quick,#quickPrompts{display:none!important}#tcs-auth-gate{position:fixed!important;inset:0!important;z-index:2147483647!important}#tcs-auth-gate[hidden]{display:none!important}</style>
+<script id="rishu-hamburger-fix">
+(function(){function openMenu(){var m=document.getElementById("tcs-profile-menu"),bd=document.getElementById("tcs-drawer-backdrop");if(m)m.classList.add("open");if(bd)bd.classList.add("open");document.body.classList.add("drawer-open");}
+function bind(){var b=document.getElementById("drawerBtn");if(b&&!b.__rishuBound){b.__rishuBound=1;b.addEventListener("click",openMenu);}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();setTimeout(bind,800);})();
+</script>
 </body>
 </html>

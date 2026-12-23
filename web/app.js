@@ -90,7 +90,7 @@ if($("#drawerTabs"))$("#drawerTabs").innerHTML=[["chat","Main chat"],["feed","Fe
   .map(([id,label])=>{const v=VIEWS.find(x=>x[0]===id);
     return `<button type="button" data-view="${id}"><span class="nav-ico" aria-hidden="true">${RishuIcon(v[1])}</span>${label}</button>`}).join("");
 const drawer=$("#drawer"),drawerScrim=$("#drawerScrim");
-function setDrawer(open){if(!drawer){document.getElementById("tcs-profile-btn")?.click();return}drawer.hidden=!open;if(drawerScrim)drawerScrim.hidden=!open;
+function setDrawer(open){if(!drawer){const m=document.getElementById("tcs-profile-menu"),bd=document.getElementById("tcs-drawer-backdrop");if(m)m.classList.toggle("open",!!open);if(bd)bd.classList.toggle("open",!!open);document.body.classList.toggle("drawer-open",!!open);return}drawer.hidden=!open;if(drawerScrim)drawerScrim.hidden=!open;
   document.body.classList.toggle("drawer-open",open);
   if(open)$("#drawerClose").focus();else $("#drawerBtn")?.focus()}
 $("#drawerBtn")?.addEventListener("click",()=>setDrawer(true));
@@ -238,7 +238,7 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
   if($("#heroTitle"))$("#heroTitle").textContent=L.hero;
   const ci=$("#chatInput");if(ci)ci.placeholder=L.placeholder;
   document.documentElement.lang=L.bcp47;document.documentElement.dir=L.dir||"ltr";
-  if($("#quickPrompts"))$("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
+  if($("#quickPrompts"))$("#quickPrompts").innerHTML=""; /* suggested chips vendaam */
   $$("#nav [data-view],#bottomNav [data-view],#drawerTabs [data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
     const nodes=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
     if(nodes.length)nodes[nodes.length-1].textContent=label});
@@ -366,6 +366,9 @@ function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if
       const mood=/sad|tired|kashtam|mudiyala|fail|stress/i.test(text)?"error":/thank|nandri|super|happy|great|mudinjiduchu/i.test(text)?"celebrating":null;
       if(mood){setPresence(mood);setTimeout(()=>setPresence("idle"),2400)}
       else setPresence("idle")},talkMs)};
+  const onlineP=window.RishuOnline?RishuOnline.reply(text):null;
+  if(onlineP){onlineP.then(r=>finishChat(r||replyFor(text,lang)))
+    .catch(()=>finishChat(replyFor(text,lang)));return true}
   let backend=(localStorage.getItem("rishu-backend-url")||"").replace(/\/$/,"");
   if(backend&&!/^https:\/\//i.test(backend)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(backend))backend="";
   if(backend&&window.fetch){
@@ -665,10 +668,10 @@ document.addEventListener("click",e=>{const n=e.target.closest("[data-settings-n
   if(n)toast(n.dataset.settingsNote+" — managed on this device in the demo; full controls arrive with the connected app")});
 document.addEventListener("rishu:library-add",e=>{});
 
-function shortReply(s){s=String(s||"").trim();if(s.length<=170)return s;
+function shortReply(s){s=String(s||"").trim();const LIM=s.includes("🌐")?340:170;if(s.length<=LIM)return s;
  const parts=s.match(/[^.!?]+[.!?]+/g)||[s];let out="";
- for(const p of parts){if((out+p).length>170)break;out+=p}
- return (out.trim()||s.slice(0,167).trim()+"…")}
+ for(const p of parts){if((out+p).length>LIM)break;out+=p}
+ return (out.trim()||s.slice(0,LIM-3).trim()+"…")}
 /* Attach: image / camera / file / video */
 (function(){const btn=$("#attachBtn"),input=$("#attachInput");if(!btn||!input)return;
  const menu=document.createElement("div");menu.className="attach-menu";menu.hidden=true;
