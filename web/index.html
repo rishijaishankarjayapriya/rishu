@@ -105,7 +105,6 @@ try{
     <div class="side-card">
       <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
       <p>Your data syncs to your account.</p>
-      <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       
     </div>
   </aside>
@@ -131,13 +130,13 @@ try{
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
-          <input id="chatInput" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Message Rishu… try “remind me at 7pm”">
+          <input id="chatInput" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Message Rishu…">
           <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
           <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <div class="quick" id="quickPrompts"></div><p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
+        <div class="quick" id="quickPrompts"></div><div class="lang-row"><label>🌐 <select id="languageSelect" aria-label="Language (48)"></select></label><span id="detectedLanguageNote" class="muted small"></span></div>
       </div>
 
     </section>
@@ -263,32 +262,15 @@ try{
       </div>
     </section>
 
-    <!-- CONNECTORS + SECURE VAULT + APPROVALS -->
+    <!-- CONNECTORS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
-        <p class="muted">Gmail, Calendar, Drive, GitHub and Spotify have a real OAuth backend — connect them after setting your free backend URL below. All other connectors are previews only and do not sign you in. Rishu is not affiliated with any third-party service named here.</p>
-        <div class="inline-form"><label class="sr" for="backendUrl">Rishu backend URL</label>
-          <input id="backendUrl" placeholder="Backend URL (free hosting) — e.g. https://rishu.example.com" autocomplete="off">
-          <button type="button" class="btn ghost small" id="backendSave">Save &amp; check</button>
-          <span class="pill" id="backendStatus" role="status">No backend set</span></div>
-        <div class="inline-form"><label class="sr" for="connectorSearch">Search connectors</label>
-          <input id="connectorSearch" placeholder="Search connector previews…">
-          <span class="pill" id="connectorCount" role="status"></span></div>
-        <div class="seg-tabs" role="tablist" aria-label="Connectors">
-          <button type="button" role="tab" data-conn-tab="available" aria-selected="true">Previews</button>
-          <button type="button" role="tab" data-conn-tab="connected" aria-selected="false">Previewed</button>
-        </div></article>
+        <p class="muted">Only real links dhaan inga. Tap panna andha app/site open aagum — Rishu unga password paakaadhu, account access-um illa.</p>
+        <span class="pill" id="connectorCount" role="status"></span></article>
       <div class="grid two" id="connectorGrid"></div>
-      <div class="grid two">
-        <article class="card glass"><p class="eyebrow">Secure Vault</p><h3>Logins stay protected</h3>
-          <p class="muted">Preview only — no passwords are stored in this version. Never type a password into Rishu chat.</p>
-          <ul class="list" id="vaultList"></ul>
-          <form class="inline-form" id="vaultForm"><label class="sr" for="vaultService">Service</label>
-            <input id="vaultService" placeholder="Add a login label — e.g. GitHub"><button class="btn ghost">Add label</button></form></article>
-        <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
-          <p class="muted">Sends, posts, purchases and other external actions pause here first.</p>
-          <ul class="list" id="approvalList"></ul></article>
-      </div>
+      <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
+        <p class="muted">Sends, posts, purchases and other external actions pause here first.</p>
+        <ul class="list" id="approvalList"></ul></article>
     </section>
 
     <!-- LIBRARY / FILES -->
@@ -341,6 +323,7 @@ try{
       
 <script src="icons.js" defer></script>
 <script src="language.js" defer></script>
+<script src="langs48.js" defer></script>
 <script src="presence.js" defer></script>
 <script src="billing.js" defer></script>
 <script src="brain.js" defer></script>
@@ -348,7 +331,6 @@ try{
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
 <script src="upgrade.js" defer></script>
-<script src="auth.js" defer></script>
 <script src="autopay.js" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
@@ -733,7 +715,7 @@ function pwAuth(signup){
 document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
 document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
 function doLogout(){var c=client();pushSync();
- function done(){user=null;localStorage.removeItem("tcs_profile_"+SLUG);location.reload();}
+ function done(){user=null;saveRestSession(null);localStorage.removeItem("tcs_profile_"+SLUG);gate.hidden=false;location.reload();}
  if(c)c.auth.signOut().then(done).catch(done);
  else if(restToken())restFetch("/auth/v1/logout",{method:"POST"}).then(function(){saveRestSession(null);done();}).catch(function(){saveRestSession(null);done();});
  else{saveRestSession(null);done();}}
@@ -868,5 +850,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <!--/tcs-drawer-nav-->
+<style id="rishu-align-v2">
+/* hamburger far-left, brand center, call/gift/profile right; composer bottom */
+#tcs-hamburger{display:none!important}
+#tcs-quick-add{display:none!important}
+body{padding-bottom:0!important}
+@media(max-width:860px){
+ .shell{padding:0 12px calc(10px + env(safe-area-inset-bottom))!important}
+ .topbar{padding-left:0!important;padding-right:56px!important;margin:0 -12px!important;padding-inline:2px 56px!important;grid-template-columns:52px 1fr auto!important;min-height:calc(76px + env(safe-area-inset-top))}
+ #drawerBtn{width:52px!important;height:52px!important;justify-self:start}
+ #drawerBtn .ric{width:28px;height:28px}
+ .top-actions{display:flex;gap:2px;align-items:center}
+ #callBtn,#giftBtn{width:52px!important;height:52px!important}
+ #callBtn .ric,#giftBtn .ric{width:27px;height:27px}
+ #tcs-profile-btn{top:calc(14px + env(safe-area-inset-top,0px))!important;right:8px!important}
+ .mobile-brand img{width:40px;height:40px}
+ #view-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #view-chat .chat{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:4px 0 0}
+ #view-chat .messages{order:1;flex:1;overflow-y:auto;max-height:none!important;align-content:start;padding-bottom:10px}
+ #view-chat .typing{order:2}
+ #view-chat .quick{order:3;margin:6px 0 8px}
+ #view-chat .composer{order:4;position:sticky;bottom:0;flex:none;margin-top:auto}
+}
+@media(min-width:861px){
+ #view-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 170px)}
+ #view-chat .chat{flex:1;display:flex;flex-direction:column;min-height:0}
+ #view-chat .messages{order:1;flex:1;overflow-y:auto;max-height:none!important;align-content:start}
+ #view-chat .typing{order:2}#view-chat .quick{order:3}
+ #view-chat .composer{order:4;position:sticky;bottom:8px;margin-top:auto}
+}
+.lang-row{display:flex;gap:10px;align-items:center;order:3;margin:2px 0 6px}
+.lang-row select{min-height:40px;border-radius:999px;padding:6px 12px;background:var(--surface2);color:var(--text);border:1px solid var(--line2);font:inherit;font-weight:650;max-width:62vw}
+</style>
 </body>
 </html>
