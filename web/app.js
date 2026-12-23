@@ -427,8 +427,8 @@ $("#reminderForm").addEventListener("submit",e=>{e.preventDefault();const text=$
 $("#memorySearch").addEventListener("input",renderMemories);
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){const t=state.tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;save();renderTasks()}});
 document.addEventListener("click",e=>{
-  const del=(sel,key)=>{const b=e.target.closest(sel);if(b){state[key]=state[key].filter(x=>x.id!==b.dataset[Object.keys(b.dataset)[0]]);save();renderAll();toast("Removed")}return b};
-  if(del("[data-del-task]","tasks")||del("[data-forget]","memories")||del("[data-del-goal]","goals")||del("[data-del-reminder]","reminders"))return;
+  const del=(sel,key,label)=>{const b=e.target.closest(sel);if(!b)return b;const id=b.dataset[Object.keys(b.dataset)[0]];const idx=state[key].findIndex(x=>x.id===id);if(idx<0)return b;const item=state[key][idx];const name=item.text||item.title||label;const doDel=()=>{state[key].splice(idx,1);save();renderAll();if(window.tcsUndo)tcsUndo("Deleted "+label,()=>{state[key].splice(Math.min(idx,state[key].length),0,item);save();renderAll()});else toast("Removed")};if(window.tcsConfirmDelete)tcsConfirmDelete(label+" \u201c"+name+"\u201d",doDel);else if(confirm("Delete "+label+"?"))doDel();return b};
+  if(del("[data-del-task]","tasks","task")||del("[data-forget]","memories","memory")||del("[data-del-goal]","goals","goal")||del("[data-del-reminder]","reminders","reminder"))return;
   const g=e.target.closest("[data-goal]");if(g){const goal=state.goals.find(x=>x.id===g.dataset.goal);if(goal)goal.progress=Math.min(100,Math.max(0,goal.progress+ +g.dataset.delta));save();renderGoals()}});
 
 /* Voice synthesis follows the detected language */

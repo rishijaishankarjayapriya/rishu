@@ -44,7 +44,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     </div>
     <nav class="nav" id="nav" aria-label="All sections"></nav>
     <div class="side-card">
-      <p class="eyebrow">Local demo</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
+      <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
       <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
       <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
@@ -59,7 +59,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
-        <span class="pill"><span class="pulse"></span> On-device demo</span>
+        <span class="pill"><span class="pulse"></span> Free · No login needed</span>
         <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
         <button type="button" class="icon-circle" id="giftBtn" aria-label="Daily gift from Rishu"><span data-icon="gift"></span></button>
       </div>
@@ -73,7 +73,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
             <img decoding="async" class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
             <span class="stage-badge">3D · LIVE</span>
           </div>
-          <div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
+          <p class="muted small" style="margin:0">👗 Rishu dress — just for fun, tap to change:</p><div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
             <button type="button" data-outfit="navy" aria-pressed="true" title="Lavender hoodie (Free)"><span class="sw" style="--c:#dcd2f5"></span>Lavender</button>
             <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
             <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
@@ -87,7 +87,9 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
           <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <div class="hero-chips" aria-label="Rishu highlights"><span>Memory</span><span>Voice</span><span>Approval-first</span><span>Connector previews (demo)</span></div>
+          <p class="muted small"><strong>Free-aa ippove start pannalam — login thevai illa.</strong> Free plan: 30 messages/month, no card. Login/signup optional, Plus/Pro buy panna mattum.</p>
+          <div class="row"><a class="btn primary" href="#composer">💬 Start chatting free ↓</a><button type="button" class="btn ghost" data-view="plans">Plans paaru</button></div>
+          <div class="hero-chips" aria-label="Rishu highlights"><span>Tanglish + English</span><span>Remembers (this device)</span><span>Voice</span><span>Approval-first</span></div>
           <div class="quick" id="quickPrompts"></div>
         </div>
       </div>
@@ -102,6 +104,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
+        <p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
       </div>
 
       <div class="section-head"><div><p class="eyebrow">Do anything</p><h3>Quick actions</h3>
@@ -321,7 +324,6 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button type="button" data-atab="login" style="padding:9px 16px;border-radius:99px;border:2px solid #a98fe0;background:#ffd98a;color:#2a2350;font-weight:900;cursor:pointer">Login</button>
 <button type="button" data-atab="signup" style="padding:9px 16px;border-radius:99px;border:2px solid #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Signup</button>
-<button type="button" id="rishuGuest" style="padding:9px 16px;border-radius:99px;border:2px dashed #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Guest / Demo →</button>
 </div>
 <form data-aform="login">
 <label style="display:block;font-weight:800;margin:8px 0 4px">Email or phone<input name="id" type="text" inputmode="email" autocomplete="username" required placeholder="you@example.com / 9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
@@ -413,7 +415,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Ask before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
           <label class="switch-row"><span>Save memory on this device</span><input type="checkbox" id="memoryToggle" checked></label>
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
-          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
+          <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn ghost" type="button" onclick="window.tcsShare&&tcsShare('Rishu \u2014 AI Companion','Meet Rishu, my AI companion by Tech Career Studio: '+location.href)">Share Rishu</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
           <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.4</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
@@ -523,5 +525,77 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="upgrade.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="autopay.js" defer></script>
+<!--tcs-wave2-->
+<style id="tcs-wave2-css">
+.tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
+.tcs-w2 h2{margin:0 0 6px;font-size:1.15rem}.tcs-w2 p{opacity:.85;line-height:1.5}
+.tcs-w2 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tcs-w2 button{padding:11px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:#0f766e;color:#fff}
+.tcs-w2 button.alt{background:transparent;color:inherit;border:1px solid rgba(128,128,128,.5)}
+.tcs-w2 .note{font-size:.9rem}.tcs-w2 .warn{color:#b45309;font-weight:700}
+#tcs-offline{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;font-weight:600}
+#tcs-toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:10000;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#tcs-toast button{background:#14b8a6;color:#fff;border:0;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer}
+.tcs-search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(128,128,128,.45);margin:10px 0;font-size:1rem;background:transparent;color:inherit}
+</style>
+<section class="tcs-w2" id="tcs-backup" aria-label="Your data and backup">
+<h2>🛡️ Your Data &amp; Backup</h2>
+<p>Your data stays <b>on this device</b> — nothing is uploaded. Clearing browser data can erase it, so keep a backup file safe.</p>
+<p class="note" id="tcs-backup-status"></p>
+<div class="row">
+<button type="button" id="tcs-export">⬇ Export backup</button>
+<button type="button" class="alt" id="tcs-import-btn">⬆ Import / Restore</button>
+<button type="button" class="alt" id="tcs-csv">📄 Export CSV</button>
+<input type="file" id="tcs-import" accept="application/json,.json" hidden>
+</div>
+<p class="note">Tip: export a backup every week and keep it in your files or email. Restore works on any phone.</p>
+</section>
+<div id="tcs-offline" role="status">📴 You are offline — the app still works, your data is saved on this device.</div>
+<div id="tcs-toast" role="status"><span id="tcs-toast-msg"></span><button type="button" id="tcs-toast-undo">Undo</button></div>
+<script id="tcs-wave2-js">
+(function(){
+var SLUG="rishu",NAME="Rishu",PREFIXES="rishu-demo-v1,rishu-parity-v1,rishu-brain-v1,rishu-workflow-runs-v1,rishu-theme,rishu-user-name,rishu-gift".split(",").filter(Boolean);
+function keys(){var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREFIXES.some(function(p){return k.indexOf(p)===0||k.indexOf(p)>-1;}))out.push(k);}return out;}
+function collect(){var d={};keys().forEach(function(k){d[k]=localStorage.getItem(k);});return d;}
+function download(blob,fn){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);}
+function status(){var el=document.getElementById("tcs-backup-status");if(!el)return;var last=localStorage.getItem(SLUG+"_last_backup");var n=keys().length;
+ if(!last){el.innerHTML=n?"⚠️ <span class='warn'>No backup yet.</span> Export one now to keep your data safe.":"No data saved yet — start using the app, then export a backup.";}
+ else{var days=Math.floor((Date.now()-+last)/86400000);el.innerHTML="Last backup: "+new Date(+last).toLocaleDateString()+(days>=7?" — <span class='warn'>over a week ago, export a fresh backup.</span>":" ✅");}}
+window.tcsExportBackup=function(){var payload={app:SLUG,name:NAME,version:2,exportedAt:new Date().toISOString(),data:collect()};
+ download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),SLUG+"-backup-"+new Date().toISOString().slice(0,10)+".json");
+ localStorage.setItem(SLUG+"_last_backup",String(Date.now()));status();window.tcsToast("Backup downloaded ✅");return payload;};
+window.tcsImportBackup=function(text){var p=JSON.parse(text);if(!p||typeof p.data!=="object")throw new Error("Invalid backup file");
+ Object.keys(p.data).forEach(function(k){localStorage.setItem(k,p.data[k]);});return Object.keys(p.data).length;};
+window.tcsExportCSV=function(){var rows=[["key","value"]];var d=collect();
+ Object.keys(d).forEach(function(k){var v;try{v=JSON.parse(d[k]);}catch(e){v=d[k];}
+  if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){var cols=[];v.forEach(function(r){Object.keys(r||{}).forEach(function(c){if(cols.indexOf(c)<0)cols.push(c);});});
+   rows.push([k+" ("+v.length+" records)",cols.join(" | ")]);v.forEach(function(r){rows.push(["",cols.map(function(c){return r&&r[c]!=null?String(r[c]):"";}).join(" | ")]);});}
+  else rows.push([k,typeof v==="object"?JSON.stringify(v):String(v)]);});
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+ download(new Blob([csv],{type:"text/csv"}),SLUG+"-export-"+new Date().toISOString().slice(0,10)+".csv");window.tcsToast("CSV downloaded ✅");};
+var undoFn=null,undoTimer=null;
+window.tcsToast=function(msg,restore){var t=document.getElementById("tcs-toast");document.getElementById("tcs-toast-msg").textContent=msg;
+ document.getElementById("tcs-toast-undo").style.display=restore?"":"none";undoFn=restore||null;t.style.display="flex";
+ clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.style.display="none";undoFn=null;},6000);};
+window.tcsUndo=function(msg,restore){window.tcsToast(msg,restore);};
+window.tcsConfirmDelete=function(label,onDelete){if(!confirm("Delete "+label+"? You can undo for a few seconds."))return false;onDelete();return true;};
+window.tcsFilter=function(input,itemSelector){var q=(input.value||"").toLowerCase();var shown=0;
+ document.querySelectorAll(itemSelector).forEach(function(el){var hit=el.textContent.toLowerCase().indexOf(q)>-1;el.style.display=hit?"":"none";if(hit)shown++;});return shown;};
+window.tcsShare=function(title,text){if(navigator.share)return navigator.share({title:title,text:text});
+ if(navigator.clipboard)return navigator.clipboard.writeText(text).then(function(){window.tcsToast("Copied — paste anywhere to share ✅");});
+ window.tcsToast(text);return Promise.resolve();};
+document.addEventListener("DOMContentLoaded",function(){
+ var ex=document.getElementById("tcs-export"),im=document.getElementById("tcs-import"),ib=document.getElementById("tcs-import-btn"),cv=document.getElementById("tcs-csv");
+ if(ex)ex.onclick=window.tcsExportBackup; if(cv)cv.onclick=window.tcsExportCSV;
+ if(ib&&im)ib.onclick=function(){im.click();};
+ if(im)im.onchange=function(){var f=im.files[0];if(!f)return;f.text().then(function(t){try{var n=window.tcsImportBackup(t);
+   window.tcsToast("Restored "+n+" items ✅ Reloading…");setTimeout(function(){location.reload();},900);}
+  catch(e){alert("This file is not a valid "+NAME+" backup.");}});};
+ var ub=document.getElementById("tcs-toast-undo");if(ub)ub.onclick=function(){if(undoFn)undoFn();document.getElementById("tcs-toast").style.display="none";undoFn=null;};
+ function net(){document.getElementById("tcs-offline").style.display=navigator.onLine?"none":"block";}
+ window.addEventListener("online",net);window.addEventListener("offline",net);net();status();});
+})();
+</script>
+<!--/tcs-wave2-->
 </body>
 </html>
