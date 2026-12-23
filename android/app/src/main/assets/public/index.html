@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
-<meta name="version" content="1.0.0-rc.1">
+<meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="resilience.js"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
@@ -17,11 +17,15 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta property="og:image" content="icons/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="icons/icon.svg">
 <link rel="stylesheet" href="styles.css">
-</head>
+<style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload, daa.</p></noscript>
 <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
 <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -29,7 +33,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <aside class="sidebar" aria-label="Primary">
     <div class="brand">
       <div class="avatar-wrap" id="avatarWrap">
-        <img decoding="async" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="84" height="84">
+        <img decoding="async" data-rishu-logo src="character.svg" alt="Rishu unique logo" width="84" height="84">
         <span class="status-dot" aria-hidden="true"></span>
       </div>
       <div><h1>Rishu</h1><p id="presence">Here with you · <span id="presenceState">idle</span></p></div>
@@ -42,6 +46,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <div class="side-card">
       <p class="eyebrow">Local demo</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
       <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
     </div>
   </aside>
@@ -49,14 +54,14 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
   <main id="main" class="main" tabindex="-1">
     <header class="topbar">
       <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
-      <div class="mobile-brand"><img decoding="async" data-rishu-img src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
+      <div class="mobile-brand"><img decoding="async" data-rishu-logo src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
       <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
         <span class="pill"><span class="pulse"></span> On-device demo</span>
         <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
-        <button type="button" class="icon-circle" id="giftBtn" aria-label="Rishu plans and gifts"><span data-icon="gift"></span></button>
+        <button type="button" class="icon-circle" id="giftBtn" aria-label="Daily gift from Rishu"><span data-icon="gift"></span></button>
       </div>
     </header>
 
@@ -91,7 +96,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
         <form class="composer" id="composer">
           <label class="sr" for="chatInput">Message Rishu</label>
-          <input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message Rishu… try “remind me at 7pm”">
+          <input id="chatInput" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Message Rishu… try “remind me at 7pm”">
           <button class="btn ghost icon-only" type="button" id="voiceNoteBtn" aria-label="Send a voice note" title="Voice note"><span data-icon="mic"></span></button>
           <button class="btn ghost icon-only" type="button" id="attachBtn" aria-label="Attach a file" title="Attach"><span data-icon="plus"></span></button>
           <input type="file" id="attachInput" hidden>
@@ -297,7 +302,8 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted" id="billingNote">Preview only on web — Plus and Pro subscribe through Google Play Billing in the Android app (UPI and other Play payment methods in India). No payment is taken here, and there is no demo upgrade.</p>
+        <p class="muted small">Google Play subscription: Preview only on web — web-la UPI route dhaan (keezha). Android app-la Play Billing.</p>
+        <p class="muted" id="billingNote">Web-la UPI pay pannalam (FamApp email auto-verification); Android app-la Google Play Billing. Prices shown are India prices.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
@@ -305,6 +311,57 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
         <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
       </article>
       <div class="plans-grid" id="plansGrid"></div>
+      
+<!-- ===== Login / Signup (rishu) ===== -->
+<div id="rishuAuth" style="background:linear-gradient(150deg,#2a2350,#4a3f8f);color:#f4f1ff;border-radius:28px;padding:20px;margin:16px 0;border:2px solid #a98fe0">
+<h2 style="margin:0 0 4px">👽 Rishu Account — Login / Signup</h2>
+<p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Unga account — Plus/Pro payment + access code unga registered email-ku tied. Free caps apdiye irukkum.<br>Account indha device-laye save aagum (local-only, backend innum illa). Registered email/phone dhaan payment, access code, certificate-ku tied.</p>
+<div id="rishuAuthStatus" style="font-weight:800;margin-bottom:10px"></div>
+<div id="rishuAuthForms">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button type="button" data-atab="login" style="padding:9px 16px;border-radius:99px;border:2px solid #a98fe0;background:#ffd98a;color:#2a2350;font-weight:900;cursor:pointer">Login</button>
+<button type="button" data-atab="signup" style="padding:9px 16px;border-radius:99px;border:2px solid #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Signup</button>
+<button type="button" id="rishuGuest" style="padding:9px 16px;border-radius:99px;border:2px dashed #a98fe0;background:transparent;color:#f4f1ff;font-weight:900;cursor:pointer">Guest / Demo →</button>
+</div>
+<form data-aform="login">
+<label style="display:block;font-weight:800;margin:8px 0 4px">Email or phone<input name="id" type="text" inputmode="email" autocomplete="username" required placeholder="you@example.com / 9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Password<input name="pw" type="password" autocomplete="current-password" required placeholder="Password" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<button style="margin-top:12px;padding:13px 22px;border:0;border-radius:99px;background:#ffd98a;color:#2a2350;font-weight:950;cursor:pointer">Login →</button>
+</form>
+<form data-aform="signup" style="display:none">
+<label style="display:block;font-weight:800;margin:8px 0 4px">Name<input name="name" autocomplete="name" maxlength="80" required placeholder="Unga peru" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Phone (Indian mobile)<input name="phone" autocomplete="tel" required inputmode="tel" maxlength="13" placeholder="9876543210" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<label style="display:block;font-weight:800;margin:8px 0 4px">Password (min 6)<input name="pw" type="password" autocomplete="new-password" required minlength="6" placeholder="Password create pannunga" style="width:100%;padding:12px;border-radius:12px;border:1px solid #a98fe0;margin-top:4px"></label>
+<button style="margin-top:12px;padding:13px 22px;border:0;border-radius:99px;background:#ffd98a;color:#2a2350;font-weight:950;cursor:pointer">Signup →</button>
+</form>
+<p id="rishuAuthMsg" role="status" aria-live="polite" style="font-weight:800;margin-top:12px"></p>
+</div></div>
+
+      <article class="card glass autopay" id="autopayCard">
+        <p class="eyebrow">Automatic payment confirmation → access</p>
+        <h3>Pay pannunga, Plus/Pro automatic-aa unlock aagum</h3>
+        <ol class="autopay-steps">
+          <li><strong>Free</strong> — 30 messages/month hard cap, no overage charge ever.</li>
+          <li><strong>Payment</strong> — Plus ₹299.xx / Pro ₹699.xx exact unique amount UPI-la 9047070597@fam-ku (India price; Android app-la Play exact local price kaattum).</li>
+          <li><strong>Confirmation automatic</strong> — email + UTR submit panni Email order record anuppunga; FamApp alert exact amount + UTR match aana (~5 min) access code registered email-ku pogum.</li>
+          <li><strong>Access automatic</strong> — emailed code paste panna Plus/Pro unlock. Owner thoongunaalum work aagum. UTR mattum submit panna unlock aagaadhu.</li>
+        </ol>
+        <p class="muted small" id="autopayStatus" role="status" aria-live="polite"></p>
+        <div class="autopay-form">
+          <label>Registered email ID<input id="autopayEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <label>Plan<select id="autopayPlan"><option value="plus">Plus — ₹299/month</option><option value="pro">Pro — ₹699/month</option></select></label>
+          <button type="button" class="btn primary" id="autopayPay">Exact amount QR kaattu →</button>
+        </div>
+        <p class="muted small" id="autopayResult" role="status" aria-live="polite"></p>
+        <div class="autopay-form">
+          <label>Email ID<input id="autopayCodeEmail" type="email" placeholder="Registered email" autocomplete="email"></label>
+          <label>Access code<input id="autopayCode" placeholder="Paste emailed access code" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <button type="button" class="btn ghost" id="autopayUnlock">Code potta access unlock</button>
+        </div>
+        <p class="muted small" id="autopayCodeResult" role="status" aria-live="polite"></p>
+        <p class="muted small">Yearly plan web UPI-la innum illa — monthly dhaan; yearly Android Play Billing-la. Honest note: web UPI payment FamApp email alert vechu automatic-aa verify aagum — Email order record anuppina dhaan check nadakkum (WhatsApp backup mattum). Screenshot proof accept illa. Android app-la Google Play Billing dhaan.</p>
+      </article>
       <p class="muted small center">Auto-renew until cancelled in Google Play · access till period end · memory never deleted on downgrade · fair-use limits apply to unlimited features · Free hard cap, no overage charge ever</p>
     </section>
 
@@ -337,7 +394,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
             <button class="btn ghost small" data-accessory="sunglasses" aria-pressed="false">🕶️ Sunglasses</button>
             <button class="btn ghost small" data-accessory="cap" aria-pressed="false">🧢 Cap</button>
             <button class="btn ghost small" data-accessory="headphones" aria-pressed="false">🎧 Headphones</button></div>
-          <p class="muted small">Provider status: <strong>Local simulation</strong> — no model or account is connected in this standalone demo.</p></article>
+          <p class="muted small">Provider status: <strong id="llmStatus">Local replies (₹0)</strong> — set your free backend URL in Connectors to enable free-tier Gemini/Groq/OpenRouter chat; no key = local, never paid.</p></article>
         <article class="card glass"><p class="eyebrow">Appearance</p><h3>Warm light or cozy dark</h3>
           <p class="muted">Rishu starts in a cozy dark theme. Switch anytime — your choice is remembered on this device.</p>
           <div class="row"><button type="button" class="btn ghost" data-theme-set="light">☀️ Light</button>
@@ -358,17 +415,17 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <label class="switch-row"><span>Voice input</span><input type="checkbox" id="voiceToggle" checked></label>
           <div class="row"><button class="btn ghost" id="exportBtn">Export my data</button><button class="btn danger" id="resetBtn">Delete all my data</button>
           <a class="btn ghost" href="privacy.html">Privacy policy</a></div>
-          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.1</span> · <a href="privacy.html">Privacy</a></p></article>
+          <p class="muted small">About Rishu · Version <span data-rishu-version>1.0.0-rc.4</span> · <a href="privacy.html">Privacy</a></p></article>
       </div>
     </section>
 
-    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.1</span></p></footer>
+    <footer><p>Rishu standalone demo · Original character &amp; interface · Sample data only · Core works offline after first load (3D character needs network first time) · <a href="privacy.html">Privacy policy</a> · Version <span data-rishu-version>1.0.0-rc.4</span> · © 2026 Tech Career Studio. Product of Tech Career Studio.</p></footer>
   </main>
 </div>
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="" width="44" height="44">
+  <div class="drawer-head"><img decoding="async" loading="lazy" data-rishu-logo src="character.svg" alt="" width="44" height="44">
     <div><strong>Rishu</strong><small>Your personal AI companion</small></div>
     <button type="button" class="icon-circle" id="drawerClose" aria-label="Close menu"><span data-icon="close"></span></button></div>
   <p class="drawer-group">Tabs</p>
@@ -381,6 +438,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
     <button type="button" data-view="do"><span class="nav-ico" data-icon="wand"></span>Do anything</button>
     <button type="button" data-view="memory"><span class="nav-ico" data-icon="brain"></span>Memory</button>
     <button type="button" data-view="plans"><span class="nav-ico" data-icon="crown"></span>Plans</button>
+    <button type="button" data-account><span class="nav-ico" data-icon="sparkles"></span>Account / Login</button>
   </nav>
   <p class="drawer-group">Side chats</p>
   <nav class="drawer-nav" id="sideChats">
@@ -396,7 +454,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </aside>
 <nav class="bottom-nav" id="bottomNav" aria-label="Views"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="188" class="sk-img"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+<div class="skeleton" id="skeleton" aria-hidden="true"><img decoding="async" data-rishu-img src="character.svg" alt="" width="150" height="150" class="sk-img"><p class="sk-label">Rishu varaan…</p><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
 <div class="overlay" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="sheet glass">
     <div class="stage-slot onboarding-slot" id="obStageSlot"><img decoding="async" loading="lazy" data-rishu-img src="character.svg" alt="Rishu character" width="110" height="110"></div>
@@ -458,8 +516,12 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <script src="language.js" defer></script>
 <script src="presence.js" defer></script>
 <script src="billing.js" defer></script>
+<script src="brain.js" defer></script>
 <script src="app.js" defer></script>
 <script src="parity.js" defer></script>
 <script src="workflows.js" defer></script>
+<script src="upgrade.js" defer></script>
+<script src="auth.js" defer></script>
+<script src="autopay.js" defer></script>
 </body>
 </html>

@@ -99,8 +99,30 @@ drawer.addEventListener("click",e=>{if(e.target.closest("[data-view],[data-open-
   if(sc){setDrawer(false);showView("chat");sendMessage("Open side chat: "+sc.dataset.sideChat)}});
 $("#newChatBtn")?.addEventListener("click",()=>{setDrawer(false);showView("chat");
   state.messages=[{id:uid(),from:"rishu",text:"New chat. Enna pannalaam da?"}];save();renderMessages()});
-$("#callBtn")?.addEventListener("click",()=>showView("voice"));
-$("#giftBtn")?.addEventListener("click",()=>showView("plans"));
+function personalizeGreeting(){const nm=state.userName||(()=>{try{return localStorage.getItem("rishu-user-name")||""}catch{return""}})();
+  const g=$("#greeting");if(g)g.textContent=nm?`Vanakkam ${nm}. Innaiku enna pannalam?`:"Vanakkam. Innaiku enna pannalam?";
+  const mp=$("#mobilePresence");if(mp&&nm)mp.textContent=`${nm} kooda irukken`}
+$("#callBtn")?.addEventListener("click",()=>{showView("voice");
+  const nm=state.userName||"";const greet=nm?`Vanakkam ${nm}, naan Rishu. Pesunga, naan kekuren.`:"Vanakkam, naan Rishu. Pesunga, naan kekuren.";
+  const vs=$("#voiceStatus");
+  if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){
+    if(vs)vs.textContent=greet+" Indha browser-la voice recognition illa — keezha type pannunga, naan reply pandren.";
+    speakReply(greet);$("#voiceInput")?.focus();return}
+  if(vs)vs.textContent=greet+" Mic permission ketta Allow pannunga.";
+  speakReply(greet);setTimeout(()=>{if(!listening)$("#micBtn")?.click()},900)});
+$("#giftBtn")?.addEventListener("click",()=>{
+  showView("chat");const today=localDay(new Date());let gift={};
+  try{gift=JSON.parse(localStorage.getItem("rishu-gift")||"{}")}catch{}
+  const quotes=["Slow-aa ponaalum, nikkama pona dhaan win.","Neenga ninaichadha vida neenga strong.","Chinna step daily, periya result oru naal.","Sirippu dhaan best medicine.","Try pandradhu dhaan first win."];
+  const q=quotes[[...today].reduce((a,c)=>a+c.charCodeAt(0),0)%quotes.length];
+  const nm=state.userName?" "+state.userName:"";
+  if(gift.day===today){addMessage("rishu",`Innaiku gift already eduthuteenga${nm}. Balance: ${gift.coins||0} Rishu coins. Innaiku vaarthai: "${q}" Naalaikku pudhu gift varum, wait pannunga.`);
+    toast(`🎁 ${gift.coins||0} Rishu coins`);return}
+  const won=10+([...today].reduce((a,c)=>a+c.charCodeAt(0),0)%41);
+  gift={day:today,coins:(gift.coins||0)+won,streak:(gift.streak||0)+1};
+  try{localStorage.setItem("rishu-gift",JSON.stringify(gift))}catch{}
+  addMessage("rishu",`Surprise${nm}! Innaiku gift: ${won} Rishu coins. Total balance: ${gift.coins} coins. Streak: ${gift.streak} naal. Innaiku vaarthai: "${q}" Naalaikkum vaanga, pudhu gift irukkum.`);
+  toast(`🎁 +${won} Rishu coins`)});
 if(state.feedAck)$("#feedInstructions").hidden=true;
 $("#feedGotItBtn")?.addEventListener("click",()=>{$("#feedInstructions").hidden=true;state.feedAck=true;save();toast("Feed instructions saved")});
 $("#feedEditBtn")?.addEventListener("click",()=>{const i=$("#feedPrompt");i?.focus();i?.scrollIntoView({block:"center"})});
@@ -237,7 +259,7 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
 
 /* Chat */
 function renderMessages(){if(!state.messages.length){
-  $("#messages").innerHTML=`<div class="chat-empty"><span class="presence-avatar rishu-char"><img src="${window.RISHU_IMG||"character.svg"}" alt="Rishu waving hello" width="132" height="132">${window.RishuPresence?RishuPresence.propsHTML():""}</span><strong>Vanakkam! Naan Rishu</strong><p>Video, image, search, writing, plan — enna venum sollunga, naan seiren.</p></div>`;return}
+  $("#messages").innerHTML=`<div class="chat-empty"><span class="presence-avatar rishu-char"><img src="${window.RISHU_IMG||"character.svg"}" alt="Rishu waving hello" width="132" height="132">${window.RishuPresence?RishuPresence.propsHTML():""}</span><strong>Vanakkam${state.userName?" "+esc(state.userName):""}! Naan Rishu</strong><p>Pesalam vaanga — eppadi irukeenga nu sollunga, illa enna help venum nu sollunga, naan seiren.</p></div>`;return}
   $("#messages").innerHTML=state.messages.map(m=>{
   if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${esc(m.id)}">Approve demo action</button><button class="btn ghost" data-decline="${esc(m.id)}">Not now</button></div></div>`;
   return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}" data-mid="${esc(m.id||"")}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
@@ -266,6 +288,9 @@ function replyFor(text,lang){
     return L.plan+"\n1. "+(open[0]||L.quick[0])+"\n2. "+L.planSteps[0]+"\n3. "+L.planSteps[1]}
   if(/goal|இலக்க|लक्ष्य|lakshya|లక్ష్య|ലക്ഷ്യ|ಗುರಿ|লক্ষ্য|ध्येय|લક્ષ્ય|ਟੀਚਾ|ہدف|meta|objectif|هدف/.test(t))return L.goal;
   if(/send|message|email|book|buy|external|action|அனுப்ப|भेज|bhejo|పంప|അയക്ക|ಕಳುಹಿಸ|পাঠাও|पाठवा|મોકલ|ਭੇਜ|بھیجو|envía|envia|envoie|أرسل/.test(t))return "__APPROVAL__";
+  if(window.RishuBrain){const b=RishuBrain.reply(text,{name:state.userName,
+    saveName:n=>{state.userName=n;try{localStorage.setItem("rishu-user-name",n)}catch{}save();personalizeGreeting()}});
+    if(b)return b}
   /* Conversational brain: talk like a friend first (Tanglish-first),
      task/reminder/memory menu only when actually asked above. */
   const capName=n=>n.trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
@@ -625,7 +650,7 @@ syncOutfitButtons();
 document.addEventListener("rishu:3d-ready",()=>{
   if(window.Rishu3D){Rishu3D.setOutfit(state.outfit||"navy");syncOutfitButtons()}});
 
-applySettings();renderAll();save();
+applySettings();renderAll();personalizeGreeting();save();
 /* Bridge for workflows.js: mutate live state instead of writing
    localStorage behind the app's back (which the next save overwrote). */
 window.RishuState={
