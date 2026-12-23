@@ -134,7 +134,7 @@ document.addEventListener("click",e=>{
     const media=lt.dataset.libTab==="media";
     $("#mediaGrid").hidden=!media;$("#libraryList").hidden=media;$("#libraryForm").hidden=media}
 });
-$("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
+if($("#exploreGrid"))$("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color};animation-delay:${i*35}ms">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 $("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
@@ -239,7 +239,7 @@ function fillLanguageSelect(sel,includeAuto){if(!sel||!window.RishuLang)return;
 function applyLanguage(){const L=langStrings(),code=currentLang();
   if(!L.greeting)return;
   $("#greeting").textContent=L.greeting;
-  $("#heroTitle").textContent=L.hero;
+  if($("#heroTitle"))$("#heroTitle").textContent=L.hero;
   const ci=$("#chatInput");if(ci)ci.placeholder=L.placeholder;
   document.documentElement.lang=L.bcp47;document.documentElement.dir=L.dir||"ltr";
   const sel=$("#languageSelect");
@@ -249,7 +249,7 @@ function applyLanguage(){const L=langStrings(),code=currentLang();
   if(note)note.textContent=state.settings.languageMode==="auto"
     ?`Auto: replying in ${L.native} — speak or type in any language and Rishu follows.`
     :`Fixed: replying in ${L.native}. Switch to Auto to follow your language.`;
-  $("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
+  if($("#quickPrompts"))$("#quickPrompts").innerHTML=L.quick.map(q=>`<button type="button" data-prompt="${esc(q)}">${esc(q)}</button>`).join("");
   $$("#nav [data-view],#bottomNav [data-view],#drawerTabs [data-view]").forEach(b=>{const label=L.nav&&L.nav[b.dataset.view];if(!label)return;
     const nodes=[...b.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
     if(nodes.length)nodes[nodes.length-1].textContent=label});
@@ -262,7 +262,7 @@ function renderMessages(){if(!state.messages.length){
   $("#messages").innerHTML=`<div class="chat-empty"><span class="presence-avatar rishu-char"><img src="${window.RISHU_IMG||"character.svg"}" alt="Rishu waving hello" width="132" height="132">${window.RishuPresence?RishuPresence.propsHTML():""}</span><strong>Vanakkam${state.userName?" "+esc(state.userName):""}! Naan Rishu</strong><p>Pesalam vaanga — eppadi irukeenga nu sollunga, illa enna help venum nu sollunga, naan seiren.</p></div>`;return}
   $("#messages").innerHTML=state.messages.map(m=>{
   if(m.approval)return `<div class="msg rishu approval"><small>Rishu · approval needed</small>${esc(m.text)}<div class="row"><button class="btn primary" data-approve="${esc(m.id)}">Approve demo action</button><button class="btn ghost" data-decline="${esc(m.id)}">Not now</button></div></div>`;
-  return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}" data-mid="${esc(m.id||"")}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${esc(m.text)}</div>`}).join("");
+  const att=m.att?`<div class="att">${m.att.preview&&m.att.kind==="image"?`<img src="${m.att.preview}" alt="Attached image">`:m.att.preview&&m.att.kind==="video"?`<video src="${m.att.preview}" controls playsinline></video>`:""}<span>📎 ${esc(m.att.name)} · ${esc(m.att.type||m.att.kind)} · ${esc(m.att.sizeText||"")}</span></div>`:"";return `<div class="msg ${m.from==="user"?"user":"rishu"}${m.sample?" sample":""}" data-mid="${esc(m.id||"")}"><small>${m.from==="rishu"?"Rishu":"You"}${m.sample?" · sample":""}</small>${att}${esc(m.text)}</div>`}).join("");
   const box=$("#messages");box.scrollTop=box.scrollHeight}
 function addMessage(from,text,extra={}){state.messages.push({id:uid(),from,text,...extra});state.messages=state.messages.slice(-60);save();renderMessages()}
 const MEMORY_CAPS={free:50,plus:5000,pro:null};
@@ -366,7 +366,7 @@ function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if
     if(reply==="__APPROVAL__"&&!state.settings.approval){addMessage("rishu",L.approved);if(liveTask)liveTask.done("Done ✓")}
     else if(reply==="__APPROVAL__"){addMessage("rishu",L.approval,{approval:true});
       if(liveTask)liveTask.approval("Needs approval")}
-    else{const shown=window.RishuPersonality?RishuPersonality.apply(reply):reply;addMessage("rishu",shown);if(lastInputVoice)speakReply(shown,lang);
+    else{let shown=window.RishuPersonality?RishuPersonality.apply(reply):reply;shown=shortReply(shown);addMessage("rishu",shown);if(lastInputVoice)speakReply(shown,lang);
       if(liveTask)liveTask.done("Done ✓")}
     const talkMs=Math.min(4200,900+String(reply).length*14);
     setTimeout(()=>{if(reply==="__APPROVAL__")return;
@@ -682,3 +682,34 @@ window.RishuState={
 document.addEventListener("click",e=>{const n=e.target.closest("[data-settings-note]");
   if(n)toast(n.dataset.settingsNote+" — managed on this device in the demo; full controls arrive with the connected app")});
 document.addEventListener("rishu:library-add",e=>{});
+
+function shortReply(s){s=String(s||"").trim();if(s.length<=170)return s;
+ const parts=s.match(/[^.!?]+[.!?]+/g)||[s];let out="";
+ for(const p of parts){if((out+p).length>170)break;out+=p}
+ return (out.trim()||s.slice(0,167).trim()+"…")}
+/* Attach: image / camera / file / video */
+(function(){const btn=$("#attachBtn"),input=$("#attachInput");if(!btn||!input)return;
+ const menu=document.createElement("div");menu.className="attach-menu";menu.hidden=true;
+ menu.innerHTML=[["image","🖼️ Image"],["camera","📷 Camera"],["file","📁 File"],["video","🎥 Video"]]
+  .map(x=>`<button type="button" data-att="${x[0]}">${x[1]}</button>`).join("");
+ document.body.appendChild(menu);
+ btn.addEventListener("click",e=>{e.stopPropagation();const r=btn.getBoundingClientRect();
+  menu.style.left=Math.max(8,r.left-10)+"px";menu.style.bottom=(innerHeight-r.top+8)+"px";menu.hidden=!menu.hidden});
+ document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.hidden=true});
+ menu.addEventListener("click",e=>{const b=e.target.closest("[data-att]");if(!b)return;menu.hidden=true;
+  const k=b.dataset.att;input.removeAttribute("capture");
+  input.accept=k==="image"||k==="camera"?"image/*":k==="video"?"video/*":"*/*";
+  if(k==="camera")input.setAttribute("capture","environment");
+  input.dataset.kind=k==="camera"?"image":k;input.click()});
+ input.addEventListener("change",()=>{const f=input.files&&input.files[0];input.value="";if(!f)return;
+  const kind=f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":"file";
+  const sizeText=f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f.size/1024))+" KB";
+  const done=preview=>{addMessage("user","",{att:{name:f.name,type:f.type||kind,sizeText,kind,preview:preview||""}});
+   setTimeout(()=>addMessage("rishu",shortReply(
+    kind==="image"?`Photo paathuten da — ${f.name} (${sizeText}). Preview mela iruku. Enna pannanum, sollu?`:
+    kind==="video"?`Video vandhuduchu da — ${f.name} (${sizeText}). Play panni paakalam. Enna pannanum?`:
+    `File vandhuduchu da — ${f.name} (${sizeText}). Enna pannanum, sollu?`)),450)};
+  if((kind==="image"&&f.size<1500000)||(kind==="video"&&f.size<8000000)){
+   const r=new FileReader();r.onload=()=>done(r.result);r.onerror=()=>done("");r.readAsDataURL(f)}
+  else done(kind==="video"?URL.createObjectURL(f):"")});
+})();
