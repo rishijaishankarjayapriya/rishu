@@ -102,7 +102,7 @@ try{
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload, daa.</p></noscript>
+<noscript><p style="padding:16px;text-align:center;font-weight:700">Rishu needs JavaScript enabled — enable it and reload.</p></noscript>
 <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline — Rishu still works on this device. Changes are saved locally.</div>
 <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -131,7 +131,7 @@ try{
     <header class="topbar">
       <button type="button" class="icon-circle" id="drawerBtn" aria-label="Open menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
       <div class="mobile-brand"><img decoding="async" data-rishu-logo src="character.svg" alt="" width="44" height="44"><strong>Rishu</strong><small class="status-pill" id="mobilePresence">Here with you</small></div>
-      <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Vanakkam. What shall we do today?</h2></div>
+      <div class="top-copy"><p class="eyebrow" id="dateLine"></p><h2 id="greeting">Hello. What shall we do today?</h2></div>
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
@@ -169,7 +169,7 @@ try{
           <button class="btn ghost" data-prompt="Plan my day in three simple steps">Ask Rishu to plan my day</button></article>
       </div>
       <div class="grid two">
-        <article class="card glass"><p class="eyebrow">Daily check-in</p><h3>Epdi irukkeenga?</h3>
+        <article class="card glass"><p class="eyebrow">Daily check-in</p><h3>How are you?</h3>
           <div class="row" id="moodRow">
             <button class="btn ghost" data-mood="great">😄 Great</button>
             <button class="btn ghost" data-mood="okay">🙂 Okay</button>
@@ -192,7 +192,7 @@ try{
         <p class="muted">Family, friends, mentors — with the little details that matter.</p>
         <form class="inline-form wrap" id="personForm">
           <input id="personName" placeholder="Name" aria-label="Person name">
-          <input id="personRelation" placeholder="Relation — e.g. amma, mentor" aria-label="Relation">
+          <input id="personRelation" placeholder="Relation — e.g. mother, mentor" aria-label="Relation">
           <input id="personNote" placeholder="Note — e.g. call Sundays" aria-label="Note">
           <button class="btn primary">Remember person</button></form>
         <ul class="list" id="peopleList"></ul></article>
@@ -282,7 +282,7 @@ try{
     <!-- CONNECTORS -->
     <section class="view" id="view-connect" aria-labelledby="tab-connect">
       <article class="card glass"><p class="eyebrow">Connectors</p><h3>Your apps, with permission</h3>
-        <p class="muted">Only real links dhaan inga. Tap panna andha app/site open aagum — Rishu unga password paakaadhu, account access-um illa.</p>
+        <p class="muted">Only real links here. Tap one to open that app/site — Rishu never sees your password and has no account access.</p>
         <span class="pill" id="connectorCount" role="status"></span></article>
       <div class="grid two" id="connectorGrid"></div>
       <article class="card glass"><p class="eyebrow">Approvals</p><h3>Waiting for your yes</h3>
@@ -328,8 +328,8 @@ try{
       <article class="card glass paywall-head">
         <img decoding="async" data-rishu-img src="character.svg" alt="Rishu alien companion" width="120" height="150" class="paywall-img" loading="lazy">
         <p class="eyebrow">Rishu Plans</p><h3>Choose how far Rishu goes with you</h3>
-        <p class="muted small">Google Play subscription: Preview only on web — web-la UPI route dhaan (keezha). Android app-la Play Billing.</p>
-        <p class="muted" id="billingNote">Web-la UPI pay pannalam (FamApp email auto-verification); Android app-la Google Play Billing. Prices shown are India prices.</p>
+        <p class="muted small">Google Play subscription: Preview only on web — use the UPI route below on web. Android app uses Play Billing.</p>
+        <p class="muted" id="billingNote">Pay by UPI on web (FamApp email auto-verification); Android app uses Google Play Billing. Prices shown are India prices.</p>
         <div class="billing-toggle" role="group" aria-label="Billing period">
           <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">save up to 30%</span></button>
@@ -1020,16 +1020,16 @@ function balance(){try{return (JSON.parse(ls("rishu-gift")||"{}").coins)||0;}cat
 function norm(c){return String(c||"").trim().toUpperCase();}
 function redeem(code){
  code=norm(code);var s=state();s.redeemed=s.redeemed||{};
- if(!/^RISHU-[A-Z0-9]{6}$/.test(code))return {ok:false,msg:"Correct referral code podunga."};
- if(code===myCode())return {ok:false,msg:"Own code use panna mudiyadhu."};
+ if(!/^RISHU-[A-Z0-9]{6}$/.test(code))return {ok:false,msg:"Please enter a correct referral code."};
+ if(code===myCode())return {ok:false,msg:"You cannot use your own code."};
  if(s.redeemed[code]||s.redeemedAny)return {ok:false,msg:"Referral bonus already eduthuteenga (once only)."};
  var bal=addCoins(10);s.redeemed[code]=Date.now();s.redeemedAny=code;
  s.myClaim="CLAIM-"+hash(code+identity());save(s);
- return {ok:true,msg:"+10 coins! Balance "+bal+". Friend-ku indha claim code anupunga: "+s.myClaim+" — avanga enter panna avangalukum +10.",claim:s.myClaim,balance:bal};}
+ return {ok:true,msg:"+10 coins! Balance "+bal+". Send this claim code to your friend: "+s.myClaim+" — when they enter it, they also get +10.",claim:s.myClaim,balance:bal};}
 function redeemClaim(claim){
  claim=norm(claim);var s=state();s.claims=s.claims||{};
- if(!/^CLAIM-[A-Z0-9]{6}$/.test(claim))return {ok:false,msg:"Correct claim code podunga."};
- if(s.claims[claim])return {ok:false,msg:"Indha claim already use aayiduchu."};
+ if(!/^CLAIM-[A-Z0-9]{6}$/.test(claim))return {ok:false,msg:"Please enter a correct claim code."};
+ if(s.claims[claim])return {ok:false,msg:"This claim has already been used."};
  var bal=addCoins(10);s.claims[claim]=Date.now();save(s);
  return {ok:true,msg:"+10 referral coins! Balance "+bal,balance:bal};}
 window.RishuReferral={myCode:myCode,redeem:redeem,redeemClaim:redeemClaim,balance:balance};
@@ -1040,7 +1040,7 @@ function render(){
  if(!box){box=document.createElement("div");box.id="rishu-referral";
   var edit=document.getElementById("tcs-pm-edit");if(edit)menu.insertBefore(box,edit);else menu.appendChild(box);}
  var s=state();
- box.innerHTML='<h3>🎁 Refer & earn</h3><p>Friend join panna rendu perukum <b>+10 coins</b> (once).</p>'+
+ box.innerHTML='<h3>🎁 Refer & earn</h3><p>When your friend joins, you both get <b>+10 coins</b> (once).</p>'+
  '<div class="code">'+myCode()+'</div><p>Balance: <b>'+balance()+' coins</b></p>'+
  '<button type="button" id="ref-share">Share invite link</button>'+
  '<input id="ref-code" placeholder="Friend referral code" autocomplete="off">'+
@@ -1048,9 +1048,9 @@ function render(){
  '<input id="ref-claim" placeholder="Friend claim code (referrer)" autocomplete="off">'+
  '<button type="button" class="alt" id="ref-claim-btn">Redeem claim · +10 coins</button>'+
  (s.myClaim?'<p>Your claim code: <b>'+s.myClaim+'</b></p>':'')+
- '<p id="ref-msg" role="status"></p><p>Note: coins unga account/device-la sync aagum. Friend credit claim code vazhiya dhaan confirm aagum.</p>';
+ '<p id="ref-msg" role="status"></p><p>Note: coins sync to your account/device. Friend credit is confirmed through the claim code.</p>';
  document.getElementById("ref-share").onclick=function(){
-  var text="Rishu join pannunga! En referral code: "+myCode()+" "+shareLink();
+  var text="Join Rishu! My referral code: "+myCode()+" "+shareLink();
   if(navigator.share)navigator.share({title:"Rishu invite",text:text,url:shareLink()}).catch(function(){});
   else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){msg("Invite link copied!");});
   else msg(shareLink());};
