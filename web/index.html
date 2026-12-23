@@ -136,7 +136,7 @@ try{
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <div class="quick" id="quickPrompts"></div><div class="lang-row"><label>🌐 <select id="languageSelect" aria-label="Language (48)"></select></label><span id="detectedLanguageNote" class="muted small"></span></div>
+        <div class="quick" id="quickPrompts"></div><div class="lang-row"><label>🌐 Language <select id="languageSelect" aria-label="Language (48)"></select></label><span id="detectedLanguageNote" class="muted small"></span></div>
       </div>
 
     </section>
@@ -857,13 +857,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 body{padding-bottom:0!important}
 @media(max-width:860px){
  .shell{padding:0 12px calc(10px + env(safe-area-inset-bottom))!important}
- .topbar{padding-left:0!important;padding-right:56px!important;margin:0 -12px!important;padding-inline:2px 56px!important;grid-template-columns:52px 1fr auto!important;min-height:calc(76px + env(safe-area-inset-top))}
+ .topbar{padding-left:0!important;padding-right:4px!important;margin:0 -12px!important;padding-inline:2px 4px!important;grid-template-columns:52px 1fr auto!important;min-height:calc(76px + env(safe-area-inset-top))}
  #drawerBtn{width:52px!important;height:52px!important;justify-self:start}
  #drawerBtn .ric{width:28px;height:28px}
  .top-actions{display:flex;gap:2px;align-items:center}
  #callBtn,#giftBtn{width:52px!important;height:52px!important}
  #callBtn .ric,#giftBtn .ric{width:27px;height:27px}
- #tcs-profile-btn{top:calc(14px + env(safe-area-inset-top,0px))!important;right:8px!important}
+ #tcs-profile-btn{top:calc(14px + env(safe-area-inset-top,0px))!important;right:112px!important}.top-actions{margin-left:auto!important;justify-self:end}
  .mobile-brand img{width:40px;height:40px}
  #view-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
  #view-chat .chat{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:4px 0 0}
@@ -879,7 +879,7 @@ body{padding-bottom:0!important}
  #view-chat .typing{order:2}#view-chat .quick{order:3}
  #view-chat .composer{order:4;position:sticky;bottom:8px;margin-top:auto}
 }
-.lang-row{display:flex;gap:10px;align-items:center;order:3;margin:2px 0 6px}
+.lang-row{display:flex;gap:10px;align-items:center;order:3;margin:2px 0 6px;color:var(--text);font-weight:650}.lang-row select{color:var(--text)!important;background:var(--surface2)!important;min-width:150px}
 .lang-row select{min-height:40px;border-radius:999px;padding:6px 12px;background:var(--surface2);color:var(--text);border:1px solid var(--line2);font:inherit;font-weight:650;max-width:62vw}
 </style>
 </body>

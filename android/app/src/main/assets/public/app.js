@@ -83,20 +83,20 @@ function buildNav(el){let group="";el.innerHTML=VIEWS.map(v=>{
 buildNav($("#nav"));
 /* Mobile: five clear tabs; More opens every remaining section */
 const BOTTOM=["chat","feed","ideas","goals","library"];
-$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
+if($("#bottomNav"))$("#bottomNav").innerHTML=BOTTOM.map(id=>viewBtn(VIEWS.find(v=>v[0]===id),"btab")).join("")+
   `<button type="button" id="moreBtn" aria-label="More sections"><span class="nav-ico" aria-hidden="true">${RishuIcon("sparkles")}</span>More</button>`;
-$("#moreBtn").addEventListener("click",()=>{const ms=$("#moreSheet");ms.hidden=false;$("#moreClose").focus()});
-$("#drawerTabs").innerHTML=[["chat","Main chat"],["feed","Feed"],["ideas","Ideas"],["goals","Goals"],["library","Library"]]
+ $("#moreBtn")?.addEventListener("click",()=>{const ms=$("#moreSheet");ms.hidden=false;$("#moreClose").focus()});
+if($("#drawerTabs"))$("#drawerTabs").innerHTML=[["chat","Main chat"],["feed","Feed"],["ideas","Ideas"],["goals","Goals"],["library","Library"]]
   .map(([id,label])=>{const v=VIEWS.find(x=>x[0]===id);
     return `<button type="button" data-view="${id}"><span class="nav-ico" aria-hidden="true">${RishuIcon(v[1])}</span>${label}</button>`}).join("");
 const drawer=$("#drawer"),drawerScrim=$("#drawerScrim");
-function setDrawer(open){drawer.hidden=!open;drawerScrim.hidden=!open;
+function setDrawer(open){if(!drawer){document.getElementById("tcs-profile-btn")?.click();return}drawer.hidden=!open;if(drawerScrim)drawerScrim.hidden=!open;
   document.body.classList.toggle("drawer-open",open);
   if(open)$("#drawerClose").focus();else $("#drawerBtn")?.focus()}
 $("#drawerBtn")?.addEventListener("click",()=>setDrawer(true));
 $("#drawerClose")?.addEventListener("click",()=>setDrawer(false));
 drawerScrim?.addEventListener("click",()=>setDrawer(false));
-drawer.addEventListener("click",e=>{if(e.target.closest("[data-view],[data-open-palette]"))setDrawer(false);
+drawer?.addEventListener("click",e=>{if(e.target.closest("[data-view],[data-open-palette]"))setDrawer(false);
   const sc=e.target.closest("[data-side-chat]");
   if(sc){setDrawer(false);showView("chat");sendMessage("Open side chat: "+sc.dataset.sideChat)}});
 $("#newChatBtn")?.addEventListener("click",()=>{setDrawer(false);showView("chat");
@@ -139,12 +139,12 @@ document.addEventListener("click",e=>{
 if($("#exploreGrid"))$("#exploreGrid").innerHTML=VIEWS.filter(v=>v[0]!=="chat").map(([id,icon,label,desc,color],i)=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color};animation-delay:${i*35}ms">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
-$("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
+if($("#moreGrid"))$("#moreGrid").innerHTML=VIEWS.map(([id,icon,label,desc,color])=>
   `<button type="button" class="tile" data-view="${id}" style="--tile-c:${color}">
    <span class="tile-ico" aria-hidden="true">${RishuIcon(icon)}</span><strong>${label}</strong><small>${desc}</small></button>`).join("");
 const moreSheet=$("#moreSheet");
-$("#moreClose").addEventListener("click",()=>{moreSheet.hidden=true;$("#drawerBtn")?.focus()});
-moreSheet.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest("[data-view]"))moreSheet.hidden=true});
+ $("#moreClose")?.addEventListener("click",()=>{moreSheet.hidden=true;$("#drawerBtn")?.focus()});
+moreSheet?.addEventListener("click",e=>{if(e.target===moreSheet||e.target.closest("[data-view]"))moreSheet.hidden=true});
 
 /* Theme: warm light default, dark toggle, persisted */
 function applyTheme(theme,persist=true){
@@ -188,25 +188,25 @@ function renderPalette(){
      <span><strong>${esc(i.label)}</strong><small>${esc(i.desc)}</small></span>
      <span class="pal-kind">${i.kind}</span></button>`).join("")
     :`<div class="palette-empty">🌱 Nothing matches “${esc(paletteInput.value)}”.<br>Try “flights”, “Gmail” or “goals”.</div>`}
-function openPalette(){lastFocus=document.activeElement;moreSheet.hidden=true;
+function openPalette(){if(!palette)return;lastFocus=document.activeElement;if(moreSheet)moreSheet.hidden=true;
   palette.hidden=false;paletteInput.value="";paletteSel=0;renderPalette();paletteInput.focus()}
-function closePalette(){palette.hidden=true;if(lastFocus)lastFocus.focus()}
+function closePalette(){if(palette)palette.hidden=true;if(lastFocus)lastFocus.focus()}
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-open-palette]")){openPalette();return}
   const item=e.target.closest("[data-pal]");
   if(item){const it=paletteItems[+item.dataset.pal];closePalette();if(it)it.act()}});
-palette.addEventListener("click",e=>{if(e.target===palette)closePalette()});
-paletteInput.addEventListener("input",()=>{paletteSel=0;renderPalette()});
-paletteInput.addEventListener("keydown",e=>{
+palette?.addEventListener("click",e=>{if(e.target===palette)closePalette()});
+paletteInput?.addEventListener("input",()=>{paletteSel=0;renderPalette()});
+paletteInput?.addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
     paletteSel=(paletteSel+(e.key==="ArrowDown"?1:-1)+paletteItems.length)%Math.max(1,paletteItems.length);
     renderPalette();paletteList.querySelector(".sel")?.scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){e.preventDefault();const it=paletteItems[paletteSel];closePalette();if(it)it.act()}});
 document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();
-    palette.hidden?openPalette():closePalette()}
-  else if(e.key==="Escape"){if(!palette.hidden)closePalette();
-    else if(!moreSheet.hidden)moreSheet.hidden=true}});
+    (!palette||palette.hidden)?openPalette():closePalette()}
+  else if(e.key==="Escape"){if(palette&&!palette.hidden)closePalette();
+    else if(moreSheet&&!moreSheet.hidden)moreSheet.hidden=true}});
 const stageHome=document.querySelector(".stage-wrap");
 function moveStage(slot){const st=$("#stage3d");if(!st)return;
   if(slot){slot.innerHTML="";slot.appendChild(st);st.classList.add("in-slot")}
@@ -390,8 +390,8 @@ function sendMessage(text,viaVoice){text=String(text||"").trim().slice(0,500);if
       .catch(()=>{clearTimeout(killer);finishChat(replyFor(text,lang))});
   }else setTimeout(()=>finishChat(replyFor(text,lang)),750);
   return true}
-$("#composer").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");if(sendMessage(i.value))i.value=""});
-$("#messages").addEventListener("click",e=>{
+$("#composer")?.addEventListener("submit",e=>{e.preventDefault();const i=$("#chatInput");if(sendMessage(i.value))i.value=""});
+$("#messages")?.addEventListener("click",e=>{
   const a=e.target.closest("[data-approve]"),d=e.target.closest("[data-decline]");if(!a&&!d)return;
   const id=(a||d).dataset.approve||(a||d).dataset.decline;
   state.messages=state.messages.filter(m=>m.id!==id);save();renderMessages();
@@ -428,9 +428,9 @@ $$("[data-add]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefau
     state.memories.unshift({id:uid(),text:value.slice(0,300)})}
   if(kind==="goals")state.goals.unshift({id:uid(),title:value,progress:0});
   input.value="";save();renderAll();toast("Saved on this device")}));
-$("#reminderForm").addEventListener("submit",e=>{e.preventDefault();const text=$("#reminderInput").value.trim();if(!text)return;
+$("#reminderForm")?.addEventListener("submit",e=>{e.preventDefault();const text=$("#reminderInput").value.trim();if(!text)return;
   state.reminders.unshift({id:uid(),text,time:$("#reminderTime").value||"19:30"});$("#reminderInput").value="";save();renderReminders();toast("Reminder saved")});
-$("#memorySearch").addEventListener("input",renderMemories);
+$("#memorySearch")?.addEventListener("input",renderMemories);
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){const t=state.tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;save();renderTasks()}});
 document.addEventListener("click",e=>{
   const del=(sel,key,label)=>{const b=e.target.closest(sel);if(!b)return b;const id=b.dataset[Object.keys(b.dataset)[0]];const idx=state[key].findIndex(x=>x.id===id);if(idx<0)return b;const item=state[key][idx];const name=item.text||item.title||label;const doDel=()=>{state[key].splice(idx,1);save();renderAll();if(window.tcsUndo)tcsUndo("Deleted "+label,()=>{state[key].splice(Math.min(idx,state[key].length),0,item);save();renderAll()});else toast("Removed")};if(window.tcsConfirmDelete)tcsConfirmDelete(label+" \u201c"+name+"\u201d",doDel);else if(confirm("Delete "+label+"?"))doDel();return b};
@@ -452,7 +452,7 @@ const VOICE_CAPS={free:600,plus:36000,pro:null};
 function voiceCapReached(){usageGate();const cap=VOICE_CAPS[state.plan]===undefined?VOICE_CAPS.free:VOICE_CAPS[state.plan];
   return cap!==null&&cap!==undefined&&(state.usage.voiceSeconds||0)>=cap}
 function setListening(on){listening=on;$("#micBtn").setAttribute("aria-pressed",String(on));$("#micBtn").setAttribute("aria-label",on?"Stop listening":"Start voice input");$("#wave").classList.toggle("live",on);setPresence(on?"listening":"idle")}
-$("#micBtn").addEventListener("click",()=>{
+$("#micBtn")?.addEventListener("click",()=>{
   if(!state.settings.voice){$("#voiceStatus").textContent=langStrings().voiceOff;return}
   if(!listening&&voiceCapReached()){$("#voiceStatus").textContent="Indha month voice limit mudinjiduchu (Free: 10 minutes). Charge illa — type pannalam, illa Plus upgrade pannunga.";return}
   if(!SR){$("#voiceStatus").textContent=langStrings().voiceNA;$("#voiceInput").focus();return}
@@ -465,7 +465,7 @@ $("#micBtn").addEventListener("click",()=>{
   recognition.onend=()=>{if(voiceStartedAt){state.usage.voiceSeconds=(state.usage.voiceSeconds||0)+Math.round((Date.now()-voiceStartedAt)/1000);voiceStartedAt=0;save()}
     setListening(false)};
   try{recognition.start();voiceStartedAt=Date.now();setListening(true);$("#voiceStatus").textContent=langStrings().listening}catch{$("#voiceStatus").textContent="Microphone couldn't start. Type below instead."}});
-$("#voiceForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;showView("chat");if(sendMessage(v,true))$("#voiceInput").value=""});
+$("#voiceForm")?.addEventListener("submit",e=>{e.preventDefault();const v=$("#voiceInput").value.trim();if(!v)return;showView("chat");if(sendMessage(v,true))$("#voiceInput").value=""});
 
 /* Settings */
 function applySettings(){const tone=$("#toneSelect");if(!tone){applyLanguage();return}
@@ -485,22 +485,22 @@ $("#obLanguageSelect")?.addEventListener("change",e=>{
 $("#toneSelect")?.addEventListener("change",e=>{state.settings.tone=e.target.value;save();toast("Tone saved")});
 [["#approvalToggle","approval"],["#memoryToggle","memory"],["#voiceToggle","voice"]].forEach(([sel,key])=>
   $(sel)?.addEventListener("change",e=>{state.settings[key]=e.target.checked;save();toast("Privacy setting saved")}));
-$("#exportBtn").addEventListener("click",()=>{let parity=null,account=null,payments=null,entitlement=null;
+$("#exportBtn")?.addEventListener("click",()=>{let parity=null,account=null,payments=null,entitlement=null;
   try{parity=JSON.parse(localStorage.getItem("rishu-parity-v1"))}catch{}
   try{const u=JSON.parse(localStorage.getItem("rishu-session"));if(u&&u.email)account={name:u.name,email:u.email,phone:u.phone}}catch{}
   try{payments=JSON.parse(localStorage.getItem("rishu-payments"))}catch{}
   try{entitlement=JSON.parse(localStorage.getItem("rishu-entitlement"))}catch{}
   const blob=new Blob([JSON.stringify({app:state,parity,account,payments,entitlement},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rishu-data.json";a.click();URL.revokeObjectURL(a.href);toast("Exported — this file contains your memories and notes, keep it private")});
-$("#resetBtn").addEventListener("click",async()=>{if(!confirm("Delete ALL Rishu data on this device? This cannot be undone."))return;
+$("#resetBtn")?.addEventListener("click",async()=>{if(!confirm("Delete ALL Rishu data on this device? This cannot be undone."))return;
   try{Object.keys(localStorage).filter(k=>k.startsWith("rishu-")).forEach(k=>localStorage.removeItem(k))}catch{}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith("rishu-")).map(k=>caches.delete(k)))}}catch{}
   alert("All Rishu data on this device has been deleted.");location.reload()});
 
 /* PWA */
 let installPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
-$("#installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn") && ($("#installBtn").hidden=false)});
+$("#installBtn")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true});
 if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 
 
@@ -625,16 +625,16 @@ function showOb(){const o=$("#onboarding");o.hidden=false;moveStage($("#obStageS
   $$("#obDots span").forEach((d,i)=>d.classList.toggle("on",i===obIndex));
   $("#obNext").textContent=obIndex===2?"Start pannalam 🔥":"Next";$("#obNext").focus()}
 function endOb(){state.onboarded=true;save();$("#onboarding").hidden=true;moveStage(null);celebrate();toast("Welcome! Sollunga, enna help venum?")}
-$("#obNext").addEventListener("click",()=>{if(obIndex<2){obIndex++;showOb()}else endOb()});
-$("#obSkip").addEventListener("click",endOb);
+$("#obNext")?.addEventListener("click",()=>{if(obIndex<2){obIndex++;showOb()}else endOb()});
+$("#obSkip")?.addEventListener("click",endOb);
 if(!state.onboarded&&!VIEWS.some(v=>v[0]===location.hash.slice(1)))setTimeout(showOb,800);
 /* Honest rating prompt: only after real positive use, never fake stars */
 state.positiveActions=state.positiveActions||0;
 function notePositive(){state.positiveActions++;save();
   if(state.positiveActions===5&&!state.ratingAsked){state.ratingAsked=true;save();
     setTimeout(()=>{$("#ratingPrompt").hidden=false;$("#rateNow").focus()},600)}}
-$("#rateLater").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;toast("Seri, later paakalaam")});
-$("#rateNow").addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
+$("#rateLater")?.addEventListener("click",()=>{$("#ratingPrompt").hidden=true;toast("Seri, later paakalaam")});
+$("#rateNow")?.addEventListener("click",()=>{$("#ratingPrompt").hidden=true;
   toast("Thanks daa! Play Store launch-la rating link varum ★");celebrate()});
 document.addEventListener("change",e=>{const c=e.target.closest("[data-task]");
   if(c&&c.checked){celebrate();notePositive();toast("Mudinjiduchu! Super 🔥")}});
