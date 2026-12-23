@@ -597,10 +597,14 @@ document.addEventListener("DOMContentLoaded",function(){
 })();
 </script>
 <!--/tcs-wave2-->
+
+
 <!--tcs-auth-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="tcs-auth-css">
-#tcs-auth-gate{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#0b1220,#111827 55%,#7c5cff33);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto}
+#tcs-auth-gate{position:fixed;inset:0;z-index:2147483000;background:#0b1220;background:linear-gradient(160deg,#0b1220 0%,#111827 60%,#1f2937 100%);opacity:1;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto}
+body:has(>#tcs-auth-gate:not([hidden])){overflow:hidden!important}
+body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-btn):not(#tcs-profile-menu):not(script):not(style):not(link){visibility:hidden!important}
 #tcs-auth-gate[hidden]{display:none}
 .tcs-auth-card{background:#fff;color:#111827;max-width:420px;width:100%;border-radius:22px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .tcs-auth-card h1{font-size:1.5rem;margin:0 0 4px}.tcs-auth-card p{color:#4b5563;line-height:1.5;margin:6px 0 14px}
@@ -613,8 +617,14 @@ document.addEventListener("DOMContentLoaded",function(){
 #tcs-auth-msg{min-height:22px;font-weight:700;color:#b91c1c;margin-top:10px;line-height:1.4}
 #tcs-auth-msg.ok{color:#047857}
 .tcs-auth-foot{font-size:.8rem;color:#6b7280;text-align:center;margin-top:12px}
-#tcs-logout-fab{position:fixed;right:12px;bottom:12px;z-index:2147482000;background:#111827;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#tcs-logout-fab[hidden]{display:none}
+#tcs-profile-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:36px;height:36px;border-radius:50%;z-index:2147482000;background:#7c5cff;color:#fff;border:2px solid rgba(255,255,255,.9);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#tcs-profile-btn[hidden]{display:none}
+#tcs-profile-menu{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));right:12px;width:240px;max-width:calc(100vw - 24px);z-index:2147482001;background:#fff;color:#111827;border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.32);padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box}
+#tcs-profile-menu[hidden]{display:none}
+#tcs-profile-menu .tcs-pm-name{font-weight:800;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tcs-profile-menu .tcs-pm-email{color:#6b7280;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:2px 0 10px}
+#tcs-profile-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #e5e7eb;padding:11px 2px;font-weight:700;font-size:.95rem;cursor:pointer;color:#111827}
+#tcs-profile-menu button#tcs-pm-logout{color:#b91c1c}
 </style>
 <div id="tcs-auth-gate" role="dialog" aria-modal="true" aria-label="Login required">
  <div class="tcs-auth-card">
@@ -644,7 +654,13 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="tcs-auth-foot">© 2026 Tech Career Studio. Product of Tech Career Studio.</div>
  </div>
 </div>
-<button type="button" id="tcs-logout-fab" hidden>Logout</button>
+<button type="button" id="tcs-profile-btn" hidden aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false">?</button>
+<div id="tcs-profile-menu" role="menu" hidden>
+ <div class="tcs-pm-name" id="tcs-pm-name"></div>
+ <div class="tcs-pm-email" id="tcs-pm-email"></div>
+ <button type="button" id="tcs-pm-edit" role="menuitem">Edit profile</button>
+ <button type="button" id="tcs-pm-logout" role="menuitem">Logout</button>
+</div>
 <script id="tcs-auth-js">
 (function(){
 var SLUG="rishu",NAME="Rishu",FIELDS=[["name", "Your name", "text", 1], ["phone", "Phone number", "tel", 0], ["language", "Preferred language (English / Tamil / Tanglish)", "text", 1]];
@@ -657,7 +673,7 @@ function client(){if(sb)return sb;if(!window.supabase||!window.supabase.createCl
  sb=window.supabase.createClient("https://iavdtclirxzfbepleyxf.supabase.co","sb_publishable_nmdTf8rqSEfXGvog5crSUQ_BuzvlpWW");return sb;}
 function profileKey(){return SLUG+"-profile";}
 function localProfile(){try{return JSON.parse(localStorage.getItem("tcs_profile_"+SLUG)||"null");}catch(e){return null;}}
-function showProfile(prefill){
+function showProfile(prefill,editing){
  document.getElementById("tcs-auth-login").hidden=true;
  document.getElementById("tcs-auth-sub").textContent="One last step — tell us about you so "+NAME+" is set up for you.";
  var f=document.getElementById("tcs-profile-form");f.hidden=false;f.innerHTML="";
@@ -666,7 +682,9 @@ function showProfile(prefill){
   if(prefill&&prefill[fd[0]])i.value=prefill[fd[0]];
   if(fd[0]==="name"&&user&&user.user_metadata&&user.user_metadata.full_name&&!i.value)i.value=user.user_metadata.full_name;
   f.appendChild(l);f.appendChild(i);});
- var b=document.createElement("button");b.type="submit";b.className="tcs-auth-btn";b.textContent="Save & open "+NAME;f.appendChild(b);
+ var b=document.createElement("button");b.type="submit";b.className="tcs-auth-btn";b.textContent=editing?"Save profile":"Save & open "+NAME;f.appendChild(b);
+ if(editing){var cb=document.createElement("button");cb.type="button";cb.className="tcs-auth-alt";cb.textContent="Cancel";
+  cb.onclick=function(){say("");openApp();};f.appendChild(cb);}
  f.onsubmit=function(ev){ev.preventDefault();var p={email:user?user.email:""};
   FIELDS.forEach(function(fd){p[fd[0]]=f.elements[fd[0]].value.trim();});
   for(var i=0;i<FIELDS.length;i++){if(FIELDS[i][3]&&!p[FIELDS[i][0]]){say("Please fill: "+FIELDS[i][1]);return;}}
@@ -674,7 +692,13 @@ function showProfile(prefill){
   localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(p));say("Saving…",1);
   pushRow(profileKey(),p).then(function(){openApp();});};
  gate.hidden=false;}
-function openApp(){gate.hidden=true;document.getElementById("tcs-logout-fab").hidden=false;
+function showProfileBtn(){var p=localProfile()||{};var nm=p.name||(user&&user.user_metadata&&user.user_metadata.full_name)||"";
+ var em=(user&&user.email)||p.email||"";var btn=document.getElementById("tcs-profile-btn");
+ btn.textContent=((nm||em||"?").trim().charAt(0)||"?").toUpperCase();
+ document.getElementById("tcs-pm-name").textContent=nm||"My profile";
+ document.getElementById("tcs-pm-email").textContent=em;
+ btn.hidden=false;}
+function openApp(){gate.hidden=true;document.getElementById("tcs-profile-menu").hidden=true;showProfileBtn();
  pullSync();startSyncWatch();}
 function collect(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
  if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
@@ -719,7 +743,7 @@ function init(){
  .catch(function(){
   // offline with a saved session token: allow open, sync later
   var has=false;for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i)))has=true;}
-  if(has&&localProfile()){gate.hidden=true;document.getElementById("tcs-logout-fab").hidden=false;}
+  if(has&&localProfile()){gate.hidden=true;showProfileBtn();}
   else gate.hidden=false;});
  c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user)afterLogin(session.user);});
 }
@@ -764,10 +788,21 @@ function pwAuth(signup){var c=client();
  .catch(function(){say("Login failed. Check internet and try again.");});}
 document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
 document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
-document.getElementById("tcs-logout-fab").onclick=function(){var c=client();pushSync();
+function doLogout(){var c=client();pushSync();
  function done(){user=null;localStorage.removeItem("tcs_profile_"+SLUG);location.reload();}
- if(c)c.auth.signOut().then(done).catch(done);else done();};
-window.tcsAuthLogout=function(){document.getElementById("tcs-logout-fab").click();};
+ if(c)c.auth.signOut().then(done).catch(done);else done();}
+document.getElementById("tcs-pm-logout").onclick=doLogout;
+window.tcsAuthLogout=doLogout;
+document.getElementById("tcs-profile-btn").onclick=function(ev){ev.stopPropagation();
+ var m=document.getElementById("tcs-profile-menu");m.hidden=!m.hidden;
+ this.setAttribute("aria-expanded",String(!m.hidden));};
+document.getElementById("tcs-profile-menu").onclick=function(ev){ev.stopPropagation();};
+document.addEventListener("click",function(){var m=document.getElementById("tcs-profile-menu");
+ if(m&&!m.hidden){m.hidden=true;document.getElementById("tcs-profile-btn").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){
+ document.getElementById("tcs-profile-menu").hidden=true;}});
+document.getElementById("tcs-pm-edit").onclick=function(){
+ document.getElementById("tcs-profile-menu").hidden=true;say("");showProfile(localProfile(),true);};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
