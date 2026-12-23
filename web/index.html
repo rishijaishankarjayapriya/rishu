@@ -9,7 +9,25 @@
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script src="resilience.js?v=gate9"></script>
+<script id="rishu-oauth-capture">/* Capture Google OAuth callback before any app script/SW/router can drop the hash. */
+(function(){try{
+ if(location.hash&&location.hash.length>1){
+  var hp=new URLSearchParams(location.hash.slice(1));
+  if(hp.get("access_token")){
+   var sess={access_token:hp.get("access_token"),refresh_token:hp.get("refresh_token"),
+    expires_at:+(hp.get("expires_at")||0)||Math.floor(Date.now()/1000)+(+(hp.get("expires_in")||3600)),
+    token_type:hp.get("token_type")||"bearer"};
+   localStorage.setItem("tcs_rest_session_rishu",JSON.stringify(sess));
+   localStorage.setItem("tcs_oauth_pending_rishu","1");
+   history.replaceState(null,"",location.pathname+location.search);
+  }else if(hp.get("error")||hp.get("error_description")){
+   localStorage.setItem("tcs_oauth_error_rishu",hp.get("error_description")||hp.get("error"));
+   history.replaceState(null,"",location.pathname+location.search);
+  }
+ }
+}catch(e){}})();
+</script>
+<script src="resilience.js?v=gate10"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
 try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +39,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=gate9">
+<link rel="stylesheet" href="styles.css?v=gate10">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -340,18 +358,18 @@ try{
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="icons.js?v=gate9" defer></script>
-<script src="language.js?v=gate9" defer></script>
-<script src="langs48.js?v=gate9" defer></script>
-<script src="presence.js?v=gate9" defer></script>
-<script src="billing.js?v=gate9" defer></script>
-<script src="brain.js?v=gate9" defer></script>
-<script src="online.js?v=gate9" defer></script>
-<script src="app.js?v=gate9" defer></script>
-<script src="parity.js?v=gate9" defer></script>
-<script src="workflows.js?v=gate9" defer></script>
-<script src="upgrade.js?v=gate9" defer></script>
-<script src="autopay.js?v=gate9" defer></script>
+<script src="icons.js?v=gate10" defer></script>
+<script src="language.js?v=gate10" defer></script>
+<script src="langs48.js?v=gate10" defer></script>
+<script src="presence.js?v=gate10" defer></script>
+<script src="billing.js?v=gate10" defer></script>
+<script src="brain.js?v=gate10" defer></script>
+<script src="online.js?v=gate10" defer></script>
+<script src="app.js?v=gate10" defer></script>
+<script src="parity.js?v=gate10" defer></script>
+<script src="workflows.js?v=gate10" defer></script>
+<script src="upgrade.js?v=gate10" defer></script>
+<script src="autopay.js?v=gate10" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -473,7 +491,7 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
   <h1>Rishu</h1>
   <p id="tcs-auth-sub">Login to continue. Your data syncs safely to your account.</p>
   <div id="tcs-auth-login">
-   <a class="tcs-auth-btn tcs-auth-google" id="tcs-google" href="https://iavdtclirxzfbepleyxf.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Frishijaishankarjayapriya.github.io%2Frishu%2Fweb%2F"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</a>
+   <a class="tcs-auth-btn tcs-auth-google" id="tcs-google" href="https://iavdtclirxzfbepleyxf.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Frishijaishankarjayapriya.github.io%2Frishu%2Fweb%2F%3Fv%3Dgate10"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</a>
    <div class="tcs-auth-or">— or with email —</div>
    <form id="tcs-email-form">
    <label for="tcs-email">Email</label>
@@ -711,6 +729,21 @@ function init(){
     if(r.ok&&r.json){restSession.user=r.json;saveRestSession(restSession);
      restMode=true;setLoading(false);afterLogin(r.json,true);}
     else{restSession=null;ensureAuth();}}).catch(function(){ensureAuth();});
+   return;}}
+ var oauthErr=null;try{oauthErr=localStorage.getItem("tcs_oauth_error_rishu");
+  if(oauthErr)localStorage.removeItem("tcs_oauth_error_rishu");}catch(e){}
+ if(oauthErr)say("Google sign-in failed: "+oauthErr+" Try again.");
+ var oauthPending=false;try{oauthPending=localStorage.getItem("tcs_oauth_pending_rishu")==="1";}catch(e){}
+ if(oauthPending){try{localStorage.removeItem("tcs_oauth_pending_rishu");}catch(e){}
+  var ps=null;try{ps=JSON.parse(localStorage.getItem("tcs_rest_session_rishu")||"null");}catch(e){}
+  if(ps&&ps.access_token){restSession=ps;say("Signing you in…",1);
+   restFetch("/auth/v1/user").then(function(r){
+    if(r.ok&&r.json&&r.json.id){restSession.user=r.json;saveRestSession(restSession);
+     restMode=true;setLoading(false);afterLogin(r.json,true);}
+    else{clearSessionKeys();restSession=null;gate.hidden=false;setLoading(false);
+     say("Google sign-in could not be verified. Please try again.");ensureAuth();}
+   }).catch(function(){gate.hidden=false;setLoading(false);
+    say("Network error during sign-in. Check internet and try again.");ensureAuth();});
    return;}}
  var stored=storedSession();
  if(stored){restSession=stored;
