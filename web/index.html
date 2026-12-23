@@ -47,7 +47,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
       <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
       <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
       <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
-      <button class="btn ghost small" id="installBtn" hidden>Install Rishu</button>
+      
     </div>
   </aside>
 
@@ -87,7 +87,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
           <p class="eyebrow">Your companion, not just a chatbot</p>
           <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
           <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <p class="muted small"><strong>Free-aa ippove start pannalam — login thevai illa.</strong> Free plan: 30 messages/month, no card. Login/signup optional, Plus/Pro buy panna mattum.</p>
+          <p class="muted small"><strong>Login panni start pannunga — unga data sync aagum.</strong> Free plan: 30 messages/month, no card. </p>
           <div class="row"><a class="btn primary" href="#composer">💬 Start chatting free ↓</a><button type="button" class="btn ghost" data-view="plans">Plans paaru</button></div>
           <div class="hero-chips" aria-label="Rishu highlights"><span>Tanglish + English</span><span>Remembers (this device)</span><span>Voice</span><span>Approval-first</span></div>
           <div class="quick" id="quickPrompts"></div>
@@ -318,7 +318,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <!-- ===== Login / Signup (rishu) ===== -->
 <div id="rishuAuth" style="background:linear-gradient(150deg,#2a2350,#4a3f8f);color:#f4f1ff;border-radius:28px;padding:20px;margin:16px 0;border:2px solid #a98fe0">
 <h2 style="margin:0 0 4px">👽 Rishu Account — Login / Signup</h2>
-<p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Unga account — Plus/Pro payment + access code unga registered email-ku tied. Free caps apdiye irukkum.<br>Account indha device-laye save aagum (local-only, backend innum illa). Registered email/phone dhaan payment, access code, certificate-ku tied.</p>
+<p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Unga account — Plus/Pro payment + access code unga registered email-ku tied. Free caps apdiye irukkum.<br>Account cloud-la sync aagum — endha phone-layum same login. Registered email/phone dhaan payment, access code, certificate-ku tied.</p>
 <div id="rishuAuthStatus" style="font-weight:800;margin-bottom:10px"></div>
 <div id="rishuAuthForms">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -540,7 +540,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </style>
 <section class="tcs-w2" id="tcs-backup" aria-label="Your data and backup">
 <h2>🛡️ Your Data &amp; Backup</h2>
-<p>Your data stays <b>on this device</b> — nothing is uploaded. Clearing browser data can erase it, so keep a backup file safe.</p>
+<p>Your data <b>syncs to your account</b> and is also saved on this phone for offline use. Export a backup anytime for extra safety.</p>
 <p class="note" id="tcs-backup-status"></p>
 <div class="row">
 <button type="button" id="tcs-export">⬇ Export backup</button>
@@ -550,7 +550,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 </div>
 <p class="note">Tip: export a backup every week and keep it in your files or email. Restore works on any phone.</p>
 </section>
-<div id="tcs-offline" role="status">📴 You are offline — the app still works, your data is saved on this device.</div>
+<div id="tcs-offline" role="status">📴 You are offline — the app still works, your data is synced to your account.</div>
 <div id="tcs-toast" role="status"><span id="tcs-toast-msg"></span><button type="button" id="tcs-toast-undo">Undo</button></div>
 <script id="tcs-wave2-js">
 (function(){
@@ -597,6 +597,8 @@ document.addEventListener("DOMContentLoaded",function(){
 })();
 </script>
 <!--/tcs-wave2-->
+
+
 
 
 
