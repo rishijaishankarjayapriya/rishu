@@ -600,8 +600,9 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 
+
+
 <!--tcs-auth-->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="tcs-auth-css">
 #tcs-auth-gate{position:fixed;inset:0;z-index:2147483000;background:#0b1220;background:linear-gradient(160deg,#0b1220 0%,#111827 60%,#1f2937 100%);opacity:1;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto}
 body:has(>#tcs-auth-gate:not([hidden])){overflow:hidden!important}
@@ -611,6 +612,7 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
 .tcs-auth-card h1{font-size:1.5rem;margin:0 0 4px}.tcs-auth-card p{color:#4b5563;line-height:1.5;margin:6px 0 14px}
 .tcs-auth-card label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
 .tcs-auth-card input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #d1d5db;border-radius:12px;font-size:1rem}
+.tcs-auth-btn:disabled{opacity:.55;cursor:wait}
 .tcs-auth-btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px;background:#7c5cff;color:#fff}
 .tcs-auth-google{background:#fff;color:#111827;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;gap:10px}
 .tcs-auth-alt{background:transparent;color:#7c5cff;border:0;width:100%;padding:10px;font-weight:700;cursor:pointer}
@@ -642,22 +644,22 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
   <h1>Rishu</h1>
   <p id="tcs-auth-sub">Login to continue. Your data syncs safely to your account.</p>
   <div id="tcs-auth-login">
-   <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+   <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google" disabled><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
    <div class="tcs-auth-or">— or with email —</div>
    <label for="tcs-email">Email</label>
    <input id="tcs-email" type="email" autocomplete="email" placeholder="you@example.com">
    <div id="tcs-otp-row" hidden>
     <label for="tcs-otp">6-digit code from your email</label>
     <input id="tcs-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
-    <button type="button" class="tcs-auth-btn" id="tcs-verify">Verify code &amp; login</button>
+    <button type="button" class="tcs-auth-btn" id="tcs-verify" disabled>Verify code &amp; login</button>
    </div>
-   <button type="button" class="tcs-auth-btn" id="tcs-send-otp">Email me a login code</button>
+   <button type="button" class="tcs-auth-btn" id="tcs-send-otp" disabled>Loading login…</button>
    <button type="button" class="tcs-auth-alt" id="tcs-toggle-pw">Use email + password instead</button>
    <div id="tcs-pw-row" hidden>
     <label for="tcs-pw">Password</label>
     <input id="tcs-pw" type="password" autocomplete="current-password" placeholder="Your password">
-    <button type="button" class="tcs-auth-btn" id="tcs-pw-login">Login</button>
-    <button type="button" class="tcs-auth-alt" id="tcs-pw-signup">New here? Create account</button>
+    <button type="button" class="tcs-auth-btn" id="tcs-pw-login" disabled>Login</button>
+    <button type="button" class="tcs-auth-alt" id="tcs-pw-signup" disabled>New here? Create account</button>
    </div>
   </div>
   <form id="tcs-profile-form" hidden></form>
@@ -686,11 +688,60 @@ var sb=null,user=null,syncTimer=null,lastHash="";
 function say(t,ok){msg.textContent=t||"";msg.className=ok?"ok":"";}
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||"");}
 window.__tcsAuthValidEmail=validEmail;
+var SB_URL="https://iavdtclirxzfbepleyxf.supabase.co",SB_KEY="sb_publishable_nmdTf8rqSEfXGvog5crSUQ_BuzvlpWW",restMode=false,restSession=null,authReady=null;
+var CDNS=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+"https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
+window.__tcsAuthCdns=CDNS;
 function client(){if(sb)return sb;if(!window.supabase||!window.supabase.createClient)return null;
- sb=window.supabase.createClient("https://iavdtclirxzfbepleyxf.supabase.co","sb_publishable_nmdTf8rqSEfXGvog5crSUQ_BuzvlpWW");return sb;}
+ try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){return null;}return sb;}
+function authBtns(){return ["tcs-google","tcs-send-otp","tcs-verify","tcs-pw-login","tcs-pw-signup"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
+function setLoading(on){authBtns().forEach(function(b){b.disabled=!!on;});
+ var so=document.getElementById("tcs-send-otp");if(so)so.textContent=on?"Loading login…":"Email me a login code";
+ if(on)say("Loading login…",1);else if(msg.textContent==="Loading login…")say("");}
+function loadScript(src,ms){return new Promise(function(res){var done=false;
+ var sc=document.createElement("script");sc.src=src;sc.async=true;
+ var t=setTimeout(function(){if(!done){done=true;try{sc.remove();}catch(e){}res(false);}},ms);
+ sc.onload=function(){if(!done){done=true;clearTimeout(t);res(!!(window.supabase&&window.supabase.createClient));}};
+ sc.onerror=function(){if(!done){done=true;clearTimeout(t);res(false);}};
+ document.head.appendChild(sc);});}
+function loadSdk(){if(client())return Promise.resolve(true);
+ var ms=window.__tcsCdnTimeoutMs||4000;var chain=Promise.resolve(false);
+ CDNS.concat(CDNS).forEach(function(src){chain=chain.then(function(ok){
+  return ok?true:loadScript(src,ms);});});
+ return chain.then(function(ok){return ok&&!!client();});}
+function ensureAuth(){if(client()||restMode)return Promise.resolve(true);
+ if(authReady)return authReady;
+ setLoading(true);
+ authReady=loadSdk().then(function(ok){restMode=!ok;setLoading(false);
+  window.__tcsRestMode=restMode;return true;});
+ return authReady;}
+/* ---- direct REST fallback (no SDK needed) ---- */
+function restToken(){return restSession&&restSession.access_token;}
+function saveRestSession(sess){restSession=sess;
+ try{if(sess)localStorage.setItem("tcs_rest_session_"+SLUG,JSON.stringify(sess));
+ else localStorage.removeItem("tcs_rest_session_"+SLUG);}catch(e){}}
+function restFetch(path,opts){opts=opts||{};var h={"apikey":SB_KEY,"Content-Type":"application/json"};
+ h["Authorization"]="Bearer "+(restToken()||SB_KEY);
+ if(opts.headers)Object.keys(opts.headers).forEach(function(k){h[k]=opts.headers[k];});
+ return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,
+  body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+  return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+   return {ok:r.ok,status:r.status,json:j};});});}
+function restUserFrom(sess){return sess&&(sess.user||null);}
+function storedSession(){try{var r=JSON.parse(localStorage.getItem("tcs_rest_session_"+SLUG)||"null");
+  if(r&&r.access_token&&r.user)return r;}catch(e){}
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(/^sb-.*-auth-token$/.test(k)){try{var v=JSON.parse(localStorage.getItem(k));
+   var sess=v&&(v.access_token?v:(v.currentSession||null));
+   if(sess&&sess.access_token&&sess.user)return sess;}catch(e){}}}
+ return null;}
+function googleUrl(){return SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
+ encodeURIComponent(location.href.split("#")[0]);}
+window.__tcsGoogleUrl=googleUrl;
 function profileKey(){return SLUG+"-profile";}
 function localProfile(){try{return JSON.parse(localStorage.getItem("tcs_profile_"+SLUG)||"null");}catch(e){return null;}}
-function showProfile(prefill,editing){
+function showProfile(prefill,editing){setLoading(false);
  document.getElementById("tcs-auth-login").hidden=true;
  document.getElementById("tcs-auth-sub").textContent="One last step — tell us about you so "+NAME+" is set up for you.";
  var f=document.getElementById("tcs-profile-form");f.hidden=false;f.innerHTML="";
@@ -727,21 +778,33 @@ function openDrawer(){showProfileBtn();
  document.getElementById("tcs-profile-menu").classList.add("open");
  document.getElementById("tcs-drawer-backdrop").classList.add("open");
  document.getElementById("tcs-profile-btn").setAttribute("aria-expanded","true");}
-function openApp(){gate.hidden=true;closeDrawer();showProfileBtn();
+function openApp(){setLoading(false);gate.hidden=true;closeDrawer();showProfileBtn();
  pullSync();startSyncWatch();}
 function collect(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
  if(/^sb-/.test(k)||/^tcs_profile_/.test(k)||/password|passwd|auth|session|token/i.test(k))continue;
  d[k]=localStorage.getItem(k);}return d;}
-function pushRow(app,data){var c=client();if(!c||!user)return Promise.resolve(false);
- return c.from("app_data").upsert({user_id:user.id,app:app,data:data,updated_at:new Date().toISOString()},{onConflict:"user_id,app"})
- .then(function(r){return !r.error;}).catch(function(){return false;});}
+function pushRow(app,data){if(!user)return Promise.resolve(false);
+ var row={user_id:user.id,app:app,data:data,updated_at:new Date().toISOString()};
+ var c=client();
+ if(c)return c.from("app_data").upsert(row,{onConflict:"user_id,app"})
+  .then(function(r){return !r.error;}).catch(function(){return false;});
+ if(!restToken())return Promise.resolve(false);
+ return restFetch("/rest/v1/app_data?on_conflict=user_id,app",{method:"POST",body:row,
+  headers:{"Prefer":"resolution=merge-duplicates"}})
+  .then(function(r){return r.ok;}).catch(function(){return false;});}
+function fetchRow(app){var c=client();
+ if(c)return c.from("app_data").select("data,updated_at").eq("user_id",user.id).eq("app",app).maybeSingle()
+  .then(function(r){return (r.data&&r.data.data)||null;});
+ if(!restToken())return Promise.resolve(null);
+ return restFetch("/rest/v1/app_data?select=data,updated_at&user_id=eq."+encodeURIComponent(user.id)+
+  "&app=eq."+encodeURIComponent(app)).then(function(r){
+  return (r.ok&&r.json&&r.json[0]&&r.json[0].data)||null;});}
 function pushSync(){if(!user)return;var d=collect();var h=JSON.stringify(d);
  if(h===lastHash)return;lastHash=h;
  pushRow(SLUG,{keys:d,ts:Date.now()}).then(function(ok){if(ok)localStorage.setItem("tcs_sync_ts_"+SLUG,String(Date.now()));});}
-function pullSync(){var c=client();if(!c||!user)return;
- c.from("app_data").select("data,updated_at").eq("user_id",user.id).eq("app",SLUG).maybeSingle()
- .then(function(r){if(r.error||!r.data||!r.data.data)return;
-  var cloud=r.data.data,localTs=+localStorage.getItem("tcs_sync_ts_"+SLUG)||0;
+function pullSync(){if(!user)return;
+ fetchRow(SLUG).then(function(cloud){if(!cloud)return;
+  var localTs=+localStorage.getItem("tcs_sync_ts_"+SLUG)||0;
   if(cloud.keys&&(cloud.ts||0)>localTs){Object.keys(cloud.keys).forEach(function(k){
    if(!/password|auth|session|token/i.test(k))localStorage.setItem(k,cloud.keys[k]);});
    localStorage.setItem("tcs_sync_ts_"+SLUG,String(cloud.ts));lastHash=JSON.stringify(collect());}})
@@ -750,76 +813,104 @@ function startSyncWatch(){if(syncTimer)return;
  syncTimer=setInterval(pushSync,15000);
  window.addEventListener("beforeunload",pushSync);
  window.addEventListener("online",function(){pullSync();pushSync();});}
-function afterLogin(u){user=u;var c=client();var lp=localProfile();
+function afterLogin(u){user=u;var lp=localProfile();
  if(lp&&lp.email===u.email){openApp();return;}
- if(!c){showProfile(lp);return;}
- c.from("app_data").select("data").eq("user_id",u.id).eq("app",profileKey()).maybeSingle()
- .then(function(r){if(r.data&&r.data.data&&r.data.data.name){
-   localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(r.data.data));openApp();}
+ fetchRow(profileKey()).then(function(d){
+  if(d&&d.name){localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(d));openApp();}
   else showProfile(lp);})
  .catch(function(){if(lp)openApp();else showProfile(lp);});}
 function init(){
- // remove any no-account entry buttons from the underlying app
  document.querySelectorAll("button,a").forEach(function(el){
   var t=(el.textContent||"").trim().toLowerCase();
   if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
- var c=client();
+ gate.hidden=false;setLoading(true);
+ // Google OAuth return: #access_token=...&refresh_token=...
+ if(location.hash&&location.hash.indexOf("access_token=")>-1){
+  var hp=new URLSearchParams(location.hash.slice(1));
+  var at=hp.get("access_token");
+  if(at){restSession={access_token:at,refresh_token:hp.get("refresh_token")};
+   try{history.replaceState(null,"",location.href.split("#")[0]);}catch(e){}
+   restFetch("/auth/v1/user").then(function(r){
+    if(r.ok&&r.json){restSession.user=r.json;saveRestSession(restSession);
+     restMode=true;setLoading(false);afterLogin(r.json);}
+    else{restSession=null;ensureAuth();}}).catch(function(){ensureAuth();});
+   return;}}
+ var stored=storedSession();
+ if(stored){restSession=stored;
+  if(localProfile()&&localProfile().email===stored.user.email){setLoading(false);afterLogin(stored.user);
+   ensureAuth().then(function(){var c=client();if(c)c.auth.getSession().then(function(r){
+    if(r.data&&r.data.session&&r.data.session.user)user=r.data.session.user;}).catch(function(){});});
+   return;}}
  if(!navigator.onLine)say("You are offline. Login needs internet the first time; after that the app opens offline.");
- if(!c){say("Login is loading… check your internet and refresh.");return;}
- c.auth.getSession().then(function(r){
-  var s=r.data&&r.data.session;
-  if(s&&s.user)afterLogin(s.user);else gate.hidden=false;})
- .catch(function(){
-  // offline with a saved session token: allow open, sync later
-  var has=false;for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i)))has=true;}
-  if(has&&localProfile()){gate.hidden=true;showProfileBtn();}
-  else gate.hidden=false;});
- c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user)afterLogin(session.user);});
+ ensureAuth().then(function(){
+  var c=client();if(!c){gate.hidden=false;return;}
+  c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user)afterLogin(session.user);});
+  c.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+   if(s&&s.user)afterLogin(s.user);else gate.hidden=false;})
+  .catch(function(){gate.hidden=false;});});
 }
-document.getElementById("tcs-google").onclick=function(){var c=client();if(!c)return say("Login not ready, refresh.");
+document.getElementById("tcs-google").onclick=function(){
  say("Opening Google…",1);
- c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}})
- .then(function(r){if(r.error)say("Google login is not available yet. Please use email code below.");})
- .catch(function(){say("Google login is not available yet. Please use email code below.");});};
-document.getElementById("tcs-send-otp").onclick=function(){var c=client();
+ ensureAuth().then(function(){var c=client();
+  if(!c){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();return;}
+  c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}})
+  .then(function(r){if(r.error){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();}})
+  .catch(function(){window.__tcsGoogleRedirect=googleUrl();location.href=googleUrl();});});};
+document.getElementById("tcs-send-otp").onclick=function(){
  var email=document.getElementById("tcs-email").value.trim();
  if(!validEmail(email))return say("Please enter a valid email address.");
- if(!c)return say("Login not ready, refresh.");
  say("Sending code…",1);
- c.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}})
- .then(function(r){if(r.error)return say(r.error.message||"Could not send code. Try again.");
-  document.getElementById("tcs-otp-row").hidden=false;
-  say("Code sent to "+email+". Check inbox (and spam).",1);})
- .catch(function(){say("Could not send code. Check internet and try again.");});};
-document.getElementById("tcs-verify").onclick=function(){var c=client();
+ ensureAuth().then(function(){var c=client();
+  var done=function(err){if(err)return say(err);
+   document.getElementById("tcs-otp-row").hidden=false;
+   say("Code sent to "+email+". Check inbox (and spam).",1);};
+  if(c)c.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}})
+   .then(function(r){done(r.error?(r.error.message||"Could not send code. Try again."):null);})
+   .catch(function(){done("Could not send code. Check internet and try again.");});
+  else restFetch("/auth/v1/otp",{method:"POST",body:{email:email,create_user:true}})
+   .then(function(r){done(r.ok?null:((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Could not send code. Try again."));})
+   .catch(function(){done("Could not send code. Check internet and try again.");});});};
+document.getElementById("tcs-verify").onclick=function(){
  var email=document.getElementById("tcs-email").value.trim();
  var code=document.getElementById("tcs-otp").value.trim();
  if(!/^\d{6}$/.test(code))return say("Enter the 6-digit code from your email.");
- if(!c)return say("Login not ready, refresh.");
  say("Verifying…",1);
- c.auth.verifyOtp({email:email,token:code,type:"email"})
- .then(function(r){if(r.error)return say("Wrong or expired code. Try again.");
-  if(r.data&&r.data.user)afterLogin(r.data.user);})
- .catch(function(){say("Verification failed. Try again.");});};
+ ensureAuth().then(function(){var c=client();
+  if(c)c.auth.verifyOtp({email:email,token:code,type:"email"})
+   .then(function(r){if(r.error)return say("Wrong or expired code. Try again.");
+    if(r.data&&r.data.user)afterLogin(r.data.user);})
+   .catch(function(){say("Verification failed. Try again.");});
+  else restFetch("/auth/v1/verify",{method:"POST",body:{email:email,token:code,type:"email"}})
+   .then(function(r){if(!r.ok||!r.json||!r.json.user)return say("Wrong or expired code. Try again.");
+    saveRestSession(r.json);afterLogin(r.json.user);})
+   .catch(function(){say("Verification failed. Try again.");});});};
 document.getElementById("tcs-toggle-pw").onclick=function(){
  var r=document.getElementById("tcs-pw-row");r.hidden=!r.hidden;};
-function pwAuth(signup){var c=client();
+function pwAuth(signup){
  var email=document.getElementById("tcs-email").value.trim();
  var pw=document.getElementById("tcs-pw").value;
  if(!validEmail(email))return say("Please enter a valid email address.");
  if(!pw||pw.length<6)return say("Password must be at least 6 characters.");
- if(!c)return say("Login not ready, refresh.");
  say(signup?"Creating account…":"Logging in…",1);
- var p=signup?c.auth.signUp({email:email,password:pw}):c.auth.signInWithPassword({email:email,password:pw});
- p.then(function(r){if(r.error)return say(r.error.message||"Login failed.");
-  if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user);
-  else say("Account created. Confirm your email, then login.",1);})
- .catch(function(){say("Login failed. Check internet and try again.");});}
+ ensureAuth().then(function(){var c=client();
+  if(c){var p=signup?c.auth.signUp({email:email,password:pw}):c.auth.signInWithPassword({email:email,password:pw});
+   p.then(function(r){if(r.error)return say(r.error.message||"Login failed.");
+    if(r.data&&r.data.user&&r.data.session)afterLogin(r.data.user);
+    else say("Account created. Confirm your email, then login.",1);})
+   .catch(function(){say("Login failed. Check internet and try again.");});return;}
+  var path=signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+  restFetch(path,{method:"POST",body:{email:email,password:pw}}).then(function(r){
+   if(!r.ok)return say((r.json&&(r.json.msg||r.json.message||r.json.error_description))||"Login failed.");
+   if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user);}
+   else say("Account created. Confirm your email, then login.",1);})
+  .catch(function(){say("Login failed. Check internet and try again.");});});}
 document.getElementById("tcs-pw-login").onclick=function(){pwAuth(false);};
 document.getElementById("tcs-pw-signup").onclick=function(){pwAuth(true);};
 function doLogout(){var c=client();pushSync();
  function done(){user=null;localStorage.removeItem("tcs_profile_"+SLUG);location.reload();}
- if(c)c.auth.signOut().then(done).catch(done);else done();}
+ if(c)c.auth.signOut().then(done).catch(done);
+ else if(restToken())restFetch("/auth/v1/logout",{method:"POST"}).then(function(){saveRestSession(null);done();}).catch(function(){saveRestSession(null);done();});
+ else{saveRestSession(null);done();}}
 document.getElementById("tcs-pm-logout").onclick=doLogout;
 window.tcsAuthLogout=doLogout;
 document.getElementById("tcs-profile-btn").onclick=function(ev){ev.stopPropagation();openDrawer();};
