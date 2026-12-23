@@ -4,11 +4,11 @@
    activate, clients get an update toast (resilience.js), never a forced
    reload. Precaching is per-file fault-tolerant so one missing asset
    (e.g. privacy.html before it ships) can never break offline install. */
-const VERSION = "1.0.0-rc.13";
+const VERSION = "1.0.0-rc.14";
 const CACHE = "rishu-shell-" + VERSION;
-const SHELL = ["./", "index.html", "privacy.html", "styles.css?v=gate13", "resilience.js?v=gate13",
-  "language.js?v=gate13", "presence.js?v=gate13", "app.js?v=gate13", "parity.js?v=gate13", "workflows.js?v=gate13", "upgrade.js?v=gate13", "billing.js?v=gate13",
-  "character-img.js?v=gate13", "icons.js?v=gate13", "auth.js?v=gate13", "autopay.js?v=gate13", "character3d.js?v=gate13", "manifest.webmanifest",
+const SHELL = ["./", "index.html", "privacy.html", "styles.css?v=gate14", "resilience.js?v=gate14",
+  "language.js?v=gate14", "presence.js?v=gate14", "app.js?v=gate14", "parity.js?v=gate14", "workflows.js?v=gate14", "upgrade.js?v=gate14", "billing.js?v=gate14",
+  "character-img.js?v=gate14", "icons.js?v=gate14", "auth.js?v=gate14", "autopay.js?v=gate14", "character3d.js?v=gate14", "manifest.webmanifest",
   "character.svg", "icons/icon.svg", "icons/icon-maskable.svg"];
 const OFFLINE_HTML = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">" +
   "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
