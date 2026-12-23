@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-dx31jAYM99Xbf6QkG/U6nzftQ/LPwngAeoFG0mnB9gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com 'sha256-dx31jAYM99Xbf6QkG/U6nzftQ/LPwngAeoFG0mnB9gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script src="../resilience.js?v=app1"></script>
+<script src="../resilience.js?v=app2"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
 try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}if(window.caches){caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}}catch(e){}try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@ try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="../styles.css?v=app1">
+<link rel="stylesheet" href="../styles.css?v=app2">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -320,18 +320,18 @@ try{
       </article>
       <div class="plans-grid" id="plansGrid"></div>
       
-<script src="../icons.js?v=app1" defer></script>
-<script src="../language.js?v=app1" defer></script>
-<script src="../langs48.js?v=app1" defer></script>
-<script src="../presence.js?v=app1" defer></script>
-<script src="../billing.js?v=app1" defer></script>
-<script src="../brain.js?v=app1" defer></script>
-<script src="../online.js?v=app1" defer></script>
-<script src="../app.js?v=app1" defer></script>
-<script src="../parity.js?v=app1" defer></script>
-<script src="../workflows.js?v=app1" defer></script>
-<script src="../upgrade.js?v=app1" defer></script>
-<script src="../autopay.js?v=app1" defer></script>
+<script src="../icons.js?v=app2" defer></script>
+<script src="../language.js?v=app2" defer></script>
+<script src="../langs48.js?v=app2" defer></script>
+<script src="../presence.js?v=app2" defer></script>
+<script src="../billing.js?v=app2" defer></script>
+<script src="../brain.js?v=app2" defer></script>
+<script src="../online.js?v=app2" defer></script>
+<script src="../app.js?v=app2" defer></script>
+<script src="../parity.js?v=app2" defer></script>
+<script src="../workflows.js?v=app2" defer></script>
+<script src="../upgrade.js?v=app2" defer></script>
+<script src="../autopay.js?v=app2" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -453,22 +453,22 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
   <h1>Rishu</h1>
   <p id="tcs-auth-sub">Login to continue. Your data syncs safely to your account.</p>
   <div id="tcs-auth-login">
-   <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google" disabled><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+   <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
    <div class="tcs-auth-or">— or with email —</div>
    <label for="tcs-email">Email</label>
    <input id="tcs-email" type="email" autocomplete="email" placeholder="you@example.com">
    <div id="tcs-otp-row" hidden>
     <label for="tcs-otp">6-digit code from your email</label>
     <input id="tcs-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
-    <button type="button" class="tcs-auth-btn" id="tcs-verify" disabled>Verify code &amp; login</button>
+    <button type="button" class="tcs-auth-btn" id="tcs-verify">Verify code &amp; login</button>
    </div>
-   <button type="button" class="tcs-auth-btn" id="tcs-send-otp" disabled>Loading login…</button>
+   <button type="button" class="tcs-auth-btn" id="tcs-send-otp">Email me a login code</button>
    <button type="button" class="tcs-auth-alt" id="tcs-toggle-pw">Use email + password instead</button>
    <div id="tcs-pw-row" hidden>
     <label for="tcs-pw">Password</label>
     <input id="tcs-pw" type="password" autocomplete="current-password" placeholder="Your password">
-    <button type="button" class="tcs-auth-btn" id="tcs-pw-login" disabled>Login</button>
-    <button type="button" class="tcs-auth-alt" id="tcs-pw-signup" disabled>New here? Create account</button>
+    <button type="button" class="tcs-auth-btn" id="tcs-pw-login">Login</button>
+    <button type="button" class="tcs-auth-alt" id="tcs-pw-signup">New here? Create account</button>
    </div>
   </div>
   <form id="tcs-profile-form" hidden></form>
@@ -505,7 +505,7 @@ window.__tcsAuthCdns=CDNS;
 function client(){if(sb)return sb;if(!window.supabase||!window.supabase.createClient)return null;
  try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){return null;}return sb;}
 function authBtns(){return ["tcs-google","tcs-send-otp","tcs-verify","tcs-pw-login","tcs-pw-signup"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
-function setLoading(on){authBtns().forEach(function(b){b.disabled=!!on;});
+function setLoading(on){authBtns().forEach(function(b){b.disabled=false;});
  var so=document.getElementById("tcs-send-otp");if(so)so.textContent=on?"Loading login…":"Email me a login code";
  if(on)say("Loading login…",1);else if(msg.textContent==="Loading login…")say("");}
 function loadScript(src,ms){return new Promise(function(res){var done=false;
@@ -651,7 +651,7 @@ function init(){
  document.querySelectorAll("button,a").forEach(function(el){
   var t=(el.textContent||"").trim().toLowerCase();
   if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
- gate.hidden=false;setLoading(true);
+ gate.hidden=false;setLoading(false);
  try{localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");}catch(e){}
  if(/[?&]logout=1\b/.test(location.search)){
   clearSessionKeys();user=null;restSession=null;
@@ -1007,5 +1007,5 @@ else{render();tryPending();}
 setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||""))render();tryPending();},4000);
 })();
 </script>
-</body>
+<style id="rishu-sidebar-fix">.sidebar{overflow-y:auto!important;overflow-x:hidden}.sidebar .brand{flex:none}.nav{display:flex!important;flex-direction:column;gap:4px}.nav button{flex:none;min-height:46px;white-space:nowrap;overflow:hidden}.side-card{flex:none;margin-top:auto}@media(min-width:901px){.shell{align-items:start}}</style></body>
 </html>
