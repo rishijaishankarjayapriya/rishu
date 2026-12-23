@@ -925,3 +925,29 @@ body[data-rishu-state="thinking"] .prop-think i{animation:think-dot 1.1s ease-in
 .sk-label{font-weight:750;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
   .rishu-char>img,.char-props .prop,.char-props *{animation:none!important}}
+
+/* chat-first: no hero, composer always visible */
+#tcs-quick-add{display:none!important}
+#view-chat.active{display:flex;flex-direction:column;min-height:calc(100dvh - 120px)}
+#view-chat .chat{flex:1;display:flex;flex-direction:column;margin:0;padding:16px 14px calc(12px + env(safe-area-inset-bottom))}
+#view-chat .messages{flex:1;overflow:auto;max-height:none;min-height:180px}
+#view-chat .composer{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));margin-top:10px;z-index:6}
+#view-chat .quick{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+#view-chat .quick button{flex:0 0 auto}
+@media(max-width:760px){
+ .topbar{padding:calc(4px + env(safe-area-inset-top)) 48px 10px 2px;min-height:56px}
+ .top-copy,.top-search,.topbar .theme-toggle{display:none!important}
+ .mobile-brand{margin:0 auto}
+ .mobile-brand img{width:40px;height:40px;border-radius:50%}
+ .top-actions{gap:6px}
+ #view-chat.active{min-height:calc(100dvh - 96px)}
+ .main{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+
+.attach-menu{position:fixed;z-index:60;background:var(--surface2,#1d1d24);border:1px solid var(--line);border-radius:18px;padding:8px;display:grid;gap:4px;box-shadow:var(--shadow)}
+.attach-menu[hidden]{display:none}
+.attach-menu button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;padding:12px 18px;border-radius:12px;cursor:pointer;min-width:170px}
+.attach-menu button:hover{background:rgba(127,127,127,.15)}
+.msg .att{display:grid;gap:6px;margin-bottom:6px}
+.msg .att img,.msg .att video{max-width:min(280px,72vw);max-height:320px;border-radius:16px;object-fit:cover}
+.msg .att span{font-size:13px;opacity:.85;word-break:break-all}
