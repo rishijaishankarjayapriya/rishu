@@ -27,7 +27,7 @@
  }
 }catch(e){}})();
 </script>
-<script src="../resilience.js?v=gate11"></script>
+<script src="../resilience.js?v=gate12"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
 try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@ try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.t
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="../styles.css?v=gate11">
+<link rel="stylesheet" href="../styles.css?v=gate12">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -358,18 +358,18 @@ try{
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../icons.js?v=gate11" defer></script>
-<script src="../language.js?v=gate11" defer></script>
-<script src="../langs48.js?v=gate11" defer></script>
-<script src="../presence.js?v=gate11" defer></script>
-<script src="../billing.js?v=gate11" defer></script>
-<script src="../brain.js?v=gate11" defer></script>
-<script src="../online.js?v=gate11" defer></script>
-<script src="../app.js?v=gate11" defer></script>
-<script src="../parity.js?v=gate11" defer></script>
-<script src="../workflows.js?v=gate11" defer></script>
-<script src="../upgrade.js?v=gate11" defer></script>
-<script src="../autopay.js?v=gate11" defer></script>
+<script src="../icons.js?v=gate12" defer></script>
+<script src="../language.js?v=gate12" defer></script>
+<script src="../langs48.js?v=gate12" defer></script>
+<script src="../presence.js?v=gate12" defer></script>
+<script src="../billing.js?v=gate12" defer></script>
+<script src="../brain.js?v=gate12" defer></script>
+<script src="../online.js?v=gate12" defer></script>
+<script src="../app.js?v=gate12" defer></script>
+<script src="../parity.js?v=gate12" defer></script>
+<script src="../workflows.js?v=gate12" defer></script>
+<script src="../upgrade.js?v=gate12" defer></script>
+<script src="../autopay.js?v=gate12" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -507,16 +507,14 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
    </div>
    <button type="button" class="tcs-auth-alt" id="tcs-send-otp">Login with email OTP code instead</button>
    </form>
-   <div class="tcs-auth-or">— or —</div>
-   <a class="tcs-auth-btn tcs-auth-google" id="tcs-google" href="https://iavdtclirxzfbepleyxf.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Frishijaishankarjayapriya.github.io%2Frishu%2Fweb%2Fapp%2F%3Fv%3Dgate11"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</a>
   </div>
   <form id="tcs-profile-form" hidden></form>
   <div id="tcs-auth-msg" role="status"></div>
   <div class="tcs-auth-foot">© 2026 Tech Career Studio. Product of Tech Career Studio.</div>
  </div>
 </div>
-<script id="rishu-gate11-early">
-/* Gate11: email+password primary, OTP verify, Google secondary. Direct REST, no SDK wait. */
+<script id="rishu-gate12-early">
+/* Gate12: email+password + OTP only. Direct REST, no SDK wait. */
 (function(){
 var SB="https://iavdtclirxzfbepleyxf.supabase.co",KEY="sb_publishable_nmdTf8rqSEfXGvog5crSUQ_BuzvlpWW";
 function $(i){return document.getElementById(i);}
@@ -610,7 +608,7 @@ var CDNS=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabas
 window.__tcsAuthCdns=CDNS;
 function client(){if(sb)return sb;if(!window.supabase||!window.supabase.createClient)return null;
  try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){return null;}return sb;}
-function authBtns(){return ["tcs-google","tcs-send-otp","tcs-verify","tcs-pw-login","tcs-pw-signup"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
+function authBtns(){return ["tcs-send-otp","tcs-verify","tcs-pw-login","tcs-pw-signup"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
 function setLoading(on){authBtns().forEach(function(b){b.disabled=false;});
  var so=document.getElementById("tcs-send-otp");if(so)so.textContent=on?"Loading login…":"Login with email OTP code instead";
  if(on)say("Loading login…",1);else if(msg.textContent==="Loading login…")say("");}
@@ -667,9 +665,7 @@ function storedSession(){try{var r=JSON.parse(localStorage.getItem("tcs_rest_ses
    if(validSession(sess))return sess;
    if(sess)localStorage.removeItem(k);}catch(e){}}}
  return null;}
-function googleUrl(){return SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
- encodeURIComponent(location.href.split("#")[0]);}
-window.__tcsGoogleUrl=googleUrl;
+
 function profileKey(){return SLUG+"-profile";}
 function localProfile(){try{return JSON.parse(localStorage.getItem("tcs_profile_"+SLUG)||"null");}catch(e){return null;}}
 function appLoginFlag(){try{return localStorage.getItem("tcs_app_login_"+SLUG)||"";}catch(e){return "";}}
@@ -820,7 +816,7 @@ function init(){
    else{gate.hidden=false;setLoading(false);}})
   .catch(function(){gate.hidden=false;});});
 }
-/* gate11 early owns send-otp + verify */
+/* gate12 early owns send-otp + verify */
 function pwAuth(signup){
  var email=document.getElementById("tcs-email").value.trim();
  var pw=document.getElementById("tcs-pw").value;
@@ -839,8 +835,8 @@ function pwAuth(signup){
    if(r.json&&r.json.access_token&&r.json.user){saveRestSession(r.json);afterLogin(r.json.user,true);}
    else say("Account created. Confirm your email, then login.",1);})
   .catch(function(){say("Login failed. Check internet and try again.");});})();}
-/* gate11 early owns pw-login */
-/* gate11 early owns pw-signup */
+/* gate12 early owns pw-login */
+/* gate12 early owns pw-signup */
 function doLogout(){var c=client();pushSync();
  function done(){user=null;saveRestSession(null);clearAppLoginFlag();localStorage.removeItem("tcs_profile_"+SLUG);gate.hidden=false;location.reload();}
  if(c)c.auth.signOut().then(done).catch(done);
