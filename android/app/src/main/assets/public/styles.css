@@ -759,3 +759,169 @@ img[data-rishu-img]{aspect-ratio:auto}
 .save{color:#0f766e!important}
 html[data-theme="dark"] a{color:#8ab4ff}
 .icon-btn{min-width:44px;min-height:44px}
+
+/* Auto payment confirmation -> access */
+.autopay{margin-bottom:18px}
+.autopay-steps{margin:10px 0;padding-left:22px;display:grid;gap:6px}
+.autopay-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin:12px 0}
+.autopay-form label{display:grid;gap:6px;font-size:.9rem}
+.autopay-form input,.autopay-form select{min-height:48px;font-size:16px;padding:10px 12px;border-radius:12px}
+.autopay-form .btn{min-height:48px}
+
+/* ---------- v8 audit fixes: 320-430px, auth, payment ---------- */
+.list li>span{min-width:0;overflow-wrap:anywhere}
+.connector-head{flex-wrap:wrap}
+.connector-head .pill{max-width:100%;white-space:normal}
+.autopay-form{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.autopay img{max-width:100%;height:auto}
+.autopay-steps li{overflow-wrap:anywhere}
+#rishuAuth input{font-size:16px;min-height:48px;color:#2a2350;background:#fff}
+#rishuAuth button{min-height:44px}
+#rishuAuth{overflow-wrap:anywhere}
+.billing-toggle{flex-wrap:wrap;justify-content:center;max-width:100%}
+.composer input{min-width:0}
+.bottom-nav button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg-tabs{overflow-x:auto;scrollbar-width:none}
+.seg-tabs button{flex:none}
+.settings-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:430px){
+  .plan-price{font-size:36px}
+  .card h3{overflow-wrap:anywhere}
+  .inline-form .btn{flex:1 1 auto}
+  .autopay .btn{margin-bottom:8px}
+}
+@media(max-width:360px){
+  .mobile-brand small{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+  .top-actions .icon-circle{width:40px;height:40px}
+  .msg{max-width:96%}
+  .tile-grid{gap:9px}
+  #exploreGrid .tile strong{font-size:12px}
+  .sheet{padding:24px 16px}
+  .billing-toggle button{padding:9px 13px;font-size:14px}
+}
+
+/* ===== Rishu mascot action scenes (original character, per task type) =====
+   body[data-rishu-state] drives every .rishu-char: sidebar, chat header,
+   hero/stage, loading skeleton, empty state, live-work task card. */
+.rishu-char{position:relative}
+.rishu-char>img{animation:char-idle 3.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes char-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+.char-props{position:absolute;inset:0;pointer-events:none;z-index:4}
+.char-props .prop{position:absolute;opacity:0;transform:scale(.6);transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+.char-props .prop svg{width:100%;height:100%;display:block;overflow:visible}
+.prop-video,.prop-image,.prop-search,.prop-writing,.prop-cloud{right:-16%;bottom:-6%;width:58%;height:46%}
+.prop-party{inset:-14% -10% auto;height:60%}
+.prop-party i{position:absolute;width:9%;aspect-ratio:1;background:#f2c94c;
+  clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.prop-party i:nth-child(1){left:2%;top:34%;background:#e0526e}
+.prop-party i:nth-child(2){left:20%;top:2%}
+.prop-party i:nth-child(3){left:46%;top:-6%;background:#35c48d}
+.prop-party i:nth-child(4){right:20%;top:2%;background:#7c5cd6}
+.prop-party i:nth-child(5){right:2%;top:34%;background:#2f7fd0}
+.prop-party i:nth-child(6){left:34%;top:16%;background:#f7a8bc}
+.prop-zzz{right:-4%;top:-12%;font-weight:900;color:#7c5cd6;font-style:normal}
+.prop-zzz b{position:absolute;opacity:0}
+.prop-zzz b:nth-child(1){font-size:.8em;right:16px;top:14px}
+.prop-zzz b:nth-child(2){font-size:1.1em;right:6px;top:2px}
+.prop-zzz b:nth-child(3){font-size:1.5em;right:-6px;top:-14px}
+.prop-rings{inset:-8%}
+.prop-rings i{position:absolute;inset:0;border:3px solid #e0526e;border-radius:50%;opacity:0}
+.prop-think{right:-8%;top:-16%;display:flex;gap:4px;align-items:flex-end}
+.prop-think i{width:9px;height:9px;border-radius:50%;background:#f2a03d}
+.prop-think i:nth-child(2){width:13px;height:13px}
+.prop-think i:nth-child(3){width:18px;height:18px;background:#ffd9a0}
+.prop-wave{right:-10%;top:-6%;width:42%;height:42%}
+.prop-wave i{position:absolute;inset:0;border:4px solid transparent;border-top-color:#35c48d;
+  border-right-color:#35c48d;border-radius:50%;transform:rotate(-24deg)}
+.prop-wave i:nth-child(2){inset:22%}
+/* state -> prop + body motion */
+body[data-rishu-state="video"] .prop-video,
+body[data-rishu-state="image"] .prop-image,
+body[data-rishu-state="searching"] .prop-search,
+body[data-rishu-state="browsing"] .prop-search,
+body[data-rishu-state="writing"] .prop-writing,
+body[data-rishu-state="celebrating"] .prop-party,
+body[data-rishu-state="done"] .prop-party,
+body[data-rishu-state="happy"] .prop-party,
+body[data-rishu-state="sleeping"] .prop-zzz,
+body[data-rishu-state="listening"] .prop-rings,
+body[data-rishu-state="error"] .prop-cloud,
+body[data-rishu-state="sad"] .prop-cloud,
+body[data-rishu-state="thinking"] .prop-think,
+body[data-rishu-state="waving"] .prop-wave{opacity:1;transform:scale(1)}
+body[data-rishu-state="thinking"] .rishu-char>img{animation:char-think 1.6s ease-in-out infinite}
+@keyframes char-think{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3%)}}
+body[data-rishu-state="working"] .rishu-char>img,
+body[data-rishu-state="inspecting"] .rishu-char>img,
+body[data-rishu-state="approval"] .rishu-char>img{animation:char-type .45s ease-in-out infinite}
+@keyframes char-type{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2.5%) rotate(1deg)}}
+body[data-rishu-state="video"] .rishu-char>img{animation:char-direct 1.1s ease-in-out infinite}
+@keyframes char-direct{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(-3%)}}
+body[data-rishu-state="image"] .rishu-char>img{animation:char-paint 1.3s ease-in-out infinite}
+@keyframes char-paint{0%,100%{transform:rotate(2deg) translateX(0)}50%{transform:rotate(-2deg) translateX(2%)}}
+body[data-rishu-state="searching"] .rishu-char>img,
+body[data-rishu-state="browsing"] .rishu-char>img{animation:char-look 1.8s ease-in-out infinite}
+@keyframes char-look{0%,100%{transform:translateX(-3%) rotate(-2deg)}50%{transform:translateX(3%) rotate(2deg)}}
+body[data-rishu-state="writing"] .rishu-char>img{animation:char-write .8s ease-in-out infinite}
+@keyframes char-write{0%,100%{transform:rotate(1.5deg) translateY(0)}50%{transform:rotate(-1deg) translateY(1.5%)}}
+body[data-rishu-state="celebrating"] .rishu-char>img,
+body[data-rishu-state="done"] .rishu-char>img,
+body[data-rishu-state="happy"] .rishu-char>img{animation:char-party .55s cubic-bezier(.34,1.56,.64,1) infinite}
+@keyframes char-party{0%,100%{transform:translateY(0) scale(1,1) rotate(-2deg)}
+  45%{transform:translateY(-13%) scale(.97,1.05) rotate(2deg)}70%{transform:translateY(0) scale(1.05,.94)}}
+body[data-rishu-state="celebrating"] .prop-party i,
+body[data-rishu-state="done"] .prop-party i,
+body[data-rishu-state="happy"] .prop-party i{animation:confetti .8s ease-in-out infinite alternate}
+.prop-party i:nth-child(2n){animation-delay:.18s}.prop-party i:nth-child(3n){animation-delay:.34s}
+@keyframes confetti{from{transform:translateY(4px) rotate(0) scale(.8)}to{transform:translateY(-9px) rotate(50deg) scale(1.15)}}
+body[data-rishu-state="sleeping"] .rishu-char>img{animation:char-sleep 3.6s ease-in-out infinite;filter:saturate(.82)}
+@keyframes char-sleep{0%,100%{transform:rotate(3deg) scale(1,1)}50%{transform:rotate(4.5deg) scale(1.015,.985)}}
+body[data-rishu-state="sleeping"] .prop-zzz b{animation:zzz 2.6s ease-in-out infinite}
+.prop-zzz b:nth-child(2){animation-delay:.7s}.prop-zzz b:nth-child(3){animation-delay:1.4s}
+@keyframes zzz{0%{opacity:0;transform:translateY(6px) scale(.7)}45%{opacity:1}100%{opacity:0;transform:translateY(-10px) scale(1.12)}}
+body[data-rishu-state="waving"] .rishu-char>img{animation:char-wave .7s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes char-wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3%)}}
+body[data-rishu-state="waving"] .prop-wave i{animation:wave-arc .7s ease-in-out infinite alternate}
+@keyframes wave-arc{from{opacity:.25;transform:rotate(-32deg) scale(.92)}to{opacity:1;transform:rotate(-14deg) scale(1.05)}}
+body[data-rishu-state="listening"] .rishu-char>img{animation:char-listen 1s ease-in-out infinite}
+@keyframes char-listen{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+body[data-rishu-state="listening"] .prop-rings i{animation:ring-out 1.5s ease-out infinite}
+.prop-rings i:nth-child(2){animation-delay:.5s}.prop-rings i:nth-child(3){animation-delay:1s}
+@keyframes ring-out{0%{opacity:.75;transform:scale(.82)}100%{opacity:0;transform:scale(1.18)}}
+body[data-rishu-state="error"] .rishu-char>img,
+body[data-rishu-state="sad"] .rishu-char>img{animation:char-sad 2.4s ease-in-out infinite;filter:saturate(.7)}
+@keyframes char-sad{0%,100%{transform:translateY(2%) rotate(-1.5deg)}50%{transform:translateY(3.5%) rotate(1.5deg)}}
+body[data-rishu-state="speaking"] .rishu-char>img{animation:char-talk .5s ease-in-out infinite}
+@keyframes char-talk{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5%)}}
+/* prop inner animations */
+.rec-dot{animation:rec 1s steps(2) infinite}@keyframes rec{50%{opacity:.15}}
+.clapper{transform-origin:8px 12px;animation:clap 1.4s ease-in-out infinite}
+@keyframes clap{0%,55%,100%{transform:rotate(0)}25%{transform:rotate(-17deg)}}
+.brush{transform-origin:52px 46px;animation:brush 1.3s ease-in-out infinite}
+@keyframes brush{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg) translate(-3px,2px)}}
+.paint-stroke{stroke-dasharray:60;animation:paint 2.2s ease-in-out infinite}
+@keyframes paint{0%{stroke-dashoffset:60}60%,100%{stroke-dashoffset:0}}
+.mag{transform-origin:24px 24px;animation:mag 1.8s ease-in-out infinite}
+@keyframes mag{0%,100%{transform:translate(-4px,2px) rotate(-7deg)}50%{transform:translate(5px,-4px) rotate(8deg)}}
+.pencil{transform-origin:42px 52px;animation:pencil .8s ease-in-out infinite}
+@keyframes pencil{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) translate(2px,-2px)}}
+.write-line{stroke-dasharray:70;animation:paint 1.8s ease-in-out infinite}
+.rain{animation:rain .7s linear infinite}@keyframes rain{0%{transform:translateY(-2px);opacity:.4}100%{transform:translateY(3px);opacity:1}}
+body[data-rishu-state="thinking"] .prop-think i{animation:think-dot 1.1s ease-in-out infinite}
+.prop-think i:nth-child(2){animation-delay:.18s}.prop-think i:nth-child(3){animation-delay:.36s}
+@keyframes think-dot{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* live-work task card: big scene character */
+.task-card header{align-items:center}
+.task-char{width:76px;height:76px;flex:none}
+.task-char img{width:76px;height:76px;border-radius:24px;object-fit:cover}
+.task-char .rishu-laptop{width:38px;height:30px;right:-8px;bottom:-4px}
+.task-char .lap-screen{width:29px;height:21px;left:4px}
+.task-char .lap-base{width:38px}
+/* empty chat state + loading */
+.chat-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 16px 18px}
+.chat-empty .rishu-char img{width:132px;height:132px;border-radius:38px;object-fit:cover}
+.chat-empty strong{font-size:17px}.chat-empty p{margin:0;color:var(--muted);max-width:34ch}
+#skeleton .rishu-char img{width:150px;height:150px;border-radius:44px;object-fit:cover}
+.sk-label{font-weight:750;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){
+  .rishu-char>img,.char-props .prop,.char-props *{animation:none!important}}

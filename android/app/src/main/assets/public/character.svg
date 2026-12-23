@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Rishu, original cute round cream-mint alien mascot with big glossy eyes, pink blush and a tiny gold star antenna">
+<style>
+  .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:240px 430px}
+  .blink{animation:blink 4.6s ease-in-out infinite;transform-origin:240px 252px}
+  .wave-arm{animation:wave 2.6s ease-in-out infinite;transform-origin:342px 330px}
+  .antenna{animation:sway 3.2s ease-in-out infinite;transform-origin:240px 118px}
+  .star{animation:twinkle 2.2s ease-in-out infinite;transform-origin:240px 62px}
+  .spark{animation:floaty 3.6s ease-in-out infinite}
+  .spark2{animation:floaty 4.4s ease-in-out infinite reverse}
+  .blush{animation:blush 3.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-9px) scale(.995,1.012)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-13deg)}}
+  @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.14) rotate(9deg)}}
+  @keyframes floaty{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-11px);opacity:1}}
+  @keyframes blush{0%,100%{opacity:.75}50%{opacity:.95}}
+  @media (prefers-reduced-motion:reduce){.bob,.blink,.wave-arm,.antenna,.star,.spark,.spark2,.blush{animation:none}}
+</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e6f7ef"/><stop offset=".55" stop-color="#fff6e9"/><stop offset="1" stop-color="#ffe4ef"/>
+  </linearGradient>
+  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f2c94c"/><stop offset=".55" stop-color="#f7a8bc"/><stop offset="1" stop-color="#b9a7ec"/>
+  </linearGradient>
+  <radialGradient id="plush" cx=".4" cy=".26" r=".95">
+    <stop offset="0" stop-color="#fdfef4"/><stop offset=".5" stop-color="#eef6d2"/><stop offset=".82" stop-color="#d9edba"/><stop offset="1" stop-color="#c2e2a4"/>
+  </radialGradient>
+  <linearGradient id="hoodie" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e2d8fb"/><stop offset=".6" stop-color="#ecd7f2"/><stop offset="1" stop-color="#f9cddd"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe9ad"/><stop offset="1" stop-color="#f0b84a"/>
+  </linearGradient>
+  <radialGradient id="eye" cx=".38" cy=".3" r=".9">
+    <stop offset="0" stop-color="#6b4468"/><stop offset=".55" stop-color="#3a2233"/><stop offset="1" stop-color="#241423"/>
+  </radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+    <stop offset="0" stop-color="#f7a8bc" stop-opacity=".32"/><stop offset="1" stop-color="#f7a8bc" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+
+<circle cx="240" cy="240" r="234" fill="url(#bg)"/>
+<circle cx="240" cy="240" r="234" fill="url(#glow)"/>
+<circle cx="240" cy="240" r="219" fill="none" stroke="url(#ring)" stroke-width="5" stroke-dasharray="2 15" stroke-linecap="round" opacity=".9"/>
+
+<g class="spark" fill="#f2c94c">
+  <path d="M84 128l4.5 11 11 4.5-11 4.5L84 159l-4.5-11-11-4.5 11-4.5Z"/>
+  <circle cx="402" cy="196" r="5"/>
+</g>
+<g class="spark2">
+  <path d="M398 104l3.6 8.8 8.8 3.6-8.8 3.6L398 129l-3.6-9-8.8-3.6 8.8-3.6Z" fill="#f7a8bc"/>
+  <path d="M76 300c-3.4-7.6-17-7.6-17 2.6 0 7.6 9.4 11.9 17 18.7 7.6-6.8 17-11.1 17-18.7 0-10.2-13.6-10.2-17-2.6Z" fill="#f7a8bc" opacity=".9"/>
+  <circle cx="410" cy="318" r="4.5" fill="#b9a7ec"/>
+</g>
+
+<ellipse cx="240" cy="438" rx="118" ry="17" fill="#d9c8e8" opacity=".45" filter="url(#soft)"/>
+
+<g class="bob">
+  <!-- tiny side ear nubs -->
+  <ellipse cx="104" cy="252" rx="24" ry="34" fill="url(#plush)" transform="rotate(14 104 252)"/>
+  <ellipse cx="376" cy="252" rx="24" ry="34" fill="url(#plush)" transform="rotate(-14 376 252)"/>
+  <ellipse cx="108" cy="254" rx="11" ry="19" fill="#f9c3d2" transform="rotate(14 108 254)"/>
+  <ellipse cx="372" cy="254" rx="11" ry="19" fill="#f9c3d2" transform="rotate(-14 372 254)"/>
+
+  <!-- left arm resting -->
+  <path d="M138 338c-24 12-36 32-38 54" fill="none" stroke="#e0d4f6" stroke-width="42" stroke-linecap="round"/>
+  <circle cx="100" cy="398" r="24" fill="url(#plush)"/>
+
+  <!-- right arm waving -->
+  <g class="wave-arm">
+    <path d="M342 330c28-14 44-38 50-68" fill="none" stroke="#ecd7f2" stroke-width="42" stroke-linecap="round"/>
+    <circle cx="396" cy="250" r="27" fill="url(#plush)"/>
+    <circle cx="376" cy="230" r="12" fill="url(#plush)"/>
+    <circle cx="398" cy="222" r="12" fill="url(#plush)"/>
+    <circle cx="417" cy="234" r="11" fill="url(#plush)"/>
+  </g>
+
+  <!-- one round soft body (head + body merged, mascot style) -->
+  <path d="M240 108c84 0 140 62 140 150 0 62-24 108-58 136-24 20-52 28-82 28s-58-8-82-28c-34-28-58-74-58-136 0-88 56-150 140-150Z" fill="url(#plush)"/>
+  <ellipse cx="192" cy="152" rx="52" ry="26" fill="#ffffff" opacity=".55" filter="url(#soft)"/>
+
+  <!-- lavender-pink hoodie belly -->
+  <path d="M132 348c30 34 66 50 108 50s78-16 108-50c-6 40-26 70-56 88-16 9-34 13-52 13s-36-4-52-13c-30-18-50-48-56-88Z" fill="url(#hoodie)"/>
+  <path d="M196 398h88l-8 38h-72Z" fill="#f3edfd" stroke="#f0bcd2" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="240,404 244.6,414.8 256.4,416 247.6,423.8 250.4,435.4 240,429.2 229.6,435.4 232.4,423.8 223.6,416 235.4,414.8" fill="#fff6e0" stroke="#e8cf9e" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M218 366l-5 24M262 366l5 24" stroke="#fffaf2" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="213" cy="394" r="5.5" fill="#eeb84e"/><circle cx="267" cy="394" r="5.5" fill="#eeb84e"/>
+
+  <!-- tiny antenna + gold star -->
+  <g class="antenna">
+    <path d="M240 118c-2-16-2-28 0-42" fill="none" stroke="#d99a2b" stroke-width="7" stroke-linecap="round"/>
+    <g class="star">
+      <polygon points="240,30 249.4,52.4 273.4,54.6 255.2,70.4 260.8,93.8 240,81.4 219.2,93.8 224.8,70.4 206.6,54.6 230.6,52.4" fill="url(#gold)" stroke="#d99a2b" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="231" cy="55" r="5.5" fill="#fff6da"/>
+    </g>
+  </g>
+
+  <!-- soft brows -->
+  <path d="M158 196q24-13 48-3M274 193q24-10 48 3" fill="none" stroke="#8a6a7a" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+
+  <!-- big glossy eyes -->
+  <g class="blink">
+    <ellipse cx="182" cy="252" rx="34" ry="44" fill="url(#eye)"/>
+    <ellipse cx="298" cy="252" rx="34" ry="44" fill="url(#eye)"/>
+    <ellipse cx="182" cy="268" rx="21" ry="27" fill="#7b4a7a" opacity=".85"/>
+    <ellipse cx="298" cy="268" rx="21" ry="27" fill="#7b4a7a" opacity=".85"/>
+    <ellipse cx="182" cy="260" rx="13" ry="18" fill="#22101f"/>
+    <ellipse cx="298" cy="260" rx="13" ry="18" fill="#22101f"/>
+    <circle cx="169" cy="234" r="11" fill="#ffffff"/>
+    <circle cx="285" cy="234" r="11" fill="#ffffff"/>
+    <circle cx="195" cy="276" r="5" fill="#f3c6e8"/>
+    <circle cx="311" cy="276" r="5" fill="#f3c6e8"/>
+  </g>
+  <path d="M150 222l-15-10M330 222l15-10" stroke="#3a2233" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- blush -->
+  <g class="blush" filter="url(#soft)">
+    <ellipse cx="146" cy="312" rx="30" ry="19" fill="#f9a8bc"/>
+    <ellipse cx="334" cy="312" rx="30" ry="19" fill="#f9a8bc"/>
+  </g>
+
+  <!-- tiny nose + small happy smile -->
+  <ellipse cx="240" cy="296" rx="6" ry="4.5" fill="#e8b7a0"/>
+  <path d="M218 312q22 22 44 0-3 20-22 20t-22-20Z" fill="#8a4a52"/>
+  <ellipse cx="240" cy="326" rx="10" ry="5" fill="#f28ba0"/>
+
+  <!-- stubby feet -->
+  <ellipse cx="188" cy="434" rx="34" ry="16" fill="url(#plush)"/>
+  <ellipse cx="292" cy="434" rx="34" ry="16" fill="url(#plush)"/>
+  <ellipse cx="188" cy="438" rx="18" ry="8" fill="#f9c3d2" opacity=".8"/>
+  <ellipse cx="292" cy="438" rx="18" ry="8" fill="#f9c3d2" opacity=".8"/>
+</g>
+</svg>
