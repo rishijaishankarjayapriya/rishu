@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rishu — Your Personal AI Companion</title>
 <meta name="description" content="Rishu is an original personal AI companion demo with chat, tasks, memory, goals, reminders and voice — running locally in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com 'sha256-dx31jAYM99Xbf6QkG/U6nzftQ/LPwngAeoFG0mnB9gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com 'sha256-yI5HYsh4hCj28Od8wt/r4KlKvwmYx1UGzTy4LMomlcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.qrserver.com; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b0b0f">
 <meta name="version" content="1.0.0-rc.4">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script src="../resilience.js?v=app2"></script>
+<script src="../resilience.js?v=gate7"></script>
 <script>/* Theme before first paint: cozy dark default, persisted choice wins */
-try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}if(window.caches){caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}}catch(e){}try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
+try{var t=localStorage.getItem("rishu-theme");document.documentElement.dataset.theme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,7 +21,7 @@ try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().
 <meta property="og:image" content="icons/icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="icons/icon.svg">
-<link rel="stylesheet" href="../styles.css?v=app2">
+<link rel="stylesheet" href="../styles.css?v=gate7">
 <style>html,body{overflow-x:hidden!important;max-width:100vw}img,video,iframe,table{max-width:100%}*{box-sizing:border-box}@media(max-width:640px){[class*=grid]{max-width:100%}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -319,19 +319,39 @@ try{
         <p class="muted small">Current plan: <strong id="currentPlan">Free</strong> · <button type="button" class="link-btn" id="restoreBtn">Restore purchases</button></p>
       </article>
       <div class="plans-grid" id="plansGrid"></div>
-      
-<script src="../icons.js?v=app2" defer></script>
-<script src="../language.js?v=app2" defer></script>
-<script src="../langs48.js?v=app2" defer></script>
-<script src="../presence.js?v=app2" defer></script>
-<script src="../billing.js?v=app2" defer></script>
-<script src="../brain.js?v=app2" defer></script>
-<script src="../online.js?v=app2" defer></script>
-<script src="../app.js?v=app2" defer></script>
-<script src="../parity.js?v=app2" defer></script>
-<script src="../workflows.js?v=app2" defer></script>
-<script src="../upgrade.js?v=app2" defer></script>
-<script src="../autopay.js?v=app2" defer></script>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" aria-labelledby="tab-settings">
+      <article class="card glass"><p class="eyebrow">Settings</p><h3>Persona, privacy, theme</h3>
+        <p class="muted">Plan: <strong id="settingsPlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">See plans</button></p>
+        <label class="switch-row"><span>Rishu tone</span>
+          <select id="toneSelect"><option>Friendly &amp; focused</option><option>Warm &amp; caring</option><option>Funny best friend</option><option>Short &amp; direct</option></select></label>
+        <label class="switch-row"><span>Ask approval before external actions</span><input type="checkbox" id="approvalToggle" checked></label>
+        <label class="switch-row"><span>Remember memories</span><input type="checkbox" id="memoryToggle" checked></label>
+        <label class="switch-row"><span>Voice replies</span><input type="checkbox" id="voiceToggle" checked></label>
+        <div class="row"><button type="button" class="btn ghost" data-theme-toggle>🌙 Toggle dark / light</button>
+        <button type="button" class="btn ghost" id="exportBtn">⬇ Export my data</button></div>
+        <p class="muted small" id="usageText"></p><div class="progress"><span id="usageBar"></span></div>
+      </article>
+      <article class="card glass"><p class="eyebrow">All settings</p><h3>More controls</h3>
+        <div id="settingsList"></div></article>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../icons.js?v=gate7" defer></script>
+<script src="../language.js?v=gate7" defer></script>
+<script src="../langs48.js?v=gate7" defer></script>
+<script src="../presence.js?v=gate7" defer></script>
+<script src="../billing.js?v=gate7" defer></script>
+<script src="../brain.js?v=gate7" defer></script>
+<script src="../online.js?v=gate7" defer></script>
+<script src="../app.js?v=gate7" defer></script>
+<script src="../parity.js?v=gate7" defer></script>
+<script src="../workflows.js?v=gate7" defer></script>
+<script src="../upgrade.js?v=gate7" defer></script>
+<script src="../autopay.js?v=gate7" defer></script>
 <!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -1007,5 +1027,38 @@ else{render();tryPending();}
 setInterval(function(){var a=document.activeElement;if(!a||!/^ref-/.test(a.id||""))render();tryPending();},4000);
 })();
 </script>
-<style id="rishu-sidebar-fix">.sidebar{overflow-y:auto!important;overflow-x:hidden}.sidebar .brand{flex:none}.nav{display:flex!important;flex-direction:column;gap:4px}.nav button{flex:none;min-height:46px;white-space:nowrap;overflow:hidden}.side-card{flex:none;margin-top:auto}@media(min-width:901px){.shell{align-items:start}}</style></body>
+<style id="rishu-gate7-fix">
+/* laptop: call+gift+menu always visible in topbar */
+.top-actions{display:flex!important;align-items:center;gap:6px}
+#callBtn,#giftBtn{display:inline-flex!important;width:48px;height:48px;align-items:center;justify-content:center;flex:none}
+#drawerBtn{display:inline-flex!important;width:48px;height:48px;align-items:center;justify-content:center;flex:none}
+#tcs-profile-btn{top:calc(12px + env(safe-area-inset-top,0px))!important;right:12px!important}
+.topbar{padding-right:70px!important}
+@media(min-width:861px){.top-search{display:none!important}}
+/* composer always visible at chat bottom */
+#view-chat.active{display:flex;flex-direction:column}
+#view-chat .chat{display:flex;flex-direction:column;flex:1;min-height:0}
+#view-chat .messages{flex:1;overflow-y:auto;min-height:120px}
+#view-chat .composer{display:flex!important;flex:none;position:sticky;bottom:0;z-index:5;background:inherit;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+#chatInput{flex:1;min-width:0}
+/* drawer above everything except gate */
+#tcs-profile-menu{z-index:2147483646!important}
+#tcs-drawer-backdrop{z-index:2147483645!important}
+/* settings rows */
+.settings-row{display:flex;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid rgba(128,128,128,.25);padding:14px 4px;font-weight:700;cursor:pointer;color:inherit;min-height:48px;align-items:center;gap:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:90px;z-index:2147483644;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script id="rishu-gate7-js">
+(function(){
+/* Gate back/close: only when user opened gate from inside app (plan), allow back to chat view.
+   Mandatory login stays: if not logged in, gate cannot be dismissed. */
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-view]");
+ if(b){var m=document.getElementById("tcs-profile-menu"),bd=document.getElementById("tcs-drawer-backdrop");
+  if(m)m.classList.remove("open");if(bd){bd.classList.remove("open");bd.style.opacity="0";bd.style.pointerEvents="none";}}
+},true);
+})();
+</script>
+</body>
 </html>

@@ -480,7 +480,7 @@ $("#resetBtn")?.addEventListener("click",async()=>{if(!confirm("Delete ALL Rishu
 let installPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn") && ($("#installBtn").hidden=false)});
 $("#installBtn")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true});
-if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js?v=gate6").catch(()=>{}));
+if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js?v=gate7").catch(()=>{}));
 
 
 /* Plans / paywall — real Play Billing on Android, UPI + FamApp email
