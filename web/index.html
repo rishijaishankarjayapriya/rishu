@@ -104,7 +104,7 @@ try{
     <nav class="nav" id="nav" aria-label="All sections"></nav>
     <div class="side-card">
       <p class="eyebrow">Free to use</p><p>Plan: <strong id="sidePlan">Free</strong> · <button type="button" class="link-btn" data-view="plans">Upgrade</button></p>
-      <p>Everything on this page runs in your browser. Sample data is labelled, stored only on this device, and can be exported or reset anytime.</p>
+      <p>Your data syncs to your account.</p>
       <button type="button" class="btn ghost small" data-account>👽 Account / Login</button>
       
     </div>
@@ -118,7 +118,7 @@ try{
       <div class="top-actions">
         <button type="button" class="search-btn top-search" data-open-palette aria-label="Search or jump to anything (Ctrl K)"><span data-icon="search"></span> <span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark mode"><span data-icon="moon"></span></button>
-        <span class="pill"><span class="pulse"></span> Free · No login needed</span>
+        
         <button type="button" class="icon-circle" id="callBtn" aria-label="Voice call Rishu"><span data-icon="phone"></span></button>
         <button type="button" class="icon-circle" id="giftBtn" aria-label="Daily gift from Rishu"><span data-icon="gift"></span></button>
       </div>
@@ -126,32 +126,6 @@ try{
 
     <!-- CHAT -->
     <section class="view active" id="view-chat" aria-labelledby="tab-chat">
-      <div class="hero glass">
-        <div class="stage-wrap">
-          <div class="stage3d" id="stage3d" role="img" aria-label="Rishu, animated 3D ultra-cute plush alien with a glowing gold star antenna. Tap Rishu and it waves.">
-            <img decoding="async" class="stage-fallback" data-rishu-img src="character.svg" alt="Rishu character illustration" width="220" height="220">
-            <span class="stage-badge">3D · LIVE</span>
-          </div>
-          <p class="muted small" style="margin:0">👗 Rishu dress — just for fun, tap to change:</p><div class="outfit-bar" role="group" aria-label="Rishu outfit and accessories">
-            <button type="button" data-outfit="navy" aria-pressed="true" title="Lavender hoodie (Free)"><span class="sw" style="--c:#dcd2f5"></span>Lavender</button>
-            <button type="button" data-outfit="teal" aria-pressed="false" title="Mint hoodie (Plus)"><span class="sw" style="--c:#cdeedd"></span>Mint</button>
-            <button type="button" data-outfit="maroon" aria-pressed="false" title="Rose hoodie"><span class="sw" style="--c:#f6c9da"></span>Rose</button>
-            <button type="button" data-outfit="charcoal" aria-pressed="false" title="Lilac hoodie"><span class="sw" style="--c:#d8d3e6"></span>Lilac</button>
-            <button type="button" data-outfit="royal" aria-pressed="false" title="Royal lavender (Pro)"><span class="sw" style="--c:#a98fe0"></span>Royal</button>
-            <button type="button" id="waveBtn"><span data-icon="hand"></span> Wave</button>
-          </div>
-        </div>
-        <div class="hero-copy">
-          <img decoding="async" fetchpriority="high" class="hero-art" data-rishu-img src="character.svg" alt="Rishu, cream-mint alien companion with a gold star antenna" width="150" height="150">
-          <p class="eyebrow">Your companion, not just a chatbot</p>
-          <h3 id="heroTitle">Plan it. Remember it. Follow through.</h3>
-          <p id="heroText">Plan your day, remember what matters, and get things done — Rishu always asks before anything external or paid.</p>
-          <p class="muted small"><strong>Login panni start pannunga — unga data sync aagum.</strong> Free plan: 30 messages/month, no card. </p>
-          <div class="row"><a class="btn primary" href="#composer">💬 Start chatting free ↓</a><button type="button" class="btn ghost" data-view="plans">Plans paaru</button></div>
-          <div class="hero-chips" aria-label="Rishu highlights"><span>Tanglish + English</span><span>Remembers (this device)</span><span>Voice</span><span>Approval-first</span></div>
-          <div class="quick" id="quickPrompts"></div>
-        </div>
-      </div>
       <div class="chat glass" aria-live="polite">
         <div class="messages" id="messages"></div>
         <div class="typing" id="typing" role="status" aria-live="polite" hidden><span></span><span></span><span></span><em>Rishu is thinking…</em></div>
@@ -163,18 +137,9 @@ try{
           <input type="file" id="attachInput" hidden>
           <button class="btn primary send-btn" type="submit" aria-label="Send message"><span data-icon="send"></span></button>
         </form>
-        <p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
+        <div class="quick" id="quickPrompts"></div><p class="muted small" style="margin:8px 2px 0">Try: “Plan my day” · “Remind me at 7pm” · “Remember that…” — Sample tasks/memories are labelled <strong>Sample</strong>; delete them anytime in Today / Memory.</p>
       </div>
 
-      <div class="section-head"><div><p class="eyebrow">Do anything</p><h3>Quick actions</h3>
-        <p>Start with the essentials. Expand for all 26 workflows.</p></div>
-        <button type="button" class="btn ghost small" data-view="do">All workflows →</button></div>
-      <div class="tile-grid" id="quickGrid" aria-label="Featured workflows"></div>
-      <div class="row center-row"><button type="button" class="btn ghost small" id="quickToggle" aria-expanded="false">Show all 26 workflows</button></div>
-
-      <div class="section-head"><div><p class="eyebrow">Explore Rishu</p><h3>Everything, visible</h3>
-        <p>Feed, goals, library, connectors and plans.</p></div></div>
-      <div class="tile-grid" id="exploreGrid" aria-label="All sections"></div>
     </section>
 
     <!-- TODAY -->
