@@ -550,6 +550,7 @@ window.__tcsValidSession=validSession;
 function clearSessionKeys(){
  try{localStorage.removeItem("tcs_rest_session_"+SLUG);
   localStorage.removeItem("tcs_profile_"+SLUG);
+  localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");
   for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
    if(k&&/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k);}}catch(e){}}
 function storedSession(){try{var r=JSON.parse(localStorage.getItem("tcs_rest_session_"+SLUG)||"null");
@@ -642,12 +643,13 @@ function afterLogin(u){user=u;var lp=localProfile();
  fetchRow(profileKey()).then(function(d){
   if(d&&d.name){localStorage.setItem("tcs_profile_"+SLUG,JSON.stringify(d));openApp();}
   else showProfile(lp);})
- .catch(function(){if(lp)openApp();else showProfile(lp);});}
+ .catch(function(){if(lp&&lp.email===u.email)openApp();else showProfile(lp);});}
 function init(){
  document.querySelectorAll("button,a").forEach(function(el){
   var t=(el.textContent||"").trim().toLowerCase();
   if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
  gate.hidden=false;setLoading(true);
+ try{localStorage.removeItem("rishu-session");localStorage.removeItem("rishu-users");}catch(e){}
  if(/[?&]logout=1\b/.test(location.search)){
   clearSessionKeys();user=null;restSession=null;
   try{var u=new URL(location.href);u.searchParams.delete("logout");
@@ -668,16 +670,29 @@ function init(){
    return;}}
  var stored=storedSession();
  if(stored){restSession=stored;
-  if(localProfile()&&localProfile().email===stored.user.email){setLoading(false);afterLogin(stored.user);
-   ensureAuth().then(function(){var c=client();if(c)c.auth.getSession().then(function(r){
-    if(r.data&&r.data.session&&r.data.session.user)user=r.data.session.user;}).catch(function(){});});
-   return;}}
+  var lp0=localProfile();
+  if(!navigator.onLine&&lp0&&lp0.email===stored.user.email){setLoading(false);afterLogin(stored.user);return;}
+  /* Gate stays visible until Supabase server verifies this token AND this
+     app's own profile exists. A session from another TCS app on this same
+     origin (e.g. KadaiMate Google login) must not silently open Rishu. */
+  restFetch("/auth/v1/user").then(function(r){
+   if(r.ok&&r.json&&r.json.id){
+    if(lp0&&lp0.email===r.json.email){restSession.user=r.json;saveRestSession(restSession);setLoading(false);afterLogin(r.json);}
+    else{user=null;gate.hidden=false;setLoading(false);say("Login to continue.",1);ensureAuth();}
+   }else{clearSessionKeys();restSession=null;user=null;gate.hidden=false;setLoading(false);ensureAuth();}
+  }).catch(function(){gate.hidden=false;setLoading(false);ensureAuth();});
+  return;}
  if(!navigator.onLine)say("You are offline. Login needs internet the first time; after that the app opens offline.");
  ensureAuth().then(function(){
   var c=client();if(!c){gate.hidden=false;return;}
-  c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user)afterLogin(session.user);});
+  c.auth.onAuthStateChange(function(ev,session){if(session&&session.user&&!user){
+   var lp1=localProfile();
+   if(lp1&&lp1.email===session.user.email)afterLogin(session.user);
+   else{gate.hidden=false;setLoading(false);}}});
   c.auth.getSession().then(function(r){var s=r.data&&r.data.session;
-   if(s&&s.user)afterLogin(s.user);else gate.hidden=false;})
+   var lp2=localProfile();
+   if(s&&s.user&&lp2&&lp2.email===s.user.email)afterLogin(s.user);
+   else{gate.hidden=false;setLoading(false);}})
   .catch(function(){gate.hidden=false;});});
 }
 document.getElementById("tcs-google").onclick=function(){
