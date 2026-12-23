@@ -116,118 +116,26 @@
 
   /* ---------------- Connectors + vault + approvals ---------------- */
   const CONNECTORS = [
-    ["zomato","Zomato","utensils","#e23744","Featured","Order food · approve before paying"],
-    ["swiggy","Swiggy","basket","#fc8019","Featured","Food & groceries · approve before paying"],
-    ["calendar","Calendar","calendar","#2f7fd0","Featured","Read events · create with approval"],
-    ["gmail","Gmail","mail","#d64541","Featured","Read mail · draft · send with approval"],
-    ["spotify","Spotify","music","#1db954","Featured","Library · playlists · playback"],
-    ["drive","Drive","folder","#d99a2b","Productivity","Search files · share with approval"],
-    ["sheets","Sheets","grid","#1faa59","Productivity","Read & update spreadsheets"],
-    ["docs","Docs","doc","#2f7fd0","Productivity","Read & draft documents"],
-    ["outlook","Outlook","mail","#2564cf","Productivity","Mail & calendar · send with approval"],
-    ["canva","Canva","image","#7c5cd6","Productivity","Designs & exports"],
-    ["dropbox","Dropbox","cloud","#2564cf","Productivity","Files & sharing with approval"],
-    ["zoom","Zoom","video","#2d8cff","Productivity","Meetings · join with approval"],
-    ["github","GitHub","gear","#8b7bb8","Productivity","Read repos · write with approval"],
-    ["instagram","Instagram","camera","#e0526e","Social","Read profile · post with approval"],
-    ["facebook","Facebook","chat","#2f6fd0","Social","Posts, groups, Pages & Marketplace"],
-    ["messenger","Messenger","chat","#7c5cd6","Social","Read chats · send with approval"],
-    ["threads","Threads","chat","#9a9aa5","Social","Read feed · post with approval"],
-    ["instagram-messages","Instagram Messages","chat","#c44fd6","Social","Read DMs · reply with approval"],
-    ["meta-business","Meta Business","bag","#2f6fd0","Business","Pages, ads & insights"],
-    ["eight-sleep","Eight Sleep","moon","#5b7fd6","Health","Sleep score & temperature"],
-    ["withings","Withings","heart","#159a7c","Health","Weight, sleep & activity"],
-    ["health-connect","Health Connect","heart","#159a7c","Health","Activity, sleep & workouts (Android)"],
-    ["radisson","Radisson","bed","#b07d3c","Travel","Hotels · book with approval"],
-    ["turkish","Turkish Airlines","plane","#d63a2e","Travel","Flights · book with approval"],
-    ["car-rental","Car Rental","car","#2f7fd0","Travel","Cars · book with approval"],
-    ["travelclub","TravelClub","map","#159a7c","Travel","Trips & stays"],
-    ["staythere","StayThere","bed","#e0526e","Travel","Stays · book with approval"],
-    ["opentable","OpenTable","utensils","#d63a52","Food","Find tables · reserve with approval"],
-    ["deglaze","Deglaze","utensils","#d99a2b","Food","Recipes & cooking"],
-    ["uber-parcel","Uber Parcel","pin","#9a9aa5","Errands","Courier · book with approval"],
-    ["contacts","Contacts","phone","#2f7fd0","From this device","Find people you know"],
-    ["messages","Messages","chat","#1faa59","From this device","Read & draft texts"],
-    ["dialer","Phone dialer","phone","#159a7c","From this device","Call with approval"],
-    ["notifications","Notifications","bell","#d99a2b","From this device","Alerts that matter"],
-    ["call-log","Call Log","phone","#7c5cd6","From this device","Recent calls & follow-ups"],
-    ["rishu-mail","Rishu Mail","mail","#e4572e","From this device","Forward mail to Rishu"]]
-    .map(([id,name,icon,color,cat,scopes])=>({id,name,icon,color,cat,scopes}));
+    ["google","Google Account","gear","#2f7fd0","Account","Your Google account · opens Google","https://myaccount.google.com/"],
+    ["whatsapp","WhatsApp","chat","#1faa59","Share","Share a message · opens WhatsApp","https://wa.me/?text="+encodeURIComponent("Vanakkam! Rishu-la irundhu message.")],
+    ["calendar","Google Calendar","calendar","#2f7fd0","Plan","Add an event · opens Calendar","https://calendar.google.com/calendar/r/eventedit"],
+    ["email","Email","mail","#d64541","Share","Write an email · opens your mail app","mailto:?subject="+encodeURIComponent("From Rishu")]]
+    .map(([id,name,icon,color,cat,scopes,url])=>({id,name,icon,color,cat,scopes,url}));
   window.RishuConnectors = CONNECTORS;
-  const REAL_CONNECTORS = ["gmail", "calendar", "drive", "github", "spotify"];
-  let backendUrl = ""; try { backendUrl = localStorage.getItem("rishu-backend-url") || ""; } catch {}
-  let backendStates = {}; /* id -> connected|ready_to_connect|setup_needed */
-  async function refreshBackend() {
-    const pill = $("#backendStatus"), input = $("#backendUrl");
-    if (input && document.activeElement !== input) input.value = backendUrl;
-    if (!backendUrl) { backendStates = {}; if (pill) pill.textContent = "No backend set — previews only"; renderConnectors(); return; }
-    try {
-      const r = await fetch(backendUrl.replace(/\/$/, "") + "/connectors?user_id=default");
-      if (!r.ok) throw new Error("bad status");
-      const list = await r.json();
-      backendStates = {}; list.forEach((c) => { backendStates[c.id] = c.state; });
-      const on = list.filter((c) => c.state === "connected").length;
-      if (pill) pill.textContent = `Backend connected · ${on}/5 accounts linked`;
-    } catch { backendStates = {}; if (pill) pill.textContent = "Backend unreachable — previews only"; }
-    renderConnectors();
-  }
-  document.addEventListener("click", async (e) => {
-    if (e.target.closest("#backendSave")) {
-      backendUrl = ($("#backendUrl")?.value || "").trim().replace(/\/$/, "");
-      if (backendUrl && !/^https:\/\//i.test(backendUrl) &&
-          !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(backendUrl)) {
-        toast("Backend URL HTTPS dhaan venum (localhost thavira) — save pannala");
-        return;
-      }
-      try { localStorage.setItem("rishu-backend-url", backendUrl); } catch {}
-      toast(backendUrl ? "Backend URL saved, checking…" : "Backend URL cleared");
-      refreshBackend(); return;
-    }
-    const dc = e.target.closest("[data-connector-disconnect]");
-    if (dc && backendUrl) {
-      await fetch(`${backendUrl}/connectors/${dc.dataset.connectorDisconnect}?user_id=default`, { method: "DELETE" }).catch(() => {});
-      toast("Disconnected — token deleted from backend"); refreshBackend();
-    }
-  });
-  let connectorQuery = "", pendingConnector = null, connectorTab = "available";
+  const REAL_CONNECTORS = CONNECTORS.map(c=>c.id);
   function renderConnectors() {
     const g = $("#connectorGrid"); if (!g) return;
-    const q = connectorQuery.toLowerCase();
-    const shown = CONNECTORS.filter((c) =>
-      (connectorTab === "available" || P.connectors[c.id]) &&
-      (!q || (c.name + " " + c.cat + " " + c.scopes).toLowerCase().includes(q)));
-    const onCount = CONNECTORS.filter((c) => P.connectors[c.id]).length;
     const count = $("#connectorCount");
-    if (count) count.textContent = `${onCount} previewed · ${CONNECTORS.length} previews (demo)`;
-    let lastCat = ""; g.innerHTML = shown.length ? shown.map((c) => {
-      const head = c.cat !== lastCat ? `<h4 class="conn-cat-head">${esc(lastCat = c.cat)}</h4>` : "";
-      const on = !!P.connectors[c.id];
-      const real = REAL_CONNECTORS.includes(c.id), st = backendStates[c.id];
-      const pill = real
-        ? (st === "connected" ? '<span class="status-dot-sm"></span> Connected'
-           : st === "ready_to_connect" ? "Ready to connect" : "Setup needed")
-        : (on ? '<span class="status-dot-sm"></span> Preview only' : "Preview");
-      const actionBtn = real
-        ? (st === "connected"
-            ? `<button class="btn ghost small" data-connector-disconnect="${esc(c.id)}">Disconnect</button>`
-            : `<button class="btn primary small" data-connector="${esc(c.id)}">Connect</button>`)
-        : `<button class="btn ${on ? "ghost" : "primary"} small" data-connector="${esc(c.id)}">${on ? "Hide preview" : "Preview"}</button>`;
-      return head + `<article class="card glass connector-card${on || st === "connected" ? " is-on" : ""}" style="--c:${c.color}">
+    if (count) count.textContent = CONNECTORS.length + " real links";
+    g.innerHTML = CONNECTORS.map((c) =>
+      `<article class="card glass connector-card" style="--c:${c.color}">
         <div class="connector-head">
           <span class="connector-ico" aria-hidden="true">${RishuIcon(c.icon)}</span>
           <div><p class="connector-cat">${esc(c.cat)}</p><h3>${esc(c.name)}</h3></div>
-          <span class="pill${on || st === "connected" ? " on" : ""}" style="margin-left:auto">${pill}</span>
+          <span class="pill on" style="margin-left:auto">Ready</span>
         </div>
         <p class="muted">${esc(c.scopes)}</p>
-        <div class="row"><button class="btn ghost small" data-connector-view="${esc(c.id)}">View</button>
-        ${actionBtn}
-        ${on ? `<button class="btn ghost small" data-connector-use="${esc(c.name)}">Ask Rishu (demo)</button>` : ""}</div></article>`;
-    }).join("")
-    : `<article class="card glass"><h3>🌱 No connector matches</h3><p class="muted">Try “mail”, “music”, “health” or “flights” — all ${CONNECTORS.length} connectors are listed here.</p></article>`;
-    const v = $("#vaultList");
-    if (v) v.innerHTML = P.vault.length ? P.vault.map((e) =>
-      `<li><span>🔐 <strong>${esc(e.service)}</strong> · ${esc(e.label)}</span><span class="tag">preview label</span></li>`).join("")
-      : `<li><span class="muted">No logins saved yet.</span></li>`;
+        <div class="row"><a class="btn primary small" href="${esc(c.url)}" target="_blank" rel="noopener">Open ${esc(c.name)}</a></div></article>`).join("");
     const a = $("#approvalList");
     if (a) { const pending = P.approvals.filter((x) => x.decided === null);
       a.innerHTML = pending.length ? pending.map((x) => `<li class="approval-item"><span>
@@ -236,65 +144,7 @@
         <button class="btn ghost small" data-decline-card="${esc(x.id)}">Decline</button></li>`).join("")
         : `<li><span class="muted">Nothing waiting. Rishu asks before every external action.</span></li>`; }
   }
-  $("#connectorSearch")?.addEventListener("input", (e) => {
-    connectorQuery = e.target.value; renderConnectors(); });
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-conn-tab]");
-    if (t) { connectorTab = t.dataset.connTab;
-      document.querySelectorAll("[data-conn-tab]").forEach((b) =>
-        b.setAttribute("aria-selected", String(b === t)));
-      renderConnectors(); }
-    const v = e.target.closest("[data-connector-view]");
-    if (v) { const c = CONNECTORS.find((x) => x.id === v.dataset.connectorView);
-      if (c) openConnectorModal(c); }
-  });
-  /* Connect demo flow: permission sheet -> confirm -> connected state */
-  function openConnectorModal(c) {
-    pendingConnector = c;
-    const m = $("#connectorModal"); if (!m) return;
-    $("#connectorModalIcon").innerHTML = RishuIcon(c.icon);
-    $("#connectorModalIcon").style.setProperty("--c", c.color);
-    const real = REAL_CONNECTORS.includes(c.id), st = backendStates[c.id];
-    $("#connectorModalTitle").textContent = real ? `Connect ${c.name}` : `${c.name} preview (not connected)`;
-    $("#connectorModalText").textContent = real
-      ? (st === "ready_to_connect"
-          ? `Real OAuth: you will sign in on ${c.name}'s own secure page. Rishu never sees your password, tokens stay encrypted on your backend, and writes still need your approval.`
-          : `Backend setup needed first: set your free backend URL above and create the free ${c.name} OAuth app (see docs/CONNECTORS.md). Until then this cannot sign you in.`)
-      : `Preview only: Rishu cannot access ${c.name} in this version and this does not sign you in. A future live connection would be opt-in and approval-gated.`;
-    $("#connectorModalConfirm").textContent = real ? "Continue to sign-in" : "Preview";
-    $("#connectorModalScopes").innerHTML = c.scopes.split("·").map((sc) =>
-      `<li>${esc(sc.trim())}</li>`).join("") +
-      (real ? `<li>Read scopes first · writes approval-gated</li>` : `<li>No account is accessed in this version</li>`);
-    m.hidden = false; $("#connectorModalConfirm").focus();
-  }
-  function closeConnectorModal() { const m = $("#connectorModal"); if (m) m.hidden = true; pendingConnector = null; }
-  $("#connectorModalCancel")?.addEventListener("click", closeConnectorModal);
-  $("#connectorModal")?.addEventListener("click", (e) => { if (e.target.id === "connectorModal") closeConnectorModal(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeConnectorModal(); });
-  $("#connectorModalConfirm")?.addEventListener("click", async () => {
-    if (!pendingConnector) return;
-    const c = pendingConnector;
-    if (REAL_CONNECTORS.includes(c.id)) {
-      if (!backendUrl) { toast("Set your free backend URL first — see docs/CONNECTORS.md"); closeConnectorModal(); return; }
-      try {
-        const r = await fetch(`${backendUrl}/connectors/${c.id}/begin`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: "default" }) });
-        const data = await r.json();
-        if (!r.ok || !data.auth_url || !/^https:\/\//i.test(data.auth_url))
-          throw new Error(data.detail || "begin failed");
-        location.href = data.auth_url; return;
-      } catch (err) { toast(`Cannot connect yet: ${err.message}`); closeConnectorModal(); return; }
-    }
-    P.connectors[c.id] = true; save(); renderConnectors();
-    celebrate(); toast(`${c.name} preview only — not connected, no sign-in happened`);
-    closeConnectorModal(); });
-  refreshBackend();
-  $("#vaultForm")?.addEventListener("submit", (e) => { e.preventDefault();
-    const v = $("#vaultService").value.trim(); if (!v) return;
-    P.vault.push({ id: uid(), service: v, label: "Preview label only — no password stored" });
-    $("#vaultService").value = ""; save(); renderConnectors();
-    toast("Preview label saved — no password stored"); });
+  renderConnectors();
 
   /* ---------------- Library / spaces / ideas / people ---------------- */
   const KIND_ICON = { document: "📄", audio: "🎙️", image: "🖼️", file: "📁", note: "📝", space: "✨" };
